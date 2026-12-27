@@ -5,6 +5,7 @@ extends StaticBody3D
 
 const WORLD_LAYER := 1
 const INVISIBLE_LAYER := 4
+const SURFACE := preload("res://scripts/look/block.gdshader")
 
 @export var size := Vector3.ONE:
 	set(value):
@@ -13,6 +14,10 @@ const INVISIBLE_LAYER := 4
 @export var color := Color("574479"):
 	set(value):
 		color = value
+		_build()
+@export_enum("Dielen", "Fliesen") var pattern := 0:
+	set(value):
+		pattern = value
 		_build()
 ## Unsichtbare Wand: hält Figuren auf, wird aber nicht gezeichnet.
 @export var invisible := false:
@@ -51,9 +56,11 @@ func _build() -> void:
 	_shape.position.y = -size.y / 2.0
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.9
+	var material := ShaderMaterial.new()
+	material.shader = SURFACE
+	material.set_shader_parameter("color", color)
+	material.set_shader_parameter("size", size)
+	material.set_shader_parameter("pattern", pattern)
 	mesh.material = material
 	mesh_instance.mesh = mesh
 	mesh_instance.position.y = -size.y / 2.0

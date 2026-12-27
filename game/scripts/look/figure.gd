@@ -1,0 +1,242 @@
+class_name Figure
+extends Node3D
+## Körper, Gesicht und Licht einer Figur. Zeigt ihren Zustand ohne Anzeige.
+
+const MAX_TURN := deg_to_rad(50.0)
+
+enum Mood { NORMAL, POWER, HELPLESS }
+
+const EFFECTS := { Player.Kind.FUNKE: "res://effects/funken.efkefc", Player.Kind.EIS: "res://effects/frost.efkefc" }
+
+var mood := Mood.NORMAL
+var _body: Node3D
+var _face: Node3D
+var _eyes: Array[MeshInstance3D] = []
+var _brows: Array[MeshInstance3D] = []
+var _mouth: MeshInstance3D
+var _puddle: MeshInstance3D
+var _light: OmniLight3D
+var _emitter: Node3D
+var _flame: ShaderMaterial
+var _ice: StandardMaterial3D
+var _walk_time := 0.0
+var _squash := 0.0
+var _idle_time := 0.0
+var _was_on_floor := true
+
+@onready var player: Player = get_parent()
+
+
+func _ready() -> void:
+	_body = Node3D.new()
+	add_child(_body)
+	if player.kind == Player.Kind.FUNKE:
+		_build_flame()
+	else:
+		_build_cube()
+	_build_face()
+	_light = OmniLight3D.new()
+	_light.position.y = 0.9
+	_light.light_color = Palette.HEAT.lightened(0.25) if player.kind == Player.Kind.FUNKE else Palette.COLD
+	_light.omni_range = 6.5
+	_light.shadow_enabled = true
+	add_child(_light)
+	if ClassDB.class_exists("EffekseerEmitter3D"):
+		_emitter = ClassDB.instantiate("EffekseerEmitter3D")
+		_emitter.set("autoplay", false)
+		_emitter.set("effect", load(EFFECTS[player.kind]))
+		add_child(_emitter)
+
+
+func _process(delta: float) -> void:
+	_change_mood()
+	_turn(delta)
+	_bounce(delta)
+	var weak := clampf(player.danger.exposure / Danger.LIMIT, 0.0, 1.0)
+	var power := 1.0 if mood == Mood.POWER else 0.0
+	_light.light_energy = lerpf(_light.light_energy, lerpf(1.7, 0.25, weak) + power * 1.3, 8.0 * delta)
+	if _flame != null:
+		_flame.set_shader_parameter("dim", weak)
+		_flame.set_shader_parameter("strength", 1.0 + power)
+	if _ice != null:
+		_ice.emission_energy_multiplier = lerpf(0.45, 0.1, weak) + power * 0.4
+	if _puddle != null:
+		_puddle.visible = weak > 0.05
+		_puddle.scale = Vector3(1, 1, 1) * (0.4 + weak * 0.6)
+
+
+func _change_mood() -> void:
+	var next := Mood.HELPLESS if player.danger.helpless else Mood.POWER if player.power.is_active() else Mood.NORMAL
+	if next == mood:
+		return
+	if _emitter != null:
+		if next == Mood.POWER:
+			_emitter.call("play")
+		elif mood == Mood.POWER:
+			_emitter.call("stop_root")
+	mood = next
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		_brows[i].visible = mood != Mood.NORMAL
+		_brows[i].rotation.z = side * (0.4 if mood == Mood.POWER else -0.4)
+		_eyes[i].scale.y = 0.75 if mood == Mood.HELPLESS else 1.0
+	_mouth.rotation.z = PI if mood == Mood.HELPLESS else 0.0
+
+
+func _turn(delta: float) -> void:
+	# Nie ganz abwenden: Das Gesicht bleibt für die Kamera sichtbar.
+	var to_camera := Player.VIEW_YAW + PI
+	var turn := wrapf(atan2(-player.facing.x, -player.facing.z) - to_camera, -PI, PI)
+	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	_idle_time = 0.0 if speed > 0.3 or mood == Mood.POWER else _idle_time + delta
+	var goal := to_camera + (0.0 if _idle_time > 1.2 or mood == Mood.HELPLESS else clampf(turn, -MAX_TURN, MAX_TURN))
+	_body.rotation.y = lerp_angle(_body.rotation.y, goal, minf(14.0 * delta, 1.0))
+	if _emitter != null:
+		_emitter.position = Vector3(0, 0.5, 0) + player.facing * 0.7
+
+
+func _bounce(delta: float) -> void:
+	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	var on_floor := player.is_on_floor()
+	if on_floor and not _was_on_floor:
+		_squash = 0.28
+	_was_on_floor = on_floor
+	_squash = move_toward(_squash, 0.0, 1.8 * delta)
+	_walk_time += delta * speed * 2.6
+	var hop := absf(sin(_walk_time)) * minf(speed / Player.SPEED, 1.0) if on_floor and not player.on_ice else 0.0
+	var stretch := clampf(player.velocity.y * 0.025, -0.1, 0.18) if not on_floor else 0.0
+	var weak := clampf(player.danger.exposure / Danger.LIMIT, 0.0, 1.0)
+	var tall := (1.0 - _squash + stretch) * (1.0 - weak * 0.4) * (1.12 if mood == Mood.POWER else 1.0)
+	var wide := (1.0 + _squash * 0.5 - stretch * 0.5) * (1.0 - weak * 0.12)
+	_body.scale = _body.scale.lerp(Vector3(wide, tall, wide), minf(20.0 * delta, 1.0))
+	_body.position.y = hop * 0.12
+
+
+func _build_flame() -> void:
+	_flame = ShaderMaterial.new()
+	_flame.shader = load("res://scripts/look/flame.gdshader")
+	var profile := PackedVector2Array([
+		Vector2(0.0, 0.04), Vector2(0.17, 0.05), Vector2(0.29, 0.13), Vector2(0.355, 0.27), Vector2(0.345, 0.42),
+		Vector2(0.28, 0.57), Vector2(0.2, 0.7), Vector2(0.13, 0.83), Vector2(0.075, 0.96), Vector2(0.03, 1.07), Vector2(0.0, 1.15)])
+	_add(_body, _lathe(profile), _flame, Vector3.ZERO)
+	for side: float in [-1.0, 1.0]:
+		_add(_body, _ball(Vector3(0.11, 0.07, 0.14)), _plain(Color("5a2620")), Vector3(side * 0.14, 0.05, -0.04))
+
+
+func _build_cube() -> void:
+	_ice = StandardMaterial3D.new()
+	_ice.albedo_color = Color("a5e4fb")
+	_ice.roughness = 0.12
+	_ice.rim_enabled = true
+	_ice.rim = 0.7
+	_ice.emission_enabled = true
+	_ice.emission = Palette.COLD
+	_add(_body, _rounded_box(Vector3(0.66, 0.66, 0.6), 0.1), _ice, Vector3(0, 0.43, 0))
+	for side: float in [-1.0, 1.0]:
+		_add(_body, _ball(Vector3(0.11, 0.07, 0.14)), _plain(Color("2d76a8")), Vector3(side * 0.17, 0.05, -0.04))
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.6
+	disc.bottom_radius = 0.65
+	disc.height = 0.03
+	_puddle = _add(self, disc, _plain(Color("6cbfe8")), Vector3(0, 0.03, 0))
+	_puddle.visible = false
+
+
+func _build_face() -> void:
+	_face = Node3D.new()
+	var flame := player.kind == Player.Kind.FUNKE
+	_face.position = Vector3(0, 0.36, -0.33) if flame else Vector3(0, 0.46, -0.3)
+	_body.add_child(_face)
+	var dark := _plain(Palette.FACE)
+	var white := _plain(Color.WHITE)
+	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for side: float in [-1.0, 1.0]:
+		var eye := _add(_face, _ball(Vector3(0.055, 0.08, 0.035)), dark, Vector3(side * 0.12, 0.03, 0.02 if flame else 0.0))
+		_add(eye, _ball(Vector3(0.02, 0.025, 0.012)), white, Vector3(0.015, 0.032, -0.03))
+		_eyes.append(eye)
+		var bar := BoxMesh.new()
+		bar.size = Vector3(0.13, 0.03, 0.03)
+		var brow := _add(_face, bar, dark, Vector3(side * 0.12, 0.15, 0.03 if flame else -0.01))
+		brow.visible = false
+		_brows.append(brow)
+	var smile := PackedVector2Array()
+	for i in 9:
+		var angle := PI + PI * i / 8.0
+		smile.append(Vector2(cos(angle) * 0.055, sin(angle) * 0.05))
+	_mouth = _add(_face, _flat(smile), dark, Vector3(0, -0.09, -0.035))
+
+
+static func _add(parent: Node3D, mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = at
+	# Das eigene Licht sitzt in der Figur, der runde Schatten darunter genügt.
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance)
+	return instance
+
+
+static func _plain(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.6
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
+
+
+static func _ball(radii: Vector3) -> Mesh:
+	return _shaped(SphereMesh.new(), func(p: Vector3) -> Vector3: return p * 2.0 * radii)
+
+
+static func _rounded_box(size: Vector3, radius: float) -> Mesh:
+	var box := BoxMesh.new()
+	box.subdivide_width = 10
+	box.subdivide_height = 10
+	box.subdivide_depth = 10
+	box.size = size
+	var inner := size / 2.0 - Vector3.ONE * radius
+	return _shaped(box, func(p: Vector3) -> Vector3:
+		var core := p.clamp(-inner, inner)
+		return core + (p - core).normalized() * radius)
+
+
+static func _shaped(source: PrimitiveMesh, move: Callable) -> Mesh:
+	var tool := SurfaceTool.new()
+	var arrays := source.get_mesh_arrays()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(0)
+	for index: int in arrays[Mesh.ARRAY_INDEX]:
+		tool.add_vertex(move.call(arrays[Mesh.ARRAY_VERTEX][index]))
+	tool.generate_normals()
+	return tool.commit()
+
+
+static func _lathe(profile: PackedVector2Array) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(0)
+	const SIDES := 24
+	for i in profile.size() - 1:
+		for s in SIDES:
+			var a := TAU * s / SIDES
+			var b := TAU * (s + 1) / SIDES
+			var p := [
+				Vector3(cos(a) * profile[i].x, profile[i].y, sin(a) * profile[i].x),
+				Vector3(cos(b) * profile[i].x, profile[i].y, sin(b) * profile[i].x),
+				Vector3(cos(b) * profile[i + 1].x, profile[i + 1].y, sin(b) * profile[i + 1].x),
+				Vector3(cos(a) * profile[i + 1].x, profile[i + 1].y, sin(a) * profile[i + 1].x)]
+			for corner: int in [0, 1, 2, 0, 2, 3]:
+				tool.add_vertex(p[corner])
+	tool.generate_normals()
+	return tool.commit()
+
+
+static func _flat(points: PackedVector2Array) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1, points.size() - 1):
+		for corner: int in [0, i, i + 1]:
+			tool.set_normal(Vector3.FORWARD)
+			tool.add_vertex(Vector3(points[corner].x, points[corner].y, 0))
+	return tool.commit()

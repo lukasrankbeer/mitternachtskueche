@@ -6,6 +6,8 @@ extends Node3D
 
 const STEAM_HEIGHT := 3.0
 const REACH_HEIGHT := 1.3
+const SURFACE := preload("res://scripts/look/thing.gdshader")
+const LOOKS := { Reaction.State.WATER: 1, Reaction.State.ICE: 2, Reaction.State.HOT: 3, Reaction.State.COOLED: 4 }
 const COLORS := {
 	Reaction.State.WATER: Color("3f9fd8"), Reaction.State.ICE: Color("8fe3ff"),
 	Reaction.State.STEAM: Color("b9b3c9"), Reaction.State.SOLID: Color("ffcf45"),
@@ -31,7 +33,10 @@ var _highlighters := 0
 var _body: StaticBody3D
 var _shape: CollisionShape3D
 var _mesh: MeshInstance3D
-var _material: StandardMaterial3D
+var _material: ShaderMaterial
+var _rim: Node3D
+var _steam: Node3D
+var _melt: Node3D
 
 
 func _init() -> void:
@@ -45,8 +50,17 @@ func _ready() -> void:
 	_shape.shape = BoxShape3D.new()
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = BoxMesh.new()
-	_material = StandardMaterial3D.new()
+	_material = ShaderMaterial.new()
+	_material.shader = SURFACE
 	_mesh.material_override = _material
+	_rim = Node3D.new()
+	_rim.visible = false
+	add_child(_rim)
+	if not Engine.is_editor_hint():
+		if kind == Reaction.Kind.WATER:
+			_steam = _emitter("res://effects/dampf.efkefc", Vector3(size.x / 6.0, 1.0, size.z / 3.0))
+		elif kind == Reaction.Kind.BUTTER:
+			_melt = _emitter("res://effects/schmelzen.efkefc", Vector3.ONE)
 	_body.add_child(_shape)
 	add_child(_body)
 	add_child(_mesh)
@@ -57,9 +71,10 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	reaction.tick(delta)
-	if reaction.warning():
-		var blink := fmod(Time.get_ticks_msec() / 1000.0, 0.3) < 0.15
-		_material.albedo_color.a = 0.45 if blink else 0.85
+	if reaction.state == Reaction.State.STEAM and reaction.warning() and _steam != null:
+		_steam.call("stop_root")
+	var blink := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.02)
+	_material.set_shader_parameter("cracks", blink if reaction.warning() else 0.0)
 
 
 func reset() -> void:
@@ -115,8 +130,7 @@ func edge_near(point: Vector3, inset := 0.4) -> Vector3:
 
 func set_highlight(on: bool) -> void:
 	_highlighters += 1 if on else -1
-	_material.emission_energy_multiplier = _glow()
-	_show_highlight()
+	_rim.visible = highlighted()
 
 
 func highlighted() -> bool:
@@ -133,6 +147,10 @@ func _setup() -> void:
 func _on_changed(state: Reaction.State) -> void:
 	if state == Reaction.State.MELTED:
 		_flowed = true
+		if _melt != null:
+			_melt.call("play")
+	if _steam != null:
+		_steam.call("play" if state == Reaction.State.STEAM else "stop_root")
 	_refresh()
 
 
@@ -158,12 +176,10 @@ func _refresh() -> void:
 	(_mesh.mesh as BoxMesh).size = drawn
 	_mesh.position = drawn_top + Vector3.DOWN * drawn.y / 2.0
 	_mesh.visible = state != Reaction.State.STEAM
-	_material.albedo_color = COLORS[state]
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA \
-		if state in [Reaction.State.WATER, Reaction.State.ICE] else BaseMaterial3D.TRANSPARENCY_DISABLED
-	_material.albedo_color.a = 0.85 if _material.transparency else 1.0
-	_material.roughness = 0.15 if state in [Reaction.State.WATER, Reaction.State.ICE] else 0.6
-	_show_highlight()
+	_material.set_shader_parameter("color", COLORS[state])
+	_material.set_shader_parameter("look", LOOKS.get(state, 0))
+	_material.set_shader_parameter("alpha", 0.88 if state in [Reaction.State.WATER, Reaction.State.ICE] else 1.0)
+	_build_rim(area, top)
 
 
 ## Wer im Wasser steht, wenn es gefriert, steht danach auf dem Eis.
@@ -176,15 +192,34 @@ func _raise_players(top: float) -> void:
 			p.place(Vector3(p.global_position.x, global_position.y + top + 0.02, p.global_position.z))
 
 
-func _glow() -> float:
-	return 1.6 if reaction.state == Reaction.State.HOT else 0.35
+## Heller Rahmen um das Ding, das gerade getroffen würde.
+func _build_rim(area: Vector3, top: Vector3) -> void:
+	for old in _rim.get_children():
+		old.free()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Palette.MOON
+	for side: float in [-1.0, 1.0]:
+		for along_x: bool in [true, false]:
+			var bar := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(area.x, 0.05, 0.08) if along_x else Vector3(0.08, 0.05, area.z)
+			bar.mesh = box
+			bar.material_override = material
+			bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			bar.position = top + (Vector3(0, 0.03, side * area.z / 2.0) if along_x else Vector3(side * area.x / 2.0, 0.03, 0))
+			_rim.add_child(bar)
 
 
-func _show_highlight() -> void:
-	var hot := reaction.state == Reaction.State.HOT
-	_material.emission_enabled = highlighted() or hot
-	_material.emission = COLORS[Reaction.State.HOT] if hot else Color.WHITE
-	_material.emission_energy_multiplier = _glow()
+func _emitter(path: String, stretch: Vector3) -> Node3D:
+	if not ClassDB.class_exists("EffekseerEmitter3D"):
+		return null
+	var emitter: Node3D = ClassDB.instantiate("EffekseerEmitter3D")
+	emitter.set("autoplay", false)
+	emitter.set("effect", load(path))
+	emitter.scale = stretch
+	add_child(emitter)
+	return emitter
 
 
 func _area() -> Vector3:

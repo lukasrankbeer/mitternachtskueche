@@ -44,6 +44,7 @@ var _pull_length := PULL_UP_TIME
 
 @onready var shadow: MeshInstance3D = $Shadow
 @onready var power: PowerUser = $Power
+@onready var figure: Figure = $Figure
 
 
 func _physics_process(delta: float) -> void:

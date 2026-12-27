@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/power.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/look/figure.gd" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -35,3 +36,6 @@ mesh = SubResource("disc")
 
 [node name="Power" type="Node3D" parent="."]
 script = ExtResource("2")
+
+[node name="Figure" type="Node3D" parent="."]
+script = ExtResource("3")

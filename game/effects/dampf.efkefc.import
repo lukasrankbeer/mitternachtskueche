@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bbpexpafd2cxq"
+path="res://.godot/imported/dampf.efkefc-e66175b6d854bf9bfe06eae51741b9b6.res"
+
+[deps]
+
+source_file="res://effects/dampf.efkefc"
+dest_files=["res://.godot/imported/dampf.efkefc-e66175b6d854bf9bfe06eae51741b9b6.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true
