@@ -13,7 +13,7 @@ func tap(code: Key) -> void:
 
 ## Der ganze Weg mit echter Tastatur: mitmachen, Figur tauschen, starten, laufen, Pause.
 func test_from_start_screen_into_room() -> void:
-	get_tree().change_scene_to_file("res://scenes/start_screen.tscn")
+	Game.choose_figures(Game.PRACTICE)
 	await frames(5)
 	await tap(KEY_SPACE)
 	check_eq(Lobby.size(), 1, "Person 1 macht mit")

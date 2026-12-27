@@ -1,0 +1,85 @@
+@tool
+class_name Prop
+extends Node3D
+## Küchenkulisse aus einfachen Formen. Nur zum Anschauen, ohne Kollision.
+
+enum Shape { CUP, BOWL, GLASS, WINDOW, SPOON, JAR, PAN, PLUG, SHELF, CUBES }
+
+const CERAMIC := Color("6f86c9")
+
+@export var shape := Shape.CUP:
+	set(value):
+		shape = value
+		_build()
+@export var size := 1.0:
+	set(value):
+		size = value
+		_build()
+@export var color := CERAMIC:
+	set(value):
+		color = value
+		_build()
+
+
+func _ready() -> void:
+	_build()
+
+
+func _build() -> void:
+	if not is_inside_tree():
+		return
+	for old in get_children():
+		old.free()
+	var skin := Shapes.paint(color, 0.45)
+	match shape:
+		Shape.CUP:
+			_add(Shapes.tube(1.0, 0.8, 1.9), skin, Vector3(0, 0.95, 0))
+			_add(Shapes.ring(0.88, 1.08), Shapes.paint(color.lightened(0.25)), Vector3(0, 1.9, 0))
+			_add(Shapes.tube(0.88, 0.88, 0.02), Shapes.paint(Color("3b2438")), Vector3(0, 1.88, 0))
+			_add(Shapes.ring(0.38, 0.58), skin, Vector3(0.95, 1.0, 0)).rotation.x = PI / 2.0
+		Shape.BOWL:
+			_add(Shapes.tube(1.25, 0.7, 1.3), skin, Vector3(0, 0.65, 0))
+			_add(Shapes.ring(1.12, 1.34), Shapes.paint(color.lightened(0.25)), Vector3(0, 1.3, 0))
+			_add(Shapes.ball(1.1), Shapes.paint(Color("f7efe6")), Vector3(0, 1.0, 0)).scale.y = 0.55
+		Shape.GLASS:
+			_add(Shapes.tube(0.85, 0.65, 2.4), Shapes.paint(Color(0.62, 0.71, 0.9, 0.22), 0.05), Vector3(0, 1.2, 0))
+			_add(Shapes.tube(0.74, 0.62, 1.2), Shapes.paint(Color(0.25, 0.62, 0.85, 0.6), 0.1), Vector3(0, 0.65, 0))
+			_add(Shapes.ring(0.79, 0.9), Shapes.paint(Color(0.8, 0.88, 1.0, 0.6), 0.05), Vector3(0, 2.4, 0))
+		Shape.WINDOW:
+			var frame := Shapes.paint(Color("5d4a8a"))
+			_add(Shapes.box(Vector3(3.0, 2.4, 0.05)), Shapes.paint(Color("26306a"), 0.9, 0.5), Vector3.ZERO)
+			_add(Shapes.tube(0.42, 0.42, 0.04), Shapes.paint(Color("f4efcf"), 0.9, 0.9), Vector3(0.7, 0.5, 0.05)).rotation.x = PI / 2.0
+			for star: Vector2 in [Vector2(-1.1, 0.8), Vector2(-0.5, 0.3), Vector2(-0.9, -0.4), Vector2(0.4, -0.5), Vector2(1.2, -0.2), Vector2(0.1, 0.9)]:
+				_add(Shapes.ball(0.035), Shapes.paint(Color("f4efcf"), 0.9, 1.0), Vector3(star.x, star.y, 0.05))
+			for y: float in [-1.25, 0.0, 1.25]:
+				_add(Shapes.box(Vector3(3.3, 0.14 if y == 0.0 else 0.24, 0.24)), frame, Vector3(0, y, 0.08))
+			for x: float in [-1.6, 0.0, 1.6]:
+				_add(Shapes.box(Vector3(0.14 if x == 0.0 else 0.24, 2.7, 0.24)), frame, Vector3(x, 0, 0.08))
+		Shape.SPOON:
+			var metal := Shapes.paint(Color("8d86a8"), 0.25)
+			_add(Shapes.box(Vector3(0.22, 0.1, 4.0)), metal, Vector3(0, 0.1, 1.0))
+			_add(Shapes.ball(0.6), metal, Vector3(0, 0.12, -1.5)).scale = Vector3(1, 0.25, 1.4)
+		Shape.JAR:
+			_add(Shapes.tube(0.9, 1.0, 2.0), skin, Vector3(0, 1.0, 0))
+			_add(Shapes.tube(0.6, 0.9, 0.4), skin, Vector3(0, 2.2, 0))
+			_add(Shapes.tube(0.7, 0.7, 0.3), Shapes.paint(Color("8a5a48")), Vector3(0, 2.5, 0))
+		Shape.PAN:
+			_add(Shapes.tube(1.5, 1.35, 1.1), Shapes.paint(color.darkened(0.45), 0.35), Vector3(0, 0.55, 0))
+			_add(Shapes.ring(1.4, 1.56), Shapes.paint(Color("8d86a8"), 0.25), Vector3(0, 1.1, 0))
+			_add(Shapes.box(Vector3(0.3, 0.18, 2.2)), Shapes.paint(Color("3b2438")), Vector3(0, 0.95, 2.4))
+		Shape.SHELF:
+			_add(Shapes.box(Vector3(5.0, 0.2, 1.4)), Shapes.paint(Color("5b4384")), Vector3.ZERO)
+			for i in 4:
+				var tone := [CERAMIC, Color("c9506b"), Color("8a78b8"), Color("e0a860")][i] as Color
+				_add(Shapes.tube(0.38, 0.42, 0.9), Shapes.paint(tone.darkened(0.2)), Vector3(-1.8 + i * 1.2, 0.55, 0))
+		Shape.CUBES:
+			var sugar := Shapes.paint(Color("d8d0c8"), 0.95)
+			for at: Vector3 in [Vector3(0, 0.45, 0), Vector3(0.95, 0.45, 0.1), Vector3(0.45, 1.35, 0.05)]:
+				_add(Figure._rounded_box(Vector3.ONE * 0.88, 0.08), sugar, at).rotation.y = at.x * 0.4
+		Shape.PLUG:
+			_add(Shapes.box(Vector3(2, 2, 0.2)), skin, Vector3.ZERO)
+	scale = Vector3.ONE * size
+
+
+func _add(mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
+	return Shapes.add(self, mesh, material, at)

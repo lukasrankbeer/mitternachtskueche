@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://scripts/world/heavy.gd" id="heavy"]
 [ext_resource type="Script" path="res://scripts/world/handle.gd" id="handle"]
 [ext_resource type="Script" path="res://scripts/levels/heat_front.gd" id="front"]
+[ext_resource type="Script" path="res://scripts/levels/toaster.gd" id="toaster"]
+[ext_resource type="Script" path="res://scripts/levels/toast_slot.gd" id="slot"]
+[ext_resource type="Script" path="res://scripts/look/prop.gd" id="prop"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -194,6 +197,35 @@ position = Vector3(-1.5, 6.4, -35.5)
 script = ExtResource("corn")
 kind = 3
 size = Vector3(0.8, 0.8, 0.8)
+
+[node name="Schuessel" type="Node3D" parent="World"]
+position = Vector3(-8, 0, -6)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("prop")
+shape = 1
+size = 3.4
+color = Color(0.788, 0.314, 0.42, 1)
+
+[node name="Fenster" type="Node3D" parent="World"]
+position = Vector3(-8, 12, -26)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("prop")
+shape = 3
+size = 3.4
+
+[node name="Topf" type="Node3D" parent="World"]
+position = Vector3(-8.5, 2, -46)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 6
+size = 3
+
+[node name="Krug" type="Node3D" parent="World"]
+position = Vector3(-7.4, 4, -60)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 5
+size = 2.6
 
 [node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-3.5, 30, -32.5)

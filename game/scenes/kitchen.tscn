@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/block.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/look/prop.gd" id="prop"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/levels/toaster.gd" id="toaster"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.114, 0.082, 0.2, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.46, 0.62, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.04
+glow_hdr_threshold = 1.05
+
+[node name="Kitchen" type="Node3D"]
+
+[node name="Platte" type="StaticBody3D" parent="."]
+script = ExtResource("block")
+size = Vector3(40, 1, 14)
+color = Color(0.341, 0.267, 0.475, 1)
+
+[node name="Wand" type="StaticBody3D" parent="."]
+position = Vector3(0, 16, -7.5)
+script = ExtResource("block")
+size = Vector3(40, 17, 1)
+color = Color(0.227, 0.176, 0.376, 1)
+pattern = 1
+
+[node name="Fenster" type="Node3D" parent="."]
+position = Vector3(2, 7.5, -6.8)
+script = ExtResource("prop")
+shape = 3
+size = 3.0
+
+[node name="Tasse" type="Node3D" parent="."]
+position = Vector3(-3, 0, -4)
+rotation_degrees = Vector3(0, 200, 0)
+script = ExtResource("prop")
+shape = 0
+size = 2.0
+
+[node name="Wuerfel" type="Node3D" parent="."]
+position = Vector3(1.6, 0, -2.6)
+script = ExtResource("prop")
+shape = 9
+size = 1.0
+
+[node name="Toaster" type="Node3D" parent="."]
+unique_name_in_owner = true
+position = Vector3(9.4, 0, -3.6)
+rotation_degrees = Vector3(0, -72, 0)
+script = ExtResource("toaster")
+
+[node name="Funke" parent="." instance=ExtResource("player")]
+unique_name_in_owner = true
+position = Vector3(3.2, 0.05, 1.6)
+
+[node name="Eis" parent="." instance=ExtResource("player")]
+unique_name_in_owner = true
+position = Vector3(4.9, 0.05, 1.9)
+kind = 1
+
+[node name="Night" type="WorldEnvironment" parent="."]
+unique_name_in_owner = true
+environment = SubResource("env")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -35, 0)
+light_color = Color(0.84, 0.8, 0.98, 1)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(3.4, 4.2, 13)
+rotation_degrees = Vector3(-10, 0, 0)
+fov = 42.0
+current = true
+

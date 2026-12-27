@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://scripts/world/heavy.gd" id="heavy"]
 [ext_resource type="Script" path="res://scripts/world/handle.gd" id="handle"]
 [ext_resource type="Script" path="res://scripts/levels/heat_front.gd" id="front"]
+[ext_resource type="Script" path="res://scripts/levels/toaster.gd" id="toaster"]
+[ext_resource type="Script" path="res://scripts/levels/toast_slot.gd" id="slot"]
+[ext_resource type="Script" path="res://scripts/look/prop.gd" id="prop"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -174,6 +177,48 @@ script = ExtResource("heavy")
 size = Vector3(2, 1.6, 2)
 color = Color(0.435, 0.525, 0.788, 1)
 travel = Vector3(0, 0, -5)
+
+[node name="Fenster" type="Node3D" parent="World"]
+position = Vector3(-8, 8, -14)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("prop")
+shape = 3
+size = 3.2
+
+[node name="Zuckerdose" type="Node3D" parent="World"]
+position = Vector3(-7.2, 0, -36)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 1
+size = 2.6
+
+[node name="Tasse" type="Node3D" parent="World"]
+position = Vector3(-7, 0, -2)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 0
+size = 2.4
+
+[node name="Wuerfel" type="Node3D" parent="World"]
+position = Vector3(1.9, 5.2, -50)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 9
+size = 1
+
+[node name="Loeffel" type="Node3D" parent="World"]
+position = Vector3(5.5, -1, -28)
+rotation_degrees = Vector3(0, 10, 0)
+script = ExtResource("prop")
+shape = 4
+size = 2.4
+
+[node name="Regal" type="Node3D" parent="World"]
+position = Vector3(-9, 10, -48)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("prop")
+shape = 8
+size = 3
 
 [node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-3.5, 30, -28.0)

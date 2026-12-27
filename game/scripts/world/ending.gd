@@ -1,0 +1,39 @@
+extends Node3D
+## Abspann: Die Sonne geht auf, beide sind zu Hause, der Toaster schläft.
+
+var _age := 0.0
+
+@onready var _sun: DirectionalLight3D = %Sun
+@onready var _environment: WorldEnvironment = %Night
+@onready var _text: Label = %Text
+@onready var _hint: Label = %Hint
+
+
+func _ready() -> void:
+	MenuPage.add_controls()
+	Sfx.music("titel")
+	%Toaster.fall_asleep()
+	for p: Player in [%Funke, %Eis]:
+		p.input = PlayerInput.keyboard(1)
+		p.input.release_all()
+	var rise := create_tween().set_parallel()
+	rise.tween_property(_sun, "light_energy", 1.5, 7.0)
+	rise.tween_property(_environment.environment, "background_color", Color("e58a6a"), 7.0)
+	rise.tween_property(_environment.environment, "ambient_light_color", Color("ffc9a0"), 7.0)
+
+
+func _process(delta: float) -> void:
+	var before := _age
+	_age += delta
+	_hint.visible = _age > 3.0
+	for i in 8:
+		var beat := 1.0 + i * 1.3
+		if before < beat and _age >= beat:
+			var p: Player = [%Funke, %Eis][i % 2]
+			p.launch(0.9)
+			p.figure.call_out()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _age > 3.0 and event.is_action_pressed(&"ui_accept"):
+		Game.to_title()

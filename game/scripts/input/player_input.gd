@@ -33,7 +33,7 @@ var _stick := Vector2.ZERO
 
 static func keyboard(person: int) -> PlayerInput:
 	var input := PlayerInput.new()
-	input._keys = KEYS[person]
+	input._keys = _keys_of(person)
 	return input
 
 
@@ -77,6 +77,49 @@ func take_pressed(action: StringName) -> bool:
 	return _pressed.erase(action)
 
 
+## Die Taste, wie sie auf dieser Tastatur beschriftet ist.
+static func key_label(code: Key) -> String:
+	var names := {
+		KEY_SPACE: "Leertaste", KEY_UP: "Pfeil hoch", KEY_DOWN: "Pfeil runter", KEY_LEFT: "Pfeil links",
+		KEY_RIGHT: "Pfeil rechts", KEY_SLASH: "-", KEY_PERIOD: ".", KEY_COMMA: ",", KEY_SHIFT: "Umschalt",
+		KEY_CTRL: "Strg", KEY_ENTER: "Eingabe",
+	}
+	if code in names:
+		return names[code]
+	var printed := DisplayServer.keyboard_get_label_from_physical(code) if DisplayServer.get_name() != "headless" else code
+	return OS.get_keycode_string(printed if printed != KEY_NONE else code)
+
+
+static func key_for(person: int, action: StringName) -> Key:
+	return _keys_of(person).find_key(action)
+
+
+## Belegt eine Taste neu. Hatte sie schon eine Aufgabe, egal bei wem, tauschen die beiden Aufgaben ihre Tasten.
+static func set_key(person: int, action: StringName, code: Key) -> void:
+	var old := key_for(person, action)
+	for other: int in KEYS:
+		var keys := _keys_of(other)
+		if code in keys and keys[code] != &"pause":
+			_store_key(other, keys[code], old)
+	_store_key(person, action, code)
+
+
+static func reset_keys(person: int) -> void:
+	Settings.erase("tasten%d" % person)
+
+
+static func _store_key(person: int, action: StringName, code: Key) -> void:
+	Settings.store("tasten%d" % person, action, code)
+
+
+static func _keys_of(person: int) -> Dictionary:
+	var keys := {}
+	for code: Key in KEYS[person]:
+		var action: StringName = KEYS[person][code]
+		keys[int(Settings.value("tasten%d" % person, action, code)) as Key] = action
+	return keys
+
+
 func same_source(other: PlayerInput) -> bool:
 	return device == other.device and _keys == other._keys
 
@@ -87,13 +130,15 @@ func key_name(action: StringName) -> String:
 		return { &"jump": "die untere Taste", &"power": "die rechte Taste", &"call": "der oberen Taste", &"grab": "die linke Taste" }[action]
 	var code: Key = _keys.find_key(action)
 	return { KEY_SPACE: "die Leertaste", KEY_SLASH: "die Minus-Taste", KEY_PERIOD: "die Punkt-Taste", KEY_COMMA: "die Komma-Taste" }.get(
-		code, "Taste " + OS.get_keycode_string(code))
+		code, "Taste " + key_label(code))
 
 
 func short_name() -> String:
 	if device >= 0:
 		return "Controller %d" % (device + 1)
-	return "W A S D, Leertaste springt" if KEY_W in _keys else "Pfeiltasten,  -  springt"
+	var ways: Array = [&"up", &"left", &"down", &"right"].map(func(a: StringName) -> String: return key_label(_keys.find_key(a)))
+	var move_keys := "Pfeiltasten" if ways == ["Pfeil hoch", "Pfeil links", "Pfeil runter", "Pfeil rechts"] else " ".join(ways)
+	return "%s,  %s springt" % [move_keys, key_label(_keys.find_key(&"jump"))]
 
 
 func release_all() -> void:

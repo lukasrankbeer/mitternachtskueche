@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://scripts/world/heavy.gd" id="heavy"]
 [ext_resource type="Script" path="res://scripts/world/handle.gd" id="handle"]
 [ext_resource type="Script" path="res://scripts/levels/heat_front.gd" id="front"]
+[ext_resource type="Script" path="res://scripts/levels/toaster.gd" id="toaster"]
+[ext_resource type="Script" path="res://scripts/levels/toast_slot.gd" id="slot"]
+[ext_resource type="Script" path="res://scripts/look/prop.gd" id="prop"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -173,6 +176,35 @@ script = ExtResource("block")
 size = Vector3(1, 7.4, 9)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
+
+[node name="Butterdose" type="Node3D" parent="World"]
+position = Vector3(-7.4, 0, -8)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("prop")
+shape = 1
+size = 2.8
+color = Color(1.0, 0.81, 0.27, 1)
+
+[node name="Fenster" type="Node3D" parent="World"]
+position = Vector3(-8, 9, -30)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("prop")
+shape = 3
+size = 3.2
+
+[node name="Messer" type="Node3D" parent="World"]
+position = Vector3(5.6, -1, -20)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("prop")
+shape = 4
+size = 2.6
+
+[node name="Glas" type="Node3D" parent="World"]
+position = Vector3(-7.2, 0, -52)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 2
+size = 3
 
 [node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-3.5, 30, -33.5)
