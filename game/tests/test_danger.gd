@@ -107,6 +107,14 @@ func test_power_stops_when_helpless() -> void:
 	press(funke, JOY_BUTTON_B)
 	await wade_until_helpless(funke)
 	check(not funke.power.is_active() and funke.power.target == null, "keine Kraft")
+	for down: bool in [false, true]:
+		var e := InputEventJoypadButton.new()
+		e.device = funke.input.device
+		e.button_index = JOY_BUTTON_B
+		e.pressed = down
+		funke.input.feed(e)
+	await frames(40)
+	check(not funke.power.is_active(), "auch neu gedrückt keine Kraft")
 	press(funke, JOY_BUTTON_A)
 	await frames(10)
 	check(funke.position.y < 0.0, "kein Sprung")

@@ -26,6 +26,9 @@ func test_new_game_with_keyboard() -> void:
 	check(await scene_is("res://scenes/start_screen.tscn"), "Figurenwahl")
 	await press(KEY_SPACE)
 	await press(KEY_SLASH)
+	await press(KEY_SLASH)
+	check(await scene_is("res://scenes/start_screen.tscn"), "doppelter Druck startet nicht")
+	await frames(30)
 	await press(KEY_SPACE)
 	check(await scene_is("res://scenes/levels/zuckerdose.tscn"), "Abschnitt 1")
 	check_eq(Game.saved_level(), 0)
@@ -63,8 +66,8 @@ func test_keys_can_be_changed_and_swap() -> void:
 	e.pressed = true
 	input.feed(e)
 	check(input.take_pressed(&"jump"), "neue Taste wirkt")
-	PlayerInput.reset_keys(1)
-	PlayerInput.reset_keys(2)
+	PlayerInput.reset_keys()
+	check_eq(PlayerInput.key_for(2, &"power"), KEY_PERIOD)
 	check_eq(PlayerInput.key_for(1, &"jump"), KEY_SPACE)
 
 

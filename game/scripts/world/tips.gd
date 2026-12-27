@@ -14,7 +14,7 @@ static func for_player(room: Level, p: Player) -> String:
 	if p.fallen or room.is_done():
 		return ""
 	if p.danger.helpless:
-		return "Du brauchst Hilfe! Ruf mit %s, %s kann dich retten." % [p.input.key_name(&"call"), NAMES[partner.kind]]
+		return "Du brauchst Hilfe! %s kann dich retten. Zum Rufen: %s." % [NAMES[partner.kind], p.input.key_name(&"call")]
 	if partner.danger.helpless:
 		return "%s braucht dich! Geh hin, schau zur Gefahr und halte %s." % [NAMES[partner.kind], power]
 	if p.in_danger:

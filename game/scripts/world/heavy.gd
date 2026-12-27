@@ -17,6 +17,19 @@ func _ready() -> void:
 	super()
 	_home = position
 	add_to_group("resettable")
+	var lid := Shapes.paint(color.lightened(0.3), 0.4)
+	Shapes.add(self, Shapes.box(Vector3(size.x + 0.12, 0.28, size.z + 0.12)), lid, Vector3(0, -0.15, 0))
+	Shapes.add(self, Shapes.box(Vector3(size.x + 0.08, 0.12, size.z + 0.08)), lid, Vector3(0, -size.y + 0.08, 0))
+	for turned: bool in [false, true]:
+		var label := Label3D.new()
+		label.text = "ZUCKER"
+		label.font_size = 80
+		label.pixel_size = 0.0055
+		label.modulate = Palette.MOON
+		label.outline_size = 0
+		label.position = Vector3(size.x / 2.0 + 0.02, -size.y * 0.55, 0) if turned else Vector3(0, -size.y * 0.55, size.z / 2.0 + 0.02)
+		label.rotation.y = PI / 2.0 if turned else 0.0
+		add_child(label)
 
 
 func _physics_process(delta: float) -> void:

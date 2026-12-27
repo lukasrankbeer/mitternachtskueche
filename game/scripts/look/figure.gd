@@ -72,7 +72,8 @@ func _process(delta: float) -> void:
 
 
 ## "Hier!" über dem Kopf, auch durch Wände sichtbar. Geht auch hilflos.
-func call_out() -> void:
+func call_out(text := "Hier!") -> void:
+	_call.text = text
 	_call_left = CALL_TIME
 	_call.visible = true
 

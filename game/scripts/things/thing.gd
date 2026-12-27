@@ -11,7 +11,7 @@ const LOOKS := { Reaction.State.WATER: 1, Reaction.State.ICE: 2, Reaction.State.
 const CHEESE := Color("f0a83a")
 const SEE_THROUGH := {
 	Reaction.State.WATER: 0.88, Reaction.State.ICE: 0.88,
-	Reaction.State.GLASS: 0.3, Reaction.State.WARM: 0.5, Reaction.State.CHILLED: 0.5,
+	Reaction.State.GLASS: 0.42, Reaction.State.WARM: 0.6, Reaction.State.CHILLED: 0.5,
 }
 const GONE := [Reaction.State.STEAM, Reaction.State.POPPED, Reaction.State.BROKEN]
 const COLORS := {
@@ -20,7 +20,7 @@ const COLORS := {
 	Reaction.State.MELTED: Color("d9a92e"), Reaction.State.HOT: Color("ff7a1f"),
 	Reaction.State.COOLED: Color("3b2c5c"),
 	Reaction.State.RAW: Color("ffcf45"), Reaction.State.POPPED: Color("f7efe6"),
-	Reaction.State.GLASS: Color("9fb4d8"), Reaction.State.WARM: Color("ff9a5a"),
+	Reaction.State.GLASS: Color("c3c6ea"), Reaction.State.WARM: Color("ff9a5a"),
 	Reaction.State.CHILLED: Color("8fe3ff"), Reaction.State.BROKEN: Color("9fb4d8"),
 }
 
@@ -48,6 +48,7 @@ var _shape: CollisionShape3D
 var _mesh: MeshInstance3D
 var _material: ShaderMaterial
 var _rim: Node3D
+var _edges: Node3D
 var _steam: Node3D
 var _melt: Node3D
 
@@ -214,6 +215,8 @@ func _refresh() -> void:
 	_material.set_shader_parameter("look", LOOKS.get(state, 0))
 	_material.set_shader_parameter("alpha", SEE_THROUGH.get(state, 1.0))
 	_build_rim(area, top)
+	if kind == Reaction.Kind.GLASS:
+		_build_edges(COLORS[state], state != Reaction.State.BROKEN)
 
 
 ## Wer im Wasser steht, wenn es gefriert, steht danach auf dem Eis.
@@ -244,6 +247,21 @@ func _build_rim(area: Vector3, top: Vector3) -> void:
 			bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			bar.position = top + (Vector3(0, 0.03, side * area.z / 2.0) if along_x else Vector3(side * area.x / 2.0, 0.03, 0))
 			_rim.add_child(bar)
+
+
+## Helle Kanten, sonst sieht man Glas im Dunkeln nicht.
+func _build_edges(color: Color, shown: bool) -> void:
+	if _edges != null:
+		_edges.free()
+	_edges = Node3D.new()
+	_edges.visible = shown
+	add_child(_edges)
+	var paint := Shapes.paint(color.lightened(0.35), 0.2, 0.35)
+	for a: float in [-0.5, 0.5]:
+		for b: float in [-0.5, 0.5]:
+			Shapes.add(_edges, Shapes.box(Vector3(size.x, 0.07, 0.07)), paint, Vector3(0, (a + 0.5) * size.y, b * size.z))
+			Shapes.add(_edges, Shapes.box(Vector3(0.07, size.y, 0.07)), paint, Vector3(a * size.x, size.y / 2.0, b * size.z))
+			Shapes.add(_edges, Shapes.box(Vector3(0.07, 0.07, size.z)), paint, Vector3(a * size.x, (b + 0.5) * size.y, 0))
 
 
 func _emitter(path: String, stretch: Vector3) -> Node3D:

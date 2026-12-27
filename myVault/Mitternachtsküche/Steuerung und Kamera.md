@@ -14,7 +14,7 @@ Ausgelegt auf **einen quer gehaltenen Joy-Con pro Person**. Damit passt sie auch
 | Rufen, „Hier!“ | obere Taste | R | `M` |
 | Pause | + oder − | Esc | Esc |
 
-- Alle Tasten sind im Menü frei belegbar, getrennt für jede Person.
+- Alle Tastaturtasten sind im Menü frei belegbar, getrennt für jede Person. Controllertasten sind fest.
 - Tastatur und Controller lassen sich mischen.
 - Wird ein Controller getrennt, pausiert das Spiel.
 - Viele Tastaturen erkennen nicht beliebig viele Tasten gleichzeitig. Falls beim Testen Eingaben fehlen, hilft eine andere Belegung.

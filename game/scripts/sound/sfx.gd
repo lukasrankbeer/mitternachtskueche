@@ -13,10 +13,23 @@ var _song := ""
 var _next := 0
 
 
+## Das erste Lied wird gewählt, bevor der Knoten im Baum hängt.
+func _ready() -> void:
+	if _music.stream != null:
+		_music.play()
+
+
+## Laufende Töne beim Beenden loslassen.
+func _exit_tree() -> void:
+	for player: AudioStreamPlayer in _voices + [_music]:
+		player.stop()
+		player.stream = null
+
+
 static func play(title: String, volume_db := 0.0) -> void:
 	var node := _get_node()
 	var path := FOLDER + title + ".wav"
-	if node == null or not ResourceLoader.exists(path):
+	if node == null or not node.is_inside_tree() or not ResourceLoader.exists(path):
 		return
 	var voice := node._voices[node._next]
 	node._next = (node._next + 1) % VOICES
@@ -35,8 +48,12 @@ static func music(title: String) -> void:
 	if title == "" or not ResourceLoader.exists(path):
 		node._music.stop()
 		return
-	node._music.stream = load(path)
-	node._music.play()
+	var stream: AudioStreamWAV = load(path)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	node._music.stream = stream
+	if node.is_inside_tree():
+		node._music.play()
 
 
 static func current_song() -> String:

@@ -31,7 +31,7 @@ func _build(thing: Thing, p: Player, power: String, what: String, where: String,
 		return ready
 	return "Stell dich an den %s und halte %s: Alles schmilzt an die richtige Stelle." % [what, power] if funke and what == "Käse" \
 		else "Stell dich an die %s und halte %s, sie schmilzt in die Lücke." % [what, power] if funke \
-		else "Funke schmilzt zuerst: %s. Danach bist du dran." % what
+		else "Funke schmilzt zuerst %s. Danach bist du dran." % ("den Käse" if what == "Käse" else "die Butter")
 
 
 func _soft(thing: Thing, p: Player, partner: Player, power: String, shore: float) -> String:

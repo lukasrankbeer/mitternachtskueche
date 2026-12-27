@@ -1,6 +1,6 @@
 ---
 tags: [spiel, bauplan]
-status: im Bau
+status: gebaut, Probespiel offen
 stand: 2026-12-27
 ---
 # Bauplan Gebiet 1
@@ -19,7 +19,26 @@ stand: 2026-12-27
 | Boss | Toasttreppe und Hebel, glühender Boden und Glas, Wasser, Mais und Stecker |
 
 ## Fertig heißt
-- Automatische Spieler schaffen jeden Abschnitt über echte Eingaben.
-- Kein Abschnitt ist allein zu schaffen.
-- Das ganze Spiel läuft vom Hauptmenü bis zum Abspann durch.
-- Bilder aller Abschnitte angesehen, Bildrate mindestens 60.
+- [x] Automatische Spieler schaffen jeden Abschnitt über echte Eingaben.
+- [x] Kein Abschnitt ist allein zu schaffen.
+- [x] Das ganze Spiel läuft vom ersten Abschnitt bis zum Abspann durch.
+- [x] Bilder aller Abschnitte angesehen, Bildrate mindestens 60.
+- [ ] Zwei Menschen haben es durchgespielt
+- [ ] Mit echten Joy-Cons getestet
+
+## Bildrate (1920 × 1080)
+| Abschnitt | Schnitt | langsamstes Prozent |
+|---|---|---|
+| Zuckerdose | 232 | 163 |
+| Übergelaufenes Glas | 231 | 168 |
+| Butterdose | 258 | 180 |
+| Popcornschüssel | 244 | 173 |
+| Herdkante | 247 | 160 |
+| Toaster | 215 | 122 |
+
+## Beim Bauen festgelegt
+- Trennen könnt ihr euch höchstens 14 Einheiten. Wasser und heiße Flächen sind mindestens 9 lang, sonst käme man allein hindurch.
+- Die Hitze an der Herdkante ist mit 1,3 deutlich langsamer als ihr (5). Erreicht sie jemanden, geht es für beide am Kontrollpunkt weiter.
+- Ein Toast trifft nach 1,4 s, der Schatten zeigt den Landepunkt. Wer getroffen wird, ist 1 s benommen.
+- Mais ploppt nur für beide sinnvoll, wenn beide dicht dabeistehen.
+- Der Spielstand merkt sich den Abschnitt, nicht den Kontrollpunkt darin.

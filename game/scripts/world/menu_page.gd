@@ -43,6 +43,13 @@ func add_slider(text: String, amount: float, changed: Callable) -> HSlider:
 	slider.step = 0.1
 	slider.value = amount
 	slider.custom_minimum_size = Vector2(380, 56)
+	for part: String in ["slider", "grabber_area", "grabber_area_highlight"]:
+		var bar := StyleBoxFlat.new()
+		bar.bg_color = Palette.KITCHEN if part == "slider" else Palette.MOON
+		bar.set_corner_radius_all(10)
+		bar.content_margin_top = 10
+		bar.content_margin_bottom = 10
+		slider.add_theme_stylebox_override(part, bar)
 	slider.value_changed.connect(changed)
 	slider.focus_entered.connect(func() -> void: label.add_theme_color_override("font_color", Palette.COLD))
 	slider.focus_exited.connect(func() -> void: label.add_theme_color_override("font_color", Palette.MOON))

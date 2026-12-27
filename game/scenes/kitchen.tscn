@@ -33,10 +33,10 @@ color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
 [node name="Fenster" type="Node3D" parent="."]
-position = Vector3(2, 7.5, -6.8)
+position = Vector3(2.6, 5.0, -6.8)
 script = ExtResource("prop")
 shape = 3
-size = 3.0
+size = 2.1
 
 [node name="Tasse" type="Node3D" parent="."]
 position = Vector3(-3, 0, -4)

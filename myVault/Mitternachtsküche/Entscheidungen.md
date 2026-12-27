@@ -25,6 +25,8 @@ tags: [spiel, entscheidungen]
 - Kein Game Over, keine Lebensbalken, keine Sprache
 - Kräfte schaden der anderen Figur nicht
 - Tastenbelegung und die Taste zum Rufen
+- Nur Abschnitte werden gespeichert, keine Kontrollpunkte
+- Musik und Geräusche sind aus Code erzeugt
 - Inhalt der fünf Abschnitte und die drei Boss-Phasen
 - Der Toaster schläft am Ende ein, statt kaputtzugehen
 - Alle Zeiten in [[Spielmechanik]] und die Regeln unter „Beim Bauen festgelegt“

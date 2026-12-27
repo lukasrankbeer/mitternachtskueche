@@ -80,8 +80,8 @@ func show_keys(person: int, focus: StringName = &"") -> void:
 			_wait_for_key.bind(person, action))
 		if action == focus:
 			button.grab_focus.call_deferred()
-	_page.add_button("Alle zurücksetzen", func() -> void:
-		PlayerInput.reset_keys(person)
+	_page.add_button("Tasten beider zurücksetzen", func() -> void:
+		PlayerInput.reset_keys()
 		show_keys(person))
 	_page.add_button("Zurück", show_settings)
 	if focus == &"":

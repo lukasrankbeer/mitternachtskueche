@@ -1,6 +1,10 @@
 extends Control
 ## Beide machen mit "Springen" mit, wählen mit links/rechts und starten mit "Springen".
 
+## So lange nach dem letzten Mitmachen startet noch nichts, sonst ginge es bei doppeltem Druck sofort los.
+const CALM_TIME := 0.4
+
+var _calm := 0.0
 var _candidates: Array[PlayerInput] = []
 var _stick_rested: Dictionary[PlayerInput, bool] = {}
 
@@ -22,7 +26,8 @@ func _input(event: InputEvent) -> void:
 		input.feed(event)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_calm -= delta
 	for input in _candidates:
 		if input.take_pressed(&"pause"):
 			Game.to_title()
@@ -34,8 +39,12 @@ func _process(_delta: float) -> void:
 		_stick_rested[input] = not side
 		if input.take_pressed(&"jump"):
 			if Lobby.has(input) and Lobby.size() == 2:
-				Game.start()
-				return
+				if _calm <= 0.0:
+					Game.start()
+					return
+				continue
+			if not Lobby.has(input):
+				_calm = CALM_TIME
 			Lobby.join(input)
 			_show()
 

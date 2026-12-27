@@ -2,16 +2,16 @@
 tags: [spiel, probespiel]
 status: offen
 ---
-# Probespiel Testraum
+# Probespiel
 
-**Start:** Doppelklick auf `Testraum starten.cmd` im Ordner `newGame`. Beide drücken Springen, um mitzumachen, danach noch einmal zum Loslegen.
+**Start:** Doppelklick auf `Mitternachtsküche starten.cmd` im Ordner `newGame`. Im Hauptmenü „Neues Spiel“ wählen. Beide drücken Springen, um mitzumachen, danach noch einmal zum Loslegen.
 
 | | Laufen | Springen | Kraft halten |
 |---|---|---|---|
 | Person 1 | W A S D | Leertaste | F |
 | Person 2 | Pfeiltasten | `-` | `.` |
 
-Hilfe rufen: Person 1 `R`, Person 2 `M`. Esc macht Pause. Dort könnt ihr die Figuren tauschen.
+Greifen: Person 1 `G`, Person 2 `,`. Hilfe rufen: Person 1 `R`, Person 2 `M`. Esc macht Pause. Dort könnt ihr die Figuren tauschen.
 
 ## Fragen an euch beide
 - [ ] Hat jemand gewartet und nichts zu tun gehabt? Wo?
@@ -23,6 +23,11 @@ Hilfe rufen: Person 1 `R`, Person 2 `M`. Esc macht Pause. Dort könnt ihr die Fi
 - [ ] Reichen 8 Sekunden Eis und 4 Sekunden Dampf?
 - [ ] Haben Tasten gefehlt, wenn beide gleichzeitig drückten?
 - [ ] Wart ihr froh über das Teamwork oder eher genervt?
+
+- [ ] Welcher Abschnitt war zu leicht, zu schwer oder zu lang?
+- [ ] Ist die Flucht an der Herdkante spannend oder stressig?
+- [ ] Waren die drei Phasen beim Toaster verständlich?
+- [ ] Passen Musik und Lautstärke?
 
 ## Notizen
 **Erstes Probespiel, 27.12.2026:** Unklar, was zu tun ist, und kein Weg nach oben gefunden. Beide sollen sich gegenseitig brauchen. Daraufhin geändert: Hinweise im Bild, Dampf und Stufen als gegenseitige Hilfe.

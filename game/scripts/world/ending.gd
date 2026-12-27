@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 		if before < beat and _age >= beat:
 			var p: Player = [%Funke, %Eis][i % 2]
 			p.launch(0.9)
-			p.figure.call_out()
+			p.figure.call_out("Juhu!")
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -20,6 +20,7 @@ func test_from_start_screen_into_room() -> void:
 	await tap(KEY_D)
 	await tap(KEY_SLASH)
 	check_eq(Lobby.size(), 2, "Person 2 macht mit")
+	await frames(30)
 	await tap(KEY_SPACE)
 	await frames(10)
 	var room := get_tree().current_scene as TestRoom
@@ -37,8 +38,11 @@ func test_from_start_screen_into_room() -> void:
 	check(eis.position.distance_to(before) > 0.8, "läuft mit W")
 	await tap(KEY_ESCAPE)
 	check(get_tree().paused, "Esc macht Pause, genau einmal")
+	before = eis.position
 	await tap(KEY_ESCAPE)
 	check(not get_tree().paused, "Esc geht weiter")
+	await frames(20)
+	check(eis.position.distance_to(before) > 0.8, "gehaltenes W wirkt nach der Pause weiter")
 	room.queue_free()
 
 

@@ -172,7 +172,10 @@ func _on_joypad(number: int, connected: bool) -> void:
 func _on_menu_chosen(action: StringName) -> void:
 	_release_inputs()
 	match action:
-		&"swap":
+		&"resume":
+			for p in session.players:
+				p.input.refresh()
+		&"swap" when not is_done():
 			session.swap_kinds()
 			Lobby.toggle_kind(session.players[0].input)
 		&"restart":

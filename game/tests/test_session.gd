@@ -71,3 +71,14 @@ func test_swap_kinds() -> void:
 	session.swap_kinds()
 	check_eq(eis.input, before, "Person 1 spielt jetzt Eiswürfel")
 	check(funke.input != before, "und Person 2 Funke")
+
+
+func test_jump_pressed_while_falling_is_forgotten() -> void:
+	var input := PlayerInput.joypad(0)
+	var e := InputEventJoypadButton.new()
+	e.device = 0
+	e.button_index = JOY_BUTTON_A
+	e.pressed = true
+	input.feed(e)
+	input.forget_presses()
+	check(not input.take_pressed(&"jump"), "vergessen")

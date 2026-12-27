@@ -109,6 +109,8 @@ func _end_fall(p: Player, at: Vector3) -> void:
 	p.in_danger = false
 	p.can_act = true
 	p.danger.rescue()
+	if p.input != null:
+		p.input.forget_presses()
 	_helpless_age[p] = 0.0
 	_entered_at.erase(p)
 	p.place(at)

@@ -7,9 +7,20 @@ const EIS := 1
 const S := Reaction.State
 
 var room: Level
+## Spielt im laufenden Spiel weiter, statt den Abschnitt selbst zu laden.
+var in_game := false
 
 
 func open_level(title: String) -> void:
+	if in_game:
+		for i in 400:
+			await frames(1)
+			var scene := get_tree().current_scene
+			if scene is Level and scene.scene_file_path.ends_with(title + ".tscn"):
+				room = scene
+				break
+		await frames(5)
+		return
 	Lobby.reset()
 	Lobby.join(PlayerInput.joypad(0))
 	Lobby.join(PlayerInput.joypad(1))

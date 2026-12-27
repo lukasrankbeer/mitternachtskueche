@@ -12,6 +12,9 @@ const PITCH := deg_to_rad(-40.0)
 const TIP_SHARE := 0.18
 const COVER_TRANSPARENCY := 0.7
 
+## Zusätzlicher Abstand, wenn am Rand etwas Großes steht.
+@export var extra_distance := 0.0
+
 var players: Array[Player] = []
 var focus := Vector3.ZERO
 var _distance := NEAR_DISTANCE
@@ -77,9 +80,9 @@ func _gap() -> float:
 
 
 func _apply() -> void:
-	global_position = focus + global_basis.z * _distance
+	global_position = focus + global_basis.z * (_distance + extra_distance)
 	# Mitte des freien Bildteils statt Mitte des ganzen Bildes
-	v_offset = -TIP_SHARE * _distance * tan(deg_to_rad(fov / 2.0))
+	v_offset = -TIP_SHARE * (_distance + extra_distance) * tan(deg_to_rad(fov / 2.0))
 
 
 func _fade_covers(delta: float) -> void:

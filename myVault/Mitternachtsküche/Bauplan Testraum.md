@@ -211,7 +211,7 @@ Einfache Figuren aus Grundformen mit Gesicht und den drei Zuständen aus [[Figur
 
 ### Aufgabe 10: Probespielen
 - [x] Alle Tests zusammen, alles `OK`
-- [x] `Testraum starten.cmd` in `newGame/` anlegen, damit ein Doppelklick genügt
+- [x] `Mitternachtsküche starten.cmd` in `newGame/` anlegen, damit ein Doppelklick genügt
 - [x] Neue Notiz `Probespiel.md` mit Fragen: Hat jemand gewartet? Hat jemand seine Figur gesucht? Fühlten sich Sprünge fair an? War klar, wie man rettet? Fehlten Tasten auf der Tastatur?
 - [ ] Ihr spielt zu zweit. Erst danach wird Gebiet 1 geplant.
 

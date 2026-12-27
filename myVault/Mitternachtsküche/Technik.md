@@ -40,12 +40,15 @@ Intel i7-4790, 16 GB RAM, GTX 1060 mit 6 GB, Windows 10. Ziel: 60 Bilder pro Sek
 - **Noch nicht geprüft:** echte Joy-Cons.
 
 ## Programme starten
-- Testraum: Doppelklick auf `Testraum starten.cmd`
+- Testraum: Doppelklick auf `Mitternachtsküche starten.cmd`
 - Godot: `tools/godot/Godot_v4.8-stable_win64.exe`
 - Effekseer: `tools/effekseer/Effekseer1.80.8Win/Tool/Effekseer.exe`
 - Material Maker: `tools/material-maker/material_maker_1_8_windows/material_maker.exe`
 
 ## Tests
 Alle Tests: `bash test.sh` im Ordner `newGame`.
+
+Automatische Spieler spielen jeden Abschnitt und das ganze Spiel über echte Eingaben durch.
+Musik und Geräusche: `python tools_src/klang.py` erzeugt alles neu in `game/sound/`.
 
 Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß macht, prüft ihr zu zweit.

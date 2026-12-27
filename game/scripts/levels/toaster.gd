@@ -6,6 +6,9 @@ extends Node3D
 enum Mood { ANGRY, WARNING, SLEEPING }
 
 const WARN_TIME := 0.9
+## Steht tiefer als der Weg, damit man sein Gesicht sieht.
+@export var base_y := 0.0
+
 const BODY := Vector3(3.4, 4.6, 6.0)
 
 var slots: Array[ToastSlot] = []
@@ -19,6 +22,7 @@ var _model: Node3D
 var _slit_glow: StandardMaterial3D
 var _lever: Node3D
 var _lids: Array[Node3D] = []
+var _awake: Array[Node3D] = []
 var _zzz: Label3D
 var _light: OmniLight3D
 
@@ -52,6 +56,8 @@ func _process(_delta: float) -> void:
 	_light.light_energy = 4.0 if warning else 0.2 if mood == Mood.SLEEPING else 1.4
 	for lid in _lids:
 		lid.visible = mood == Mood.SLEEPING
+	for part in _awake:
+		part.visible = mood != Mood.SLEEPING
 	_zzz.visible = mood == Mood.SLEEPING
 	_zzz.position.y = 6.0 + sin(time) * 0.3
 
@@ -60,7 +66,7 @@ func _process(_delta: float) -> void:
 func stand_at(z: float) -> void:
 	if _hop != null:
 		_hop.kill()
-	position.y = 0.0
+	position.y = base_y
 	position.z = z
 	mood = Mood.ANGRY
 	_wait = 0.0
@@ -74,20 +80,20 @@ func hop_to(z: float) -> void:
 	_hop = create_tween()
 	var start := position.z
 	for i in 3:
-		_hop.tween_callback(Sfx.play.bind("toaster_hüpft"))
+		_hop.tween_callback(Sfx.play.bind("toaster_huepft"))
 		_hop.tween_method(func(part: float) -> void:
 			position.z = lerpf(start, z, (i + part) / 3.0)
-			position.y = sin(part * PI) * 2.0, 0.0, 1.0, 0.5)
+			position.y = base_y + sin(part * PI) * 2.0, 0.0, 1.0, 0.5)
 
 
 func fall_asleep() -> void:
 	mood = Mood.SLEEPING
-	Sfx.play("toaster_schläft")
+	Sfx.play("toaster_schlaeft")
 
 
 ## Zielt zuerst auf geschmolzene Butter, sonst auf die Figuren.
 func _fire() -> void:
-	Sfx.play("toaster_schießt")
+	Sfx.play("toaster_schiesst")
 	var goals: Array[Vector3] = []
 	for slot in slots:
 		if slot.wants_toast():
@@ -126,12 +132,16 @@ func _build() -> void:
 	for side: float in [-1.0, 1.0]:
 		var eye := Shapes.add(_model, Shapes.ball(0.55), Shapes.paint(Palette.MOON, 0.4, 0.35), Vector3(front, 3.6, side * 1.2))
 		eye.scale.x = 0.35
-		Shapes.add(_model, Shapes.ball(0.24), dark, Vector3(front + 0.16, 3.5, side * 1.1)).scale.x = 0.4
+		var pupil := Shapes.add(_model, Shapes.ball(0.24), dark, Vector3(front + 0.16, 3.5, side * 1.1))
+		pupil.scale.x = 0.4
+		_awake.append(pupil)
 		var brow := Shapes.add(_model, Shapes.box(Vector3(0.2, 0.22, 1.3)), dark, Vector3(front + 0.15, 4.25, side * 1.2))
 		brow.rotation.x = side * -0.4
+		_awake.append(brow)
 		var lid := Shapes.add(_model, Shapes.ball(0.6), skin, Vector3(front, 3.65, side * 1.2))
 		lid.scale.x = 0.45
 		_lids.append(lid)
+		_lids.append(Shapes.add(_model, Shapes.box(Vector3(0.12, 0.1, 0.95)), dark, Vector3(front + 0.25, 3.45, side * 1.2)))
 	Shapes.add(_model, Shapes.box(Vector3(0.2, 0.25, 1.8)), dark, Vector3(front + 0.02, 2.3, 0))
 	_lever = Node3D.new()
 	_model.add_child(_lever)

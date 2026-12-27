@@ -104,8 +104,10 @@ static func set_key(person: int, action: StringName, code: Key) -> void:
 	_store_key(person, action, code)
 
 
-static func reset_keys(person: int) -> void:
-	Settings.erase("tasten%d" % person)
+## Immer für beide, sonst läge eine getauschte Taste danach doppelt.
+static func reset_keys() -> void:
+	for person: int in KEYS:
+		Settings.erase("tasten%d" % person)
 
 
 static func _store_key(person: int, action: StringName, code: Key) -> void:
@@ -127,7 +129,7 @@ func same_source(other: PlayerInput) -> bool:
 ## So heißt die Taste für Menschen, zum Beispiel "Taste F".
 func key_name(action: StringName) -> String:
 	if device >= 0:
-		return { &"jump": "die untere Taste", &"power": "die rechte Taste", &"call": "der oberen Taste", &"grab": "die linke Taste" }[action]
+		return { &"jump": "die untere Taste", &"power": "die rechte Taste", &"call": "die obere Taste", &"grab": "die linke Taste" }[action]
 	var code: Key = _keys.find_key(action)
 	return { KEY_SPACE: "die Leertaste", KEY_SLASH: "die Minus-Taste", KEY_PERIOD: "die Punkt-Taste", KEY_COMMA: "die Komma-Taste" }.get(
 		code, "Taste " + key_label(code))
@@ -145,6 +147,23 @@ func release_all() -> void:
 	_held.clear()
 	_pressed.clear()
 	_stick = Vector2.ZERO
+
+
+## Vergisst Tastendrücke, die niemand mehr ausführen soll, zum Beispiel aus einem Absturz.
+func forget_presses() -> void:
+	_pressed.clear()
+
+
+## Übernimmt nach der Pause, was immer noch gehalten wird.
+func refresh() -> void:
+	release_all()
+	if device < 0:
+		for code: Key in _keys:
+			_held[_keys[code]] = Input.is_physical_key_pressed(code)
+	else:
+		for which: JoyButton in BUTTONS:
+			_held[BUTTONS[which]] = held(BUTTONS[which]) or Input.is_joy_button_pressed(device, which)
+		_stick = Vector2(Input.get_joy_axis(device, JOY_AXIS_LEFT_X), Input.get_joy_axis(device, JOY_AXIS_LEFT_Y))
 
 
 func _set_action(action: StringName, down: bool) -> void:

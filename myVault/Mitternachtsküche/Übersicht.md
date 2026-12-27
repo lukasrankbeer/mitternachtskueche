@@ -1,13 +1,14 @@
 ---
 tags: [spiel, übersicht]
-status: Testraum gebaut, Probespiel offen
+status: Gebiet 1 spielbar, Probespiel offen
 stand: 2026-12-27
 ---
 # Mitternachtsküche (Arbeitstitel)
 
 > Nachts, wenn die Riesen schlafen, gehört die Küche einem winzigen Funken und einem winzigen Eiswürfel. Zu zweit, an einem PC, gemeinsam gegen eine Küche, die zum Leben erwacht ist.
 
-![[szene-mitternacht.svg]]
+![[spiel-menue.png]]
+![[spiel-toaster.png]]
 
 ## Das Spiel in fünf Sätzen
 1. Koop für genau zwei Personen an einem PC, kein Gegeneinander.
@@ -24,6 +25,7 @@ stand: 2026-12-27
 - [[Look und Farben]]: Farbwerte, Licht, Formen, Effekte, Ton
 - [[Gebiet 1 - Arbeitsplatte]]: Testraum, fünf Abschnitte, Toaster-Boss
 - [[Technik]]: Engine, Tools, Risiken
-- [[Bauplan Testraum]]: was gebaut wurde
+- [[Bauplan Testraum]]: der Übungsraum
+- [[Bauplan Gebiet 1]]: fünf Abschnitte, Boss, Menü und Prüfergebnisse
 - [[Probespiel]]: Start, Tasten und Fragen an euch beide
 - [[Entscheidungen]]: was du entschieden hast und was mein Vorschlag ist
