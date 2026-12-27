@@ -1,0 +1,43 @@
+extends LevelCase
+
+const LEVEL := "levels/herdkante"
+
+
+func test_playable_from_start_to_goal() -> void:
+	await open_level(LEVEL)
+	var pools: Array[Node] = room.get_node("World/Pools").get_children()
+	var burners: Array[Node] = room.get_node("World/Burners").get_children()
+	var glasses: Array[Node] = room.get_node("World/Glasses").get_children()
+	check(await go({EIS: Vector2(1, -9.2), FUNKE: Vector2(-1, -8)}), "los")
+	check(room.front.running, "Hitze kommt")
+	check(await use_power(EIS, pools[0], S.ICE), "Pfütze 1")
+	check(await go({EIS: Vector2(1, -21), FUNKE: Vector2(-1, -22.2)}), "hinüber")
+	check(await use_power(FUNKE, burners[0], S.COOLED), "Platte 1")
+	check(await go({EIS: Vector2(1, -35.8), FUNKE: Vector2(-1, -35.8)}), "ans Glas")
+	check(await use_power(FUNKE, glasses[0], S.WARM), "heiß")
+	check(await use_power(EIS, glasses[0], S.BROKEN), "springt")
+	check(await go({EIS: Vector2(1, -42), FUNKE: Vector2(-1, -43.2)}), "weiter")
+	check_eq(room.checkpoint, 1, "Kontrollpunkt")
+	check(await use_power(FUNKE, burners[1], S.COOLED), "Platte 2")
+	check(await go({EIS: Vector2(1, -56.2), FUNKE: Vector2(-1, -55)}), "hinüber")
+	check(await use_power(EIS, pools[1], S.ICE), "Pfütze 2")
+	check(await go({EIS: Vector2(1, -74.8), FUNKE: Vector2(-1, -74.8)}), "ans letzte Glas")
+	check(await use_power(EIS, glasses[1], S.CHILLED), "kalt")
+	check(await use_power(FUNKE, glasses[1], S.BROKEN), "springt")
+	check(await go({EIS: Vector2(1, -85), FUNKE: Vector2(-1, -85)}), "Ziel")
+	check(await is_finished(), "geschafft")
+
+
+func test_front_catches_and_resets() -> void:
+	await open_level(LEVEL)
+	check(await go({EIS: Vector2(1, -6), FUNKE: Vector2(-1, -6)}), "los")
+	check(room.front.running, "läuft")
+	await frames(60 * 16)
+	check(person(EIS).position.z > -3.0 and person(FUNKE).position.z > -3.0, "beide zurück am Anfang")
+	check(not room.front.running, "wartet wieder")
+
+
+func test_not_alone() -> void:
+	for kind: int in [FUNKE, EIS]:
+		check(await farthest_alone(LEVEL, 0, kind, 8) > -36.7, "nicht durchs Glas")
+		check(await farthest_alone(LEVEL, 1, kind, 8) > -75.7, "nicht durchs letzte Glas")

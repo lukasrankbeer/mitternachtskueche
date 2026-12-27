@@ -84,9 +84,9 @@ func same_source(other: PlayerInput) -> bool:
 ## So heißt die Taste für Menschen, zum Beispiel "Taste F".
 func key_name(action: StringName) -> String:
 	if device >= 0:
-		return { &"jump": "die untere Taste", &"power": "die rechte Taste", &"call": "der oberen Taste" }[action]
+		return { &"jump": "die untere Taste", &"power": "die rechte Taste", &"call": "der oberen Taste", &"grab": "die linke Taste" }[action]
 	var code: Key = _keys.find_key(action)
-	return { KEY_SPACE: "die Leertaste", KEY_SLASH: "die Minus-Taste", KEY_PERIOD: "die Punkt-Taste" }.get(
+	return { KEY_SPACE: "die Leertaste", KEY_SLASH: "die Minus-Taste", KEY_PERIOD: "die Punkt-Taste", KEY_COMMA: "die Komma-Taste" }.get(
 		code, "Taste " + OS.get_keycode_string(code))
 
 

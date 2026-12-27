@@ -5,7 +5,7 @@ extends HBoxContainer
 var _titles: Array[Label] = []
 var _texts: Array[Label] = []
 
-@onready var room: TestRoom = owner
+@onready var room: Level = owner
 
 
 func _ready() -> void:

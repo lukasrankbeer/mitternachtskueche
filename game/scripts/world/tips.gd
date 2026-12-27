@@ -8,7 +8,7 @@ const UPSTAIRS := 2.5
 const S := Reaction.State
 
 
-static func for_player(room: TestRoom, p: Player) -> String:
+static func for_player(room: Level, p: Player) -> String:
 	var partner := room.session.players[1 - p.kind]
 	var power := p.input.key_name(&"power")
 	if p.fallen or room.is_done():
@@ -19,6 +19,11 @@ static func for_player(room: TestRoom, p: Player) -> String:
 		return "%s braucht dich! Geh hin, schau zur Gefahr und halte %s." % [NAMES[partner.kind], power]
 	if p.in_danger:
 		return "Schnell raus hier, das schwächt dich!"
+	return room.tip(p, partner, power)
+
+
+## Hinweise im Übungsraum.
+static func practice(room: TestRoom, p: Player, partner: Player, power: String) -> String:
 	var z := p.position.z
 	if z > -15.0:
 		return _puddle(room, p, power)

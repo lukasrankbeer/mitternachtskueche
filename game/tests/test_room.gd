@@ -1,73 +1,8 @@
-extends TestCase
-
-const FUNKE := 0
-const EIS := 1
-
-var room: TestRoom
+extends LevelCase
 
 
 func open_room() -> void:
-	Lobby.reset()
-	Lobby.join(PlayerInput.joypad(0))
-	Lobby.join(PlayerInput.joypad(1))
-	room = load("res://scenes/test_room.tscn").instantiate()
-	add_child(room)
-	await frames(5)
-
-
-func person(kind: int) -> Player:
-	return room.session.players[kind]
-
-
-func steer_to(kind: int, x: float, z: float) -> bool:
-	var p := person(kind)
-	var way := Vector2(x - p.position.x, z - p.position.z)
-	var near := way.length() < 0.25
-	var dir := Vector2.ZERO if near else way.normalized() * clampf(way.length(), 0.3, 1.0)
-	var stick := Vector3(dir.x, 0, dir.y).rotated(Vector3.UP, -Player.VIEW_YAW)
-	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
-		var e := InputEventJoypadMotion.new()
-		e.device = p.input.device
-		e.axis = axis
-		e.axis_value = stick.x if axis == JOY_AXIS_LEFT_X else stick.z
-		p.input.feed(e)
-	return near
-
-
-func button(kind: int, which: JoyButton, down: bool) -> void:
-	var e := InputEventJoypadButton.new()
-	e.device = person(kind).input.device
-	e.button_index = which
-	e.pressed = down
-	person(kind).input.feed(e)
-
-
-## Lenkt Figuren zu Zielen {Figur: Vector2(x, z)}. Falsch, wenn es zu lange dauert.
-func go(goals: Dictionary, seconds := 12.0) -> bool:
-	for i in int(seconds * 60):
-		var there := true
-		for kind: int in goals:
-			there = steer_to(kind, goals[kind].x, goals[kind].y) and there
-		if there:
-			return true
-		await frames(1)
-	return false
-
-
-func use_power(kind: int, thing: Thing, wanted: Reaction.State) -> bool:
-	person(kind).facing = Vector3.FORWARD
-	button(kind, JOY_BUTTON_B, true)
-	for i in 60:
-		await frames(1)
-		if thing.reaction.state == wanted:
-			break
-	button(kind, JOY_BUTTON_B, false)
-	return thing.reaction.state == wanted
-
-
-func start_at(checkpoint: int) -> void:
-	room.go_to_checkpoint(checkpoint)
-	await frames(10)
+	await open_level("test_room")
 
 
 func solve_1() -> void:
@@ -178,21 +113,6 @@ func test_puzzle_3_solvable() -> void:
 	check_eq(seen[0], 1, "geschafft")
 
 
-## Läuft und springt stur geradeaus und setzt dabei dauernd die eigene Kraft ein.
-func force_ahead(kind: int, seconds: float) -> float:
-	var farthest := 0.0
-	for i in int(seconds * 60):
-		steer_to(kind, 0.0 if i % 600 < 300 else 2.0, -200)
-		if i % 45 == 0:
-			button(kind, JOY_BUTTON_A, true)
-			button(kind, JOY_BUTTON_A, false)
-		button(kind, JOY_BUTTON_B, i % 40 < 30)
-		await frames(1)
-		if person(kind).is_on_floor() and not person(kind).fallen:
-			farthest = minf(farthest, person(kind).position.z)
-	return farthest
-
-
 func test_no_puzzle_solvable_alone() -> void:
 	await open_room()
 	unleash()
@@ -214,12 +134,6 @@ func open_room_again(checkpoint: int) -> void:
 	await open_room()
 	unleash()
 	await start_at(checkpoint)
-
-
-## Ohne die Grenze am Bildrand, sonst hielte sie die Figur auf und nicht das Rätsel.
-func unleash() -> void:
-	for p in room.session.players:
-		p.move_filter = Callable()
 
 
 func test_swap_keeps_solvable() -> void:

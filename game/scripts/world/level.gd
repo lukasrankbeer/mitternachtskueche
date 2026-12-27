@@ -1,0 +1,183 @@
+class_name Level
+extends Node3D
+## Grundlage jedes Abschnitts: Figuren, Kontrollpunkte, Ziel, Pause und Hinweise.
+## Die Räume verlaufen in Richtung -z.
+
+signal finished
+
+const DONE_TIME := 3.0
+## So weit vor der Markierung gilt ein Kontrollpunkt schon als erreicht.
+const CHECKPOINT_AHEAD := 1.5
+const S := Reaction.State
+
+@export var title := ""
+@export var song := "nacht"
+
+var checkpoint := 0
+var _done_age := -1.0
+
+@onready var session: Session = %Session
+@onready var camera: SharedCamera = %Camera
+@onready var pause_menu: PauseMenu = %PauseMenu
+@onready var _spots: Array[Node] = %Checkpoints.get_children()
+@onready var _goal: Node3D = %Goal
+@onready var _done_label: Label = %Done
+
+
+func _ready() -> void:
+	if Lobby.size() < 2:
+		Lobby.reset()
+		Lobby.join(PlayerInput.keyboard(1))
+		Lobby.join(PlayerInput.keyboard(2))
+	var players: Array[Player] = [%Funke, %Eis]
+	for p in players:
+		p.input = Lobby.input_for(p.kind)
+		p.input.release_all()
+		p.input.disconnected.connect(_on_disconnected)
+		p.move_filter = camera.clamp_move
+	session.players = players
+	camera.players = players
+	session.restarted.connect(camera.snap)
+	Input.joy_connection_changed.connect(_on_joypad)
+	pause_menu.chosen.connect(_on_menu_chosen)
+	Sfx.music(song)
+	go_to_checkpoint(0)
+	_show_title()
+
+
+func _input(event: InputEvent) -> void:
+	for p in session.players:
+		p.input.feed(event)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		_release_inputs()
+
+
+func _process(_delta: float) -> void:
+	var pressed := false
+	for p in session.players:
+		pressed = p.input.take_pressed(&"pause") or pressed
+	if not pressed:
+		return
+	if get_tree().paused:
+		pause_menu.choose(&"resume")
+	else:
+		_release_inputs()
+		pause_menu.open()
+
+
+func _physics_process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	_rules(delta)
+	while checkpoint + 1 < _spots.size() and _both_stand_past(_spots[checkpoint + 1].position.z + CHECKPOINT_AHEAD):
+		checkpoint += 1
+		session.set_checkpoint(_spots[checkpoint].global_position)
+		Sfx.play("kontrollpunkt")
+		_on_checkpoint()
+	if _done_age >= 0.0:
+		_done_age += delta
+		if _done_age >= DONE_TIME:
+			_leave()
+	elif _is_solved():
+		_done_age = 0.0
+		_done_label.show()
+		Sfx.play("geschafft")
+		finished.emit()
+
+
+func go_to_checkpoint(number: int) -> void:
+	checkpoint = number
+	_done_age = -1.0
+	_done_label.hide()
+	session.set_checkpoint(_spots[number].global_position)
+	session.restart()
+	_on_checkpoint()
+
+
+func is_done() -> bool:
+	return _done_age >= 0.0
+
+
+## Was diese Figur gerade tun kann. Jeder Abschnitt schreibt seine eigenen Hinweise.
+func tip(_p: Player, _partner: Player, _power: String) -> String:
+	return ""
+
+
+## Eigene Regeln des Abschnitts, zum Beispiel Türen. Läuft in jedem Physikbild.
+func _rules(_delta: float) -> void:
+	pass
+
+
+func _on_checkpoint() -> void:
+	pass
+
+
+func _is_solved() -> bool:
+	return _both_stand_past(_goal.global_position.z + 1.5)
+
+
+func _leave() -> void:
+	_done_age = -1.0
+	if get_tree().current_scene == self:
+		Game.level_done()
+
+
+func _both_stand_past(z: float) -> bool:
+	return session.players.all(func(p: Player) -> bool:
+		return p.can_act and p.is_on_floor() and p.global_position.z <= z)
+
+
+func _show_title() -> void:
+	if title == "":
+		return
+	var label := _done_label.duplicate() as Label
+	label.unique_name_in_owner = false
+	label.text = title
+	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	label.add_theme_font_size_override("font_size", 90)
+	label.offset_top = 60.0
+	_done_label.get_parent().add_child(label)
+	label.show()
+	var fade := label.create_tween()
+	fade.tween_interval(2.0)
+	fade.tween_property(label, "modulate:a", 0.0, 0.8)
+	fade.tween_callback(label.queue_free)
+
+
+func _release_inputs() -> void:
+	for p in session.players:
+		p.input.release_all()
+
+
+func _on_disconnected() -> void:
+	if is_inside_tree():
+		_release_inputs()
+		pause_menu.open("Ein Controller ist getrennt.")
+
+
+## Nach dem Verbinden kann ein Controller eine andere Nummer haben. Dann übernimmt er den freien Platz.
+func _on_joypad(number: int, connected: bool) -> void:
+	if not connected or session.players.any(func(p: Player) -> bool: return p.input.device == number):
+		return
+	for p in session.players:
+		if p.input.lost:
+			p.input.device = number
+			p.input.lost = false
+			return
+
+
+func _on_menu_chosen(action: StringName) -> void:
+	_release_inputs()
+	match action:
+		&"swap":
+			session.swap_kinds()
+			Lobby.toggle_kind(session.players[0].input)
+		&"restart":
+			go_to_checkpoint(0)
+		&"title":
+			Game.to_title()
+		&"quit":
+			get_tree().quit()

@@ -1,0 +1,36 @@
+extends LevelCase
+
+const LEVEL := "levels/popcorn"
+
+
+func test_playable_from_start_to_goal() -> void:
+	await open_level(LEVEL)
+	var corns: Array[Node] = room.corns
+	check(await take(corns[0]), "nimmt Mais 1")
+	check(await go({EIS: Vector2(0, -11), FUNKE: Vector2(-1.2, -10.8)}), "zur Kante")
+	await tap_button(EIS, JOY_BUTTON_X)
+	check(await pop_and_fly(corns[0], -14.5, 3.1), "beide oben")
+	check(await take(corns[1]), "nimmt Mais 2")
+	check(await go({FUNKE: Vector2(-1, -17.2), EIS: Vector2(1, -17)}), "zum Blech")
+	check(await use_power(FUNKE, room.tray, S.COOLED), "Blech kühl")
+	check(await go({EIS: Vector2(0, -31), FUNKE: Vector2(-1.2, -30.8)}), "hinüber")
+	check_eq(corns[1].carrier, person(EIS), "Mais dabei")
+	await tap_button(EIS, JOY_BUTTON_X)
+	check(await pop_and_fly(corns[1], -34.5, 6.3), "beide oben")
+	check(await go({FUNKE: Vector2(-2, -34)}), "Funke wartet")
+	check(await take(corns[2]), "nimmt Mais 3")
+	check(await go({EIS: Vector2(1, -37.2)}), "ans Wasser")
+	check(await use_power(EIS, room.spill, S.ICE), "Wasser fest")
+	check(await go({EIS: Vector2(0, -51.4), FUNKE: Vector2(-1.2, -51.2)}), "hinüber")
+	await tap_button(EIS, JOY_BUTTON_X)
+	await frames(5)
+	check(await pop_and_fly(corns[2], -60, 8.1), "über die Lücke")
+	check(await go({FUNKE: Vector2(-1, -64), EIS: Vector2(1, -64)}), "Ziel")
+	check(await is_finished(), "geschafft")
+
+
+func test_not_alone() -> void:
+	for kind: int in [FUNKE, EIS]:
+		check(await farthest_alone(LEVEL, 0, kind, 10) > -12.0, "nicht auf Ebene 1")
+		check(await farthest_alone(LEVEL, 1, kind, 12) > -32.0, "nicht auf Ebene 2")
+		check(await farthest_alone(LEVEL, 2, kind, 14) > -57.0, "nicht auf Ebene 3")

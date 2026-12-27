@@ -1,0 +1,32 @@
+extends LevelCase
+
+const LEVEL := "levels/butterdose"
+
+
+func test_playable_from_start_to_goal() -> void:
+	await open_level(LEVEL)
+	check(await go({FUNKE: Vector2(0, -4.2), EIS: Vector2(2, -4)}), "zur Butter")
+	check(await use_power(FUNKE, room.butter, S.MELTED), "schmilzt")
+	check(await go({EIS: Vector2(1, -6.2)}), "zur Kante")
+	check(await use_power(EIS, room.butter, S.SOLID), "fest")
+	check(await go({FUNKE: Vector2(-1.8, -21.4), EIS: Vector2(1.2, -23.6)}), "zum Käse")
+	check(await use_power(FUNKE, room.cheese, S.MELTED), "Käse schmilzt")
+	check(await use_power(EIS, room.cheese, S.SOLID), "Käsestufe")
+	for kind: int in [FUNKE, EIS]:
+		check(await hop_to(kind, 1.2, -26, 1.5), "auf die Stufe")
+		check(await hop_to(kind, -1 + kind * 2, -29.5, 3.3), "nach oben")
+	for part: Array in [[room.soft_1, -31.2, -33.2, -45.5], [room.soft_2, -47.2, -49.2, -61.5]]:
+		check(await go({FUNKE: Vector2(0, part[1]), EIS: Vector2(1.6, part[2])}), "zur weichen Butter")
+		check(await use_power(FUNKE, part[0], S.MELTED), "schmilzt")
+		check(await go({FUNKE: Vector2(-1.6, part[2])}), "zur Kante")
+		check(await use_power(EIS, part[0], S.SOLID), "fest")
+		check(await go({FUNKE: Vector2(-1, part[3]), EIS: Vector2(1, part[3])}), "rechtzeitig hinüber")
+	check(await go({FUNKE: Vector2(-1, -66), EIS: Vector2(1, -66)}), "Ziel")
+	check(await is_finished(), "geschafft")
+
+
+func test_not_alone() -> void:
+	for kind: int in [FUNKE, EIS]:
+		check(await farthest_alone(LEVEL, 0, kind, 10) > -13.0, "nicht über die Lücke")
+		check(await farthest_alone(LEVEL, 1, kind, 10) > -27.0, "nicht hinauf")
+		check(await farthest_alone(LEVEL, 2, kind, 10) > -44.0, "nicht über weiche Butter")
