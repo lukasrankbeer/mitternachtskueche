@@ -76,7 +76,7 @@ func _sense() -> void:
 		if thing.touches(global_position):
 			in_danger = in_danger or thing.hurts(kind)
 			on_ice = on_ice or thing.reaction.state == Reaction.State.ICE
-		if thing.lifts(global_position):
+		if thing.lifts(global_position, kind):
 			lift_to = thing.steam_top()
 
 

@@ -21,6 +21,8 @@ var _done_age := -1.0
 @onready var pause_menu: PauseMenu = %PauseMenu
 @onready var _spots: Array[Node] = %Checkpoints.get_children()
 @onready var _plates: Array[Node] = %Plates.get_children()
+@onready var _step_plate: PressurePlate = %StepPlate
+@onready var _steps: Array[Node] = %Steps.get_children()
 @onready var _goal: Node3D = %Goal
 @onready var _done_label: Label = %Done
 
@@ -70,6 +72,8 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	for step: Step in _steps:
+		step.raised = _step_plate.is_pressed()
 	if _plates.all(func(plate: PressurePlate) -> bool: return plate.is_pressed()):
 		door.open()
 	if checkpoint + 1 < CHECKPOINT_LINES.size() and _both_stand_past(CHECKPOINT_LINES[checkpoint + 1]):
@@ -94,6 +98,14 @@ func go_to_checkpoint(number: int) -> void:
 		door.close()
 	session.set_checkpoint(_spots[number].global_position)
 	session.restart()
+
+
+func is_done() -> bool:
+	return _done_age >= 0.0
+
+
+func steps_raised() -> bool:
+	return _step_plate.is_pressed()
 
 
 func _both_stand_past(z: float) -> bool:

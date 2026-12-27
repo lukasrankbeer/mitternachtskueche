@@ -83,7 +83,7 @@ func reset() -> void:
 
 
 func hurts(player_kind: Player.Kind) -> bool:
-	return (reaction.state == Reaction.State.WATER and player_kind == Player.Kind.FUNKE) \
+	return (reaction.state in [Reaction.State.WATER, Reaction.State.STEAM] and player_kind == Player.Kind.FUNKE) \
 		or (reaction.state == Reaction.State.HOT and player_kind == Player.Kind.EIS)
 
 
@@ -99,9 +99,10 @@ func touches(feet: Vector3) -> bool:
 	return _in_footprint(local) and local.y >= -0.6 and local.y <= 0.15
 
 
-func lifts(feet: Vector3) -> bool:
+## Dampf trägt nur Eiswürfel. Funke wird darin nass.
+func lifts(feet: Vector3, player_kind: Player.Kind) -> bool:
 	var local := _local(feet)
-	return reaction.state == Reaction.State.STEAM and _in_footprint(local) \
+	return player_kind == Player.Kind.EIS and reaction.state == Reaction.State.STEAM and _in_footprint(local) \
 		and local.y >= -0.6 and local.y <= STEAM_HEIGHT + 0.5
 
 
@@ -109,6 +110,11 @@ func lifts(feet: Vector3) -> bool:
 func has_victim() -> bool:
 	return get_tree().get_nodes_in_group("players").any(
 		func(p: Player) -> bool: return p.danger.helpless and touches(p.global_position))
+
+
+## Butter: liegt sie schon in der Lücke?
+func has_flowed() -> bool:
+	return _flowed
 
 
 func steam_top() -> float:

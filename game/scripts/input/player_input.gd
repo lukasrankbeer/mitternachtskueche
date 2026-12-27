@@ -81,6 +81,21 @@ func same_source(other: PlayerInput) -> bool:
 	return device == other.device and _keys == other._keys
 
 
+## So heißt die Taste für Menschen, zum Beispiel "Taste F".
+func key_name(action: StringName) -> String:
+	if device >= 0:
+		return { &"jump": "die untere Taste", &"power": "die rechte Taste", &"call": "der oberen Taste" }[action]
+	var code: Key = _keys.find_key(action)
+	return { KEY_SPACE: "die Leertaste", KEY_SLASH: "die Minus-Taste", KEY_PERIOD: "die Punkt-Taste" }.get(
+		code, "Taste " + OS.get_keycode_string(code))
+
+
+func short_name() -> String:
+	if device >= 0:
+		return "Controller %d" % (device + 1)
+	return "W A S D, Leertaste springt" if KEY_W in _keys else "Pfeiltasten,  -  springt"
+
+
 func release_all() -> void:
 	_held.clear()
 	_pressed.clear()

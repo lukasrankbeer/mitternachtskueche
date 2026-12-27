@@ -8,7 +8,7 @@ Etwa 20 bis 30 Minuten. Bogen: entdecken, kombinieren, Druck, Boss.
 ## Testraum (kommt zuerst)
 Schlichte Blöcke ohne fertige Grafik. Er prüft Laufen, Springen, Hochziehen, beide Kräfte, Rettung und Kamera.
 1. Eiswürfel friert eine Pfütze zu, damit Funke hinüberkommt.
-2. Funke macht Dampf, der beide auf eine Stufe hebt.
+2. Funke hebt Eiswürfel mit Dampf hoch. Eiswürfel steht oben auf einer Platte und hebt damit Stufen für Funke.
 3. Funke schmilzt Butter in eine Lücke, Eiswürfel macht sie zur Brücke fest.
 
 ## Die fünf Abschnitte

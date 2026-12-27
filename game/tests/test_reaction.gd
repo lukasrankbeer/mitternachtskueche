@@ -116,13 +116,15 @@ func test_ice_carries_water_does_not() -> void:
 	check(p.on_ice, "rutschig")
 
 
-func test_steam_lifts_to_3() -> void:
+func test_steam_lifts_only_ice_cube() -> void:
 	block(Vector3(10, 1, 10), Vector3(0, -0.4, 0))
 	var water := thing(K.WATER, Vector3(4, 0.4, 4))
-	var p := player(Player.Kind.FUNKE, Vector3(0, 0, 0))
+	var p := player(Player.Kind.EIS, Vector3(0, 0, 0))
+	var f := player(Player.Kind.FUNKE, Vector3(1, 0, 0))
 	water.reaction.apply(HEAT)
 	await frames(120)
 	check(p.position.y > 3.0 and p.position.y < 3.3, "Höhe %s" % p.position.y)
+	check(f.position.y < 0.1 and f.in_danger, "Funke bleibt unten und wird nass")
 
 
 func test_butter_flows_into_gap() -> void:

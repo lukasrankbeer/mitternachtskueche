@@ -37,7 +37,7 @@ func test_both_stay_visible() -> void:
 			for p: Player in [a, b]:
 				for height: float in [0.0, 1.0]:
 					var on_screen := camera.unproject_position(p.position + Vector3.UP * height)
-					var area := Rect2(Vector2.ZERO, camera.get_viewport().get_visible_rect().size)
+					var area := Rect2(Vector2.ZERO, camera.get_viewport().get_visible_rect().size * Vector2(1, 1.0 - SharedCamera.TIP_SHARE))
 					if not area.has_point(on_screen):
 						check(false, "%s außerhalb bei %s, Richtung %s" % [p.kind, on_screen, dir])
 						return

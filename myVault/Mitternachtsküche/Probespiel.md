@@ -25,4 +25,5 @@ Hilfe rufen: Person 1 `R`, Person 2 `M`. Esc macht Pause. Dort könnt ihr die Fi
 - [ ] Wart ihr froh über das Teamwork oder eher genervt?
 
 ## Notizen
-
+**Erstes Probespiel, 27.12.2026:** Unklar, was zu tun ist, und kein Weg nach oben gefunden. Beide sollen sich gegenseitig brauchen. Daraufhin geändert: Hinweise im Bild, Dampf und Stufen als gegenseitige Hilfe.
+- [ ] Ist jetzt klar, was zu tun ist? Sind die Hinweise zu viel oder zu wenig?

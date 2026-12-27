@@ -8,7 +8,7 @@ Taste halten: Die Kraft wirkt auf das Ding direkt vor der Figur. Was gerade getr
 
 | Ding | 🔥 Funke | 🧊 Eiswürfel |
 |---|---|---|
-| Wasser | Dampfsäule trägt beide nach oben | begehbare Rutschbahn |
+| Wasser | Dampfsäule trägt Eiswürfel nach oben, Funke wird darin nass | begehbare Rutschbahn |
 | Butter, Käse, Schokolade | schmilzt, wird Rutsche oder Kleber | wird fest, wird Stufe oder Brücke |
 | Popcornmais | ploppt und schleudert hoch, wer daraufsteht | bleibt liegen, lässt sich tragen |
 | Glas, Keramik | heiß und kalt innerhalb von 3 s: zerspringt | heiß und kalt innerhalb von 3 s: zerspringt |
@@ -48,6 +48,8 @@ Kleine Dinge tragen, große schieben oder ziehen. Manche schwere Dinge bewegen s
 
 ## Regeln für jedes Rätsel
 - Es braucht beide Kräfte oder beide Figuren gleichzeitig.
+- Hilfe geht in beide Richtungen: Erst bringt eine Figur die andere weiter, dann umgekehrt.
+- Beide sehen unten im Bild, was sie gerade tun können und wobei sie die andere Figur brauchen.
 - Niemand wartet länger als etwa 10 s untätig.
 - Es kann nicht unlösbar werden: Verbrauchte Teile erscheinen neu.
 - Ein neues Ding wird zuerst an einer ungefährlichen Stelle gezeigt.

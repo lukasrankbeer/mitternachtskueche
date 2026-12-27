@@ -85,17 +85,83 @@ func test_puzzle_1_solvable() -> void:
 	check_eq(room.checkpoint, 1, "Kontrollpunkt")
 
 
+## Funke hebt Eiswürfel mit Dampf, Eiswürfel hebt Funke mit den Stufen.
 func test_puzzle_2_solvable() -> void:
 	await open_room()
 	await start_at(1)
 	check(not room.door.is_open, "Tür zu")
-	check(await go({FUNKE: Vector2(-1, -33.2), EIS: Vector2(1, -33.2)}), "zum Becken")
+	check(await go({FUNKE: Vector2(-1, -33.2), EIS: Vector2(-1, -35.5)}), "zum Becken")
 	check(await use_power(FUNKE, room.steam_pool, Reaction.State.STEAM), "Dampf")
-	check(await go({FUNKE: Vector2(-2, -41), EIS: Vector2(2, -41)}), "hinauf")
+	check(await go({EIS: Vector2(0, -39)}), "Eiswürfel hinauf und auf die Platte")
+	await frames(90)
+	check(await go({FUNKE: Vector2(2, -33.5)}), "vor die Stufen")
+	check(await go({FUNKE: Vector2(2, -38)}), "Funke über die Stufen hinauf")
+	check(person(FUNKE).position.y > 2.9, "Funke ist oben")
+	check(await go({FUNKE: Vector2(-2, -41), EIS: Vector2(2, -41)}), "auf beide Platten")
 	await frames(30)
 	check(room.door.is_open, "Tür offen")
 	check(await go({FUNKE: Vector2(-1, -47.5), EIS: Vector2(1, -47.5)}), "durch die Tür")
 	check_eq(room.checkpoint, 2, "Kontrollpunkt")
+
+
+func test_steps_need_someone_on_plate() -> void:
+	await open_room()
+	await start_at(1)
+	var steps := room.get_node("World/Steps").get_children()
+	check_eq(steps.size(), 2, "zwei Stufen")
+	for step: Node3D in steps:
+		check(step.position.y < 0.0, "unten")
+	person(EIS).place(Vector3(0, 3.05, -39))
+	await frames(120)
+	check_near(steps[0].position.y, 1.0, 0.01, "erste Stufe")
+	check_near(steps[1].position.y, 2.0, 0.01, "zweite Stufe")
+	person(EIS).place(Vector3(0, 0.05, -31))
+	await frames(120)
+	check(steps[1].position.y < 0.0, "wieder unten")
+
+
+func test_step_lifts_whoever_stands_there() -> void:
+	await open_room()
+	await start_at(1)
+	person(FUNKE).place(Vector3(2, 0.05, -35.1))
+	person(EIS).place(Vector3(0, 3.05, -39))
+	await frames(120)
+	check_near(person(FUNKE).position.y, 1.0, 0.1, "steht auf der Stufe")
+
+
+func test_tips_say_who_helps_whom() -> void:
+	Lobby.reset()
+	Lobby.join(PlayerInput.keyboard(1))
+	Lobby.join(PlayerInput.keyboard(2))
+	room = load("res://scenes/test_room.tscn").instantiate()
+	add_child(room)
+	await frames(10)
+	check("Eiswürfel" in tip(FUNKE), "Funke erfährt, wer hilft: " + tip(FUNKE))
+	check("Punkt-Taste" in tip(EIS), "Eiswürfel sieht die eigene Taste: " + tip(EIS))
+	await start_at(1)
+	check("Taste F" in tip(FUNKE), "Funke macht Dampf: " + tip(FUNKE))
+	check("Funke" in tip(EIS), "Eiswürfel braucht Funke: " + tip(EIS))
+	person(EIS).place(Vector3(-2, 3.05, -38))
+	await frames(5)
+	check("Platte" in tip(EIS) and "Funke" in tip(EIS), "hilft zurück: " + tip(EIS))
+	await start_at(0)
+	person(EIS).place(Vector3(0, 0.05, -20))
+	await frames(200)
+	check("Eiswürfel" in tip(FUNKE) and "Taste F" in tip(FUNKE), "Rettung: " + tip(FUNKE))
+	check("Taste M" in tip(EIS), "Rufen: " + tip(EIS))
+
+
+func tip(kind: int) -> String:
+	return Tips.for_player(room, person(kind))
+
+
+func test_always_a_tip_on_the_way() -> void:
+	await open_room()
+	for z in range(-1, -62, -4):
+		for kind: int in [FUNKE, EIS]:
+			var y := 0.05 if z > -37 else 3.05
+			person(kind).position = Vector3(0, y, z)
+			check(tip(kind) != "", "Hinweis für %s bei z=%s" % [kind, z])
 
 
 func test_puzzle_3_solvable() -> void:
@@ -136,6 +202,7 @@ func test_no_puzzle_solvable_alone() -> void:
 	for kind: int in [FUNKE, EIS]:
 		await open_room_again(1)
 		await force_ahead(kind, 15)
+		check(person(kind).position.y < 2.5, "%s kommt allein nicht hinauf" % kind)
 		check(not room.door.is_open, "Tür bleibt für %s allein zu" % kind)
 		await open_room_again(2)
 		check(await force_ahead(kind, 15) > -57.0, "%s kommt allein nicht über die Lücke" % kind)

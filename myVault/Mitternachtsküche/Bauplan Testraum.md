@@ -218,5 +218,7 @@ Einfache Figuren aus Grundformen mit Gesicht und den drei Zuständen aus [[Figur
 ## Abweichungen beim Bauen
 - Dinge prüfen ihre Fläche selbst, statt `Area3D` zu nutzen. Dadurch gehen nur rechteckige, gerade ausgerichtete Dinge.
 - Die Dinge stehen direkt in `test_room.tscn`, nicht in eigenen Szenen.
-- Es gibt mehr Tests als geplant: 68 statt der oben genannten Zahlen, Start mit `bash test.sh`.
+- Rätsel 2 nach dem ersten Probespiel umgebaut: Dampf hebt nur Eiswürfel, Eiswürfel hebt Stufen für Funke.
+- Hinweise für beide unten im Bild, das Gitter über der Pfütze ist weg.
+- Es gibt mehr Tests als geplant: 72 statt der oben genannten Zahlen, Start mit `bash test.sh`.
 - Neue Spielregeln stehen in [[Spielmechanik]] unter „Beim Bauen festgelegt“.

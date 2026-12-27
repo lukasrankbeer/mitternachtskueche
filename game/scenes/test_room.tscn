@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/world/test_room.gd" id="room"]
 [ext_resource type="Script" path="res://scripts/world/block.gd" id="block"]
 [ext_resource type="Script" path="res://scripts/world/door.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/world/step.gd" id="step"]
+[ext_resource type="Script" path="res://scripts/world/tip_bar.gd" id="tips"]
 [ext_resource type="Script" path="res://scripts/things/thing.gd" id="thing"]
 [ext_resource type="Script" path="res://scripts/world/session.gd" id="session"]
 [ext_resource type="Script" path="res://scripts/world/shared_camera.gd" id="cam"]
@@ -89,59 +91,11 @@ script = ExtResource("block")
 size = Vector3(6, 4, 7.5)
 color = Color(0.341, 0.267, 0.475, 1)
 
-[node name="Abtropfgitter" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 4.5, -10.5)
+[node name="StufenGrund" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(2, 0, -35.5)
 script = ExtResource("block")
-size = Vector3(6, 0.2, 0.3)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-2.8, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab2" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-2.0, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab3" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-1.2, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-0.4, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab5" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0.4, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab6" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(1.2, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab7" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(2.0, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
-
-[node name="Stab8" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(2.8, 4.3, -10.5)
-script = ExtResource("block")
-size = Vector3(0.18, 3.1, 0.18)
-color = Color(0.45, 0.42, 0.62, 1)
+size = Vector3(2, 2.2, 3)
+color = Color(0.341, 0.267, 0.475, 1)
 
 [node name="WandUnten" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-3.5, 2.5, -16)
@@ -222,10 +176,10 @@ size = Vector3(6, 0.4, 9)
 
 [node name="SteamPool" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 0, -35.5)
+position = Vector3(-1, 0, -35.5)
 script = ExtResource("thing")
 kind = 0
-size = Vector3(6, 0.4, 3)
+size = Vector3(4, 0.4, 3)
 
 [node name="Butter" type="Node3D" parent="World"]
 unique_name_in_owner = true
@@ -235,6 +189,27 @@ kind = 1
 size = Vector3(2, 0.9, 1.5)
 flow_offset = Vector3(0, 0, -4.25)
 flow_size = Vector3(6, 0.5, 6.5)
+
+[node name="StepPlate" parent="World" instance=ExtResource("plate")]
+unique_name_in_owner = true
+position = Vector3(0, 3, -39)
+
+[node name="Steps" type="Node3D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Stufe1" type="StaticBody3D" parent="World/Steps"]
+position = Vector3(2, -0.1, -34.63)
+script = ExtResource("step")
+raised_height = 1.0
+size = Vector3(1.96, 1, 1.24)
+color = Color(0.85, 0.82, 0.74, 1)
+
+[node name="Stufe2" type="StaticBody3D" parent="World/Steps"]
+position = Vector3(2, -0.1, -36.13)
+script = ExtResource("step")
+raised_height = 2.0
+size = Vector3(1.96, 2, 1.74)
+color = Color(0.85, 0.82, 0.74, 1)
 
 [node name="Plates" type="Node3D" parent="World"]
 unique_name_in_owner = true
@@ -297,6 +272,18 @@ current = true
 script = ExtResource("cam")
 
 [node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Tips" type="HBoxContainer" parent="Hud"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_right = -40.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme_override_constants/separation = 40
+script = ExtResource("tips")
 
 [node name="Done" type="Label" parent="Hud"]
 unique_name_in_owner = true
