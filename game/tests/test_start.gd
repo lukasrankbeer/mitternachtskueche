@@ -40,3 +40,29 @@ func test_from_start_screen_into_room() -> void:
 	await tap(KEY_ESCAPE)
 	check(not get_tree().paused, "Esc geht weiter")
 	room.queue_free()
+
+
+func test_lost_controller_frees_its_place() -> void:
+	Lobby.reset()
+	var screen: Node = load("res://scenes/start_screen.tscn").instantiate()
+	add_child(screen)
+	Input.joy_connection_changed.emit(0, true)
+	for down: bool in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.device = 0
+		e.button_index = JOY_BUTTON_A
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+	check_eq(Lobby.size(), 1, "Controller macht mit")
+	await tap(KEY_SPACE)
+	check_eq(Lobby.size(), 2, "Tastatur macht mit")
+	var keyboard := PlayerInput.keyboard(1)
+	Input.joy_connection_changed.emit(0, false)
+	check_eq(Lobby.size(), 1, "Platz wieder frei")
+	var rest := Lobby.input_for(Player.Kind.EIS)
+	check(rest != null and rest.same_source(keyboard), "der andere behält seine Figur")
+	await tap(KEY_SLASH)
+	check_eq(Lobby.size(), 2, "jemand anderes kann mitmachen")
+	screen.queue_free()

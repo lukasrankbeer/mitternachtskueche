@@ -2,6 +2,7 @@ class_name Figure
 extends Node3D
 ## Körper, Gesicht und Licht einer Figur. Zeigt ihren Zustand ohne Anzeige.
 
+const CALL_TIME := 1.2
 const MAX_TURN := deg_to_rad(50.0)
 
 enum Mood { NORMAL, POWER, HELPLESS }
@@ -22,6 +23,8 @@ var _ice: StandardMaterial3D
 var _walk_time := 0.0
 var _squash := 0.0
 var _idle_time := 0.0
+var _call_left := 0.0
+var _call: Label3D
 var _was_on_floor := true
 
 @onready var player: Player = get_parent()
@@ -35,6 +38,7 @@ func _ready() -> void:
 	else:
 		_build_cube()
 	_build_face()
+	_build_call()
 	_light = OmniLight3D.new()
 	_light.position.y = 0.9
 	_light.light_color = Palette.HEAT.lightened(0.25) if player.kind == Player.Kind.FUNKE else Palette.COLD
@@ -52,6 +56,8 @@ func _process(delta: float) -> void:
 	_change_mood()
 	_turn(delta)
 	_bounce(delta)
+	_call_left = maxf(_call_left - delta, 0.0)
+	_call.visible = _call_left > 0.0
 	var weak := clampf(player.danger.exposure / Danger.LIMIT, 0.0, 1.0)
 	var power := 1.0 if mood == Mood.POWER else 0.0
 	_light.light_energy = lerpf(_light.light_energy, lerpf(1.7, 0.25, weak) + power * 1.3, 8.0 * delta)
@@ -63,6 +69,28 @@ func _process(delta: float) -> void:
 	if _puddle != null:
 		_puddle.visible = weak > 0.05
 		_puddle.scale = Vector3(1, 1, 1) * (0.4 + weak * 0.6)
+
+
+## "Hier!" über dem Kopf, auch durch Wände sichtbar. Geht auch hilflos.
+func call_out() -> void:
+	_call_left = CALL_TIME
+	_call.visible = true
+
+
+func _build_call() -> void:
+	_call = Label3D.new()
+	_call.name = "Ruf"
+	_call.text = "Hier!"
+	_call.font_size = 96
+	_call.outline_size = 28
+	_call.pixel_size = 0.006
+	_call.modulate = Palette.HEAT.lightened(0.4) if player.kind == Player.Kind.FUNKE else Palette.COLD
+	_call.outline_modulate = Palette.NIGHT
+	_call.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_call.no_depth_test = true
+	_call.position.y = 1.7
+	_call.visible = false
+	add_child(_call)
 
 
 func _change_mood() -> void:

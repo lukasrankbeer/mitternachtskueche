@@ -49,6 +49,8 @@ var _pull_length := PULL_UP_TIME
 
 func _physics_process(delta: float) -> void:
 	_sense()
+	if input != null and input.take_pressed(&"call"):
+		figure.call_out()
 	if _pull_time >= 0.0:
 		_continue_pull_up(delta)
 	else:

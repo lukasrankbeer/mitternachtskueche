@@ -57,5 +57,10 @@ func _device_name(input: PlayerInput) -> String:
 
 
 func _on_joypad(number: int, connected: bool) -> void:
-	if connected and not _candidates.any(func(i: PlayerInput) -> bool: return i.device == number):
+	if not connected:
+		for input: PlayerInput in _candidates.filter(func(i: PlayerInput) -> bool: return i.device == number):
+			Lobby.leave(input)
+			_candidates.erase(input)
+		_show()
+	elif not _candidates.any(func(i: PlayerInput) -> bool: return i.device == number):
 		_candidates.append(PlayerInput.joypad(number))

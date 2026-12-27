@@ -6,11 +6,15 @@ signal restarted
 
 const FALL_DEPTH := -5.0
 const FALL_TIME := 2.0
+## Kommt so lange keine Rettung, geht es neben dem Partner weiter. Sonst säße fest,
+## wer hinter einem Hindernis liegt, das der Partner allein nicht überwindet.
+const GIVE_UP_TIME := 10.0
 const SIDE_STEP := 0.8
 
 var players: Array[Player] = []
 var checkpoint := Vector3.ZERO
 var _fall_age: Dictionary[Player, float] = {}
+var _helpless_age: Dictionary[Player, float] = {}
 var _entered_at: Dictionary[Player, Vector3] = {}
 var _last_safe: Dictionary[Player, Vector3] = {}
 
@@ -23,13 +27,14 @@ func _physics_process(delta: float) -> void:
 			_start_fall(p)
 		else:
 			_watch_danger(p, delta)
+		_helpless_age[p] = _helpless_age.get(p, 0.0) + delta if p.danger.helpless else 0.0
 		p.can_act = not p.fallen and not p.danger.helpless
 	if players.all(func(p: Player) -> bool: return p.danger.helpless) \
 			or players.all(func(p: Player) -> bool: return p.fallen):
 		restart()
 		return
 	for p in players:
-		if p.fallen and _fall_age[p] >= FALL_TIME:
+		if (p.fallen and _fall_age[p] >= FALL_TIME) or _helpless_age[p] >= GIVE_UP_TIME:
 			_end_fall(p, _spot_beside(_partner(p)))
 
 
@@ -98,6 +103,7 @@ func _end_fall(p: Player, at: Vector3) -> void:
 	p.in_danger = false
 	p.can_act = true
 	p.danger.rescue()
+	_helpless_age[p] = 0.0
 	_entered_at.erase(p)
 	p.place(at)
 

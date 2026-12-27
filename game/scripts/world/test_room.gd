@@ -39,6 +39,7 @@ func _ready() -> void:
 	session.players = players
 	camera.players = players
 	session.restarted.connect(camera.snap)
+	Input.joy_connection_changed.connect(_on_joypad)
 	pause_menu.chosen.connect(_on_menu_chosen)
 	go_to_checkpoint(0)
 
@@ -109,6 +110,17 @@ func _on_disconnected() -> void:
 	if is_inside_tree():
 		_release_inputs()
 		pause_menu.open("Ein Controller ist getrennt.")
+
+
+## Nach dem Verbinden kann ein Controller eine andere Nummer haben. Dann übernimmt er den freien Platz.
+func _on_joypad(number: int, connected: bool) -> void:
+	if not connected or session.players.any(func(p: Player) -> bool: return p.input.device == number):
+		return
+	for p in session.players:
+		if p.input.lost:
+			p.input.device = number
+			p.input.lost = false
+			return
 
 
 func _on_menu_chosen(action: StringName) -> void:

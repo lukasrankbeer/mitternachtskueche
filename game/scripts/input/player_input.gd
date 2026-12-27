@@ -23,6 +23,8 @@ const BUTTONS := {
 
 ## -1 bei Tastatur, sonst die Gerätenummer.
 var device := -1
+## Der Controller ist gerade getrennt.
+var lost := false
 var _keys: Dictionary = {}
 var _held: Dictionary[StringName, bool] = {}
 var _pressed: Dictionary[StringName, bool] = {}
@@ -92,6 +94,9 @@ func _set_action(action: StringName, down: bool) -> void:
 
 
 func _on_connection_changed(number: int, connected: bool) -> void:
-	if number == device and not connected:
+	if number != device:
+		return
+	lost = not connected
+	if lost:
 		release_all()
 		disconnected.emit()

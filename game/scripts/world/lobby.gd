@@ -18,6 +18,15 @@ static func join(input: PlayerInput) -> bool:
 	return true
 
 
+## Macht den Platz frei. Wer bleibt, behält seine Figur.
+static func leave(input: PlayerInput) -> void:
+	if not has(input):
+		return
+	if _members[0] == input:
+		_first_kind = _other(_first_kind)
+	_members.erase(input)
+
+
 static func size() -> int:
 	return _members.size()
 

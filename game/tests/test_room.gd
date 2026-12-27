@@ -129,7 +129,7 @@ func force_ahead(kind: int, seconds: float) -> float:
 
 func test_no_puzzle_solvable_alone() -> void:
 	await open_room()
-	person(EIS).input.release_all()
+	unleash()
 	check(await force_ahead(FUNKE, 25) > -15.0, "Funke kommt ohne Eis nicht über die Pfütze")
 	await open_room_again(0)
 	check(await force_ahead(EIS, 25) > -28.0, "Eiswürfel kommt ohne Funke nicht über die Platte")
@@ -145,7 +145,14 @@ func open_room_again(checkpoint: int) -> void:
 	room.queue_free()
 	await frames(3)
 	await open_room()
+	unleash()
 	await start_at(checkpoint)
+
+
+## Ohne die Grenze am Bildrand, sonst hielte sie die Figur auf und nicht das Rätsel.
+func unleash() -> void:
+	for p in room.session.players:
+		p.move_filter = Callable()
 
 
 func test_swap_keeps_solvable() -> void:
@@ -211,3 +218,79 @@ func test_pause_menu_with_controller() -> void:
 	check(get_tree().paused, "wieder Pause")
 	room.pause_menu.choose(&"resume")
 	check(not get_tree().paused and not room.pause_menu.visible, "weiter")
+
+
+func pad(device: int, which: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.device = device
+		e.button_index = which
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+func key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+## Über das echte Input-System, nicht über choose().
+func test_pause_menu_confirm_with_own_buttons() -> void:
+	await open_room()
+	await pad(0, JOY_BUTTON_START)
+	check(get_tree().paused, "Pause")
+	await pad(1, JOY_BUTTON_DPAD_DOWN)
+	await pad(1, JOY_BUTTON_A)
+	check(not get_tree().paused, "A bestätigt")
+	check_eq(person(EIS).input.device, 0, "Figuren getauscht")
+	check(person(FUNKE).is_on_floor() and person(EIS).is_on_floor(), "niemand springt dabei")
+	await pad(0, JOY_BUTTON_START)
+	await key(KEY_S)
+	await key(KEY_SLASH)
+	check(not get_tree().paused, "Taste - bestätigt")
+	check_eq(person(EIS).input.device, 1, "mit S gewählt, zurückgetauscht")
+	get_tree().paused = false
+
+
+func test_controller_returns_with_new_number() -> void:
+	await open_room()
+	Input.joy_connection_changed.emit(1, false)
+	Input.joy_connection_changed.emit(5, true)
+	check_eq(person(EIS).input.device, 5, "neue Nummer übernommen")
+	check_eq(person(FUNKE).input.device, 0, "der andere bleibt")
+	Input.joy_connection_changed.emit(6, true)
+	check_eq(person(EIS).input.device, 5, "ein drittes Gerät stört nicht")
+	get_tree().paused = false
+
+
+## Eiswürfel läuft voraus auf die Platte, Funke steht noch vor dem Wasser.
+func test_unreachable_partner_comes_back() -> void:
+	await open_room()
+	person(EIS).place(Vector3(0, 0.05, -20))
+	await frames(4 * 60)
+	check(person(EIS).danger.helpless, "hilflos")
+	await frames(7 * 60)
+	check(person(EIS).danger.helpless, "Zeit zum Retten bleibt")
+	await frames(3 * 60)
+	check(person(EIS).can_act, "wieder dabei")
+	check(person(EIS).position.distance_to(person(FUNKE).position) < 2.0, "neben Funke")
+
+
+func test_helpless_can_call() -> void:
+	await open_room()
+	person(EIS).place(Vector3(0, 0.05, -20))
+	await frames(4 * 60)
+	var bubble := person(EIS).get_node_or_null("Figure/Ruf") as Label3D
+	check(bubble != null and not bubble.visible, "noch still")
+	button(EIS, JOY_BUTTON_Y, true)
+	await frames(5)
+	check(bubble != null and bubble.visible, "ruft")
+	await frames(120)
+	check(bubble != null and not bubble.visible, "wieder still")
