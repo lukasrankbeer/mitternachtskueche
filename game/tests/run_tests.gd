@@ -41,9 +41,13 @@ func _run() -> void:
 			print("FAIL %s: lässt sich nicht laden %s" % [short, counter.errors])
 			failed += 1
 			continue
+		var inherited: Array[String] = []
+		if script.get_base_script() != null:
+			for method in script.get_base_script().get_script_method_list():
+				inherited.append(method.name)
 		for method in script.get_script_method_list():
 			var title: String = method.name
-			if not title.begins_with("test_"):
+			if not title.begins_with("test_") or title in inherited:
 				continue
 			counter.errors.clear()
 			paused = false

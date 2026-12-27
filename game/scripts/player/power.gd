@@ -4,6 +4,7 @@ extends Node3D
 
 const RANGE := 1.5
 const HOLD_TIME := 0.4
+const RESCUE_TIME := 1.5
 
 var target: Thing
 var hold_time := 0.0
@@ -34,7 +35,7 @@ func power() -> Reaction.Power:
 
 
 func needed_time() -> float:
-	return HOLD_TIME
+	return RESCUE_TIME if target != null and target.has_victim() else HOLD_TIME
 
 
 ## Hält die Figur gerade die Kraft auf ein Ziel?

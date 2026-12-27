@@ -90,6 +90,12 @@ func lifts(feet: Vector3) -> bool:
 		and local.y >= -0.6 and local.y <= STEAM_HEIGHT + 0.5
 
 
+## Liegt hier jemand, der Hilfe braucht?
+func has_victim() -> bool:
+	return get_tree().get_nodes_in_group("players").any(
+		func(p: Player) -> bool: return p.danger.helpless and touches(p.global_position))
+
+
 func steam_top() -> float:
 	return global_position.y + STEAM_HEIGHT + 0.1
 

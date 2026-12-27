@@ -27,6 +27,9 @@ var can_act := true
 ## Steht in Wasser (Funke) oder auf Hitze (Eiswürfel).
 var in_danger := false
 var on_ice := false
+var danger := Danger.new()
+## Abgestürzt und gerade nicht im Raum.
+var fallen := false
 ## Höhe, bis zu der Dampf trägt. NAN: kein Dampf.
 var lift_to := NAN
 ## Begrenzt den Laufwunsch, zum Beispiel am Bildrand: func(player, wish) -> Vector3
@@ -37,6 +40,7 @@ var _jump_wish := 1.0
 var _pull_from := Vector3.ZERO
 var _pull_to := Vector3.ZERO
 var _pull_time := -1.0
+var _pull_length := PULL_UP_TIME
 
 @onready var shadow: MeshInstance3D = $Shadow
 @onready var power: PowerUser = $Power
@@ -71,6 +75,18 @@ func _sense() -> void:
 			on_ice = on_ice or thing.reaction.state == Reaction.State.ICE
 		if thing.lifts(global_position):
 			lift_to = thing.steam_top()
+
+
+## Gleitet ohne eigenes Zutun an eine Stelle.
+func glide_to(goal: Vector3, seconds: float) -> void:
+	_pull_from = global_position
+	_pull_to = goal
+	_pull_time = 0.0
+	_pull_length = seconds
+
+
+func is_gliding() -> bool:
+	return _pull_time >= 0.0
 
 
 func _walk(delta: float) -> void:
@@ -123,14 +139,12 @@ func _try_pull_up() -> void:
 	room.collision_mask = collision_mask
 	if not space.intersect_shape(room, 1).is_empty():
 		return
-	_pull_from = global_position
-	_pull_to = goal
-	_pull_time = 0.0
+	glide_to(goal, PULL_UP_TIME)
 
 
 func _continue_pull_up(delta: float) -> void:
 	_pull_time += delta
-	var part := minf(_pull_time / PULL_UP_TIME, 1.0)
+	var part := minf(_pull_time / _pull_length, 1.0)
 	var up := smoothstep(0.0, 0.7, part)
 	var ahead := smoothstep(0.4, 1.0, part)
 	global_position = Vector3(
