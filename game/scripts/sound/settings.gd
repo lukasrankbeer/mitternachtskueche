@@ -1,0 +1,51 @@
+class_name Settings
+extends RefCounted
+## Fortschritt, Lautstärke und Tasten. Liegt im Benutzerordner von Godot.
+
+static var path := "user://spielstand.cfg"
+static var _file: ConfigFile
+
+
+static func value(section: String, key: String, fallback: Variant) -> Variant:
+	return _open().get_value(section, key, fallback)
+
+
+static func store(section: String, key: String, new_value: Variant) -> void:
+	_open().set_value(section, key, new_value)
+	_file.save(path)
+
+
+static func erase(section: String) -> void:
+	if _open().has_section(section):
+		_file.erase_section(section)
+		_file.save(path)
+
+
+## Für Tests: ein eigener, leerer Spielstand.
+static func use_file(new_path: String) -> void:
+	path = new_path
+	_file = ConfigFile.new()
+
+
+static func volume(bus: String) -> float:
+	return value("lautstärke", bus, 0.8)
+
+
+static func set_volume(bus: String, amount: float) -> void:
+	store("lautstärke", bus, clampf(amount, 0.0, 1.0))
+	apply_volume()
+
+
+static func apply_volume() -> void:
+	for bus: String in ["Musik", "Geräusche"]:
+		var index := AudioServer.get_bus_index(bus)
+		if index >= 0:
+			AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume(bus), 0.0001)))
+			AudioServer.set_bus_mute(index, volume(bus) <= 0.0)
+
+
+static func _open() -> ConfigFile:
+	if _file == null:
+		_file = ConfigFile.new()
+		_file.load(path)
+	return _file

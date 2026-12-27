@@ -28,7 +28,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_watch_danger(p, delta)
 		_helpless_age[p] = _helpless_age.get(p, 0.0) + delta if p.danger.helpless else 0.0
-		p.can_act = not p.fallen and not p.danger.helpless
+		p.can_act = not p.fallen and not p.danger.helpless and p.stunned <= 0.0
 	if players.all(func(p: Player) -> bool: return p.danger.helpless) \
 			or players.all(func(p: Player) -> bool: return p.fallen):
 		restart()
@@ -47,6 +47,7 @@ func set_checkpoint(pos: Vector3) -> void:
 func restart() -> void:
 	for thing: Thing in get_tree().get_nodes_in_group("things"):
 		thing.reset()
+	get_tree().call_group("resettable", "reset")
 	for i in players.size():
 		_end_fall(players[i], checkpoint + Vector3((i - 0.5) * SIDE_STEP * 2.0, 0.05, 0))
 		_last_safe[players[i]] = checkpoint
@@ -70,8 +71,11 @@ func _watch_danger(p: Player, delta: float) -> void:
 	var was_helpless := p.danger.helpless
 	p.danger.tick(delta, p.in_danger)
 	if p.danger.helpless and not was_helpless:
+		p.drop()
+		Sfx.play("hilflos")
 		_slide_to_edge(p)
 	elif was_helpless and not p.in_danger and not p.is_gliding():
+		Sfx.play("gerettet")
 		p.danger.rescue()
 	if p.is_on_floor() and not p.in_danger and not p.on_ice and not _on_any_thing(p):
 		_last_safe[p] = p.global_position
@@ -89,6 +93,8 @@ func _slide_to_edge(p: Player) -> void:
 
 func _start_fall(p: Player) -> void:
 	p.fallen = true
+	p.drop()
+	Sfx.play("sturz")
 	p.in_danger = false
 	p.visible = false
 	p.set_physics_process(false)

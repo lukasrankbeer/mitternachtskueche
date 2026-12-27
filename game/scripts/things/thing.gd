@@ -8,11 +8,20 @@ const STEAM_HEIGHT := 3.0
 const REACH_HEIGHT := 1.3
 const SURFACE := preload("res://scripts/look/thing.gdshader")
 const LOOKS := { Reaction.State.WATER: 1, Reaction.State.ICE: 2, Reaction.State.HOT: 3, Reaction.State.COOLED: 4 }
+const CHEESE := Color("f0a83a")
+const SEE_THROUGH := {
+	Reaction.State.WATER: 0.88, Reaction.State.ICE: 0.88,
+	Reaction.State.GLASS: 0.3, Reaction.State.WARM: 0.5, Reaction.State.CHILLED: 0.5,
+}
+const GONE := [Reaction.State.STEAM, Reaction.State.POPPED, Reaction.State.BROKEN]
 const COLORS := {
 	Reaction.State.WATER: Color("3f9fd8"), Reaction.State.ICE: Color("8fe3ff"),
 	Reaction.State.STEAM: Color("b9b3c9"), Reaction.State.SOLID: Color("ffcf45"),
 	Reaction.State.MELTED: Color("d9a92e"), Reaction.State.HOT: Color("ff7a1f"),
 	Reaction.State.COOLED: Color("3b2c5c"),
+	Reaction.State.RAW: Color("ffcf45"), Reaction.State.POPPED: Color("f7efe6"),
+	Reaction.State.GLASS: Color("9fb4d8"), Reaction.State.WARM: Color("ff9a5a"),
+	Reaction.State.CHILLED: Color("8fe3ff"), Reaction.State.BROKEN: Color("9fb4d8"),
 }
 
 @export var kind := Reaction.Kind.WATER:
@@ -26,6 +35,10 @@ const COLORS := {
 ## Nur Butter: die Lücke, in die sie fließt. Die Mitte ihrer Oberseite, vom Ursprung aus.
 @export var flow_offset := Vector3.ZERO
 @export var flow_size := Vector3.ZERO
+## Nur Butter: Käse sieht anders aus, verhält sich aber gleich.
+@export var cheese := false
+## Nur Butter: Sekunden, bis die fertige Brücke wieder schmilzt. 0: bleibt fest.
+@export var remelt_time := 0.0
 
 var reaction: Reaction
 var _flowed := false
@@ -90,7 +103,8 @@ func hurts(player_kind: Player.Kind) -> bool:
 ## Liegt der Punkt über der Grundfläche des Dings, ungefähr auf seiner Höhe?
 func covers(point: Vector3) -> bool:
 	var local := _local(point)
-	return _in_footprint(local) and absf(local.y) <= REACH_HEIGHT
+	var top := _area().y if _stands() else 0.0
+	return _in_footprint(local) and local.y <= top + REACH_HEIGHT and local.y >= top - _area().y - REACH_HEIGHT
 
 
 ## Berühren Füße an diesem Punkt das Ding?
@@ -145,6 +159,7 @@ func highlighted() -> bool:
 
 func _setup() -> void:
 	reaction = Reaction.new(kind)
+	reaction.remelt_time = remelt_time
 	reaction.changed.connect(_on_changed)
 	if _body != null:
 		_refresh()
@@ -155,9 +170,20 @@ func _on_changed(state: Reaction.State) -> void:
 		_flowed = true
 		if _melt != null:
 			_melt.call("play")
+	_sound(state)
 	if _steam != null:
 		_steam.call("play" if state == Reaction.State.STEAM else "stop_root")
 	_refresh()
+
+
+func _sound(state: Reaction.State) -> void:
+	var title: String = {
+		Reaction.State.ICE: "frieren", Reaction.State.STEAM: "dampf", Reaction.State.MELTED: "schmelzen",
+		Reaction.State.SOLID: "fest", Reaction.State.COOLED: "zischen", Reaction.State.POPPED: "plopp",
+		Reaction.State.WARM: "knacken", Reaction.State.CHILLED: "knacken", Reaction.State.BROKEN: "glas",
+	}.get(state, "")
+	if title != "" and is_inside_tree() and reaction.touched:
+		Sfx.play(title)
 
 
 func _refresh() -> void:
@@ -165,8 +191,9 @@ func _refresh() -> void:
 		return
 	var state := reaction.state
 	var area := _area()
-	var top := _center() + (Vector3.UP * area.y if kind == Reaction.Kind.BUTTER and not _flowed else Vector3.ZERO)
-	var solid := state in [Reaction.State.ICE, Reaction.State.SOLID, Reaction.State.HOT, Reaction.State.COOLED]
+	var top := _center() + (Vector3.UP * area.y if _stands() else Vector3.ZERO)
+	var solid := state in [Reaction.State.ICE, Reaction.State.SOLID, Reaction.State.HOT, Reaction.State.COOLED,
+		Reaction.State.GLASS, Reaction.State.WARM, Reaction.State.CHILLED]
 	(_shape.shape as BoxShape3D).size = area
 	_body.position = top + Vector3.DOWN * area.y / 2.0
 	_shape.disabled = not solid
@@ -181,10 +208,11 @@ func _refresh() -> void:
 		drawn_top.y -= 0.2
 	(_mesh.mesh as BoxMesh).size = drawn
 	_mesh.position = drawn_top + Vector3.DOWN * drawn.y / 2.0
-	_mesh.visible = state != Reaction.State.STEAM
-	_material.set_shader_parameter("color", COLORS[state])
+	_mesh.visible = state not in GONE
+	var is_cheese := cheese and kind == Reaction.Kind.BUTTER
+	_material.set_shader_parameter("color", CHEESE if is_cheese else COLORS[state])
 	_material.set_shader_parameter("look", LOOKS.get(state, 0))
-	_material.set_shader_parameter("alpha", 0.88 if state in [Reaction.State.WATER, Reaction.State.ICE] else 1.0)
+	_material.set_shader_parameter("alpha", SEE_THROUGH.get(state, 1.0))
 	_build_rim(area, top)
 
 
@@ -194,7 +222,8 @@ func _raise_players(top: float) -> void:
 		return
 	for p: Player in get_tree().get_nodes_in_group("players"):
 		var local := _local(p.global_position)
-		if _in_footprint(local) and local.y > -1.0 and local.y < top:
+		var feet := p.global_position.y - global_position.y
+		if _in_footprint(local) and feet > top - maxf(1.0, _area().y) - 0.1 and feet < top:
 			p.place(Vector3(p.global_position.x, global_position.y + top + 0.02, p.global_position.z))
 
 
@@ -226,6 +255,11 @@ func _emitter(path: String, stretch: Vector3) -> Node3D:
 	emitter.scale = stretch
 	add_child(emitter)
 	return emitter
+
+
+## Steht auf dem Boden, statt in ihm zu liegen.
+func _stands() -> bool:
+	return kind in [Reaction.Kind.BUTTER, Reaction.Kind.CORN, Reaction.Kind.GLASS] and not _flowed
 
 
 func _area() -> Vector3:

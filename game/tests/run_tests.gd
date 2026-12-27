@@ -26,6 +26,7 @@ func _run() -> void:
 	await process_frame
 	var counter := ErrorCounter.new()
 	OS.add_logger(counter)
+	Settings.use_file("user://test_%d.cfg" % OS.get_process_id())
 	var wanted := OS.get_cmdline_user_args()
 	var passed := 0
 	var failed := 0

@@ -35,6 +35,13 @@ var lift_to := NAN
 ## Begrenzt den Laufwunsch, zum Beispiel am Bildrand: func(player, wish) -> Vector3
 var move_filter: Callable
 
+## Trägt gerade diesen Mais.
+var carrying: Corn
+## Hält etwas Schweres fest und läuft deshalb nicht selbst. Wird jedes Bild neu gesetzt.
+var anchored := false
+## So lange noch benommen, zum Beispiel vom Toast getroffen.
+var stunned := 0.0
+
 var _air_time := 0.0
 var _jump_wish := 1.0
 var _pull_from := Vector3.ZERO
@@ -48,9 +55,13 @@ var _pull_length := PULL_UP_TIME
 
 
 func _physics_process(delta: float) -> void:
+	stunned = maxf(stunned - delta, 0.0)
 	_sense()
+	if input != null and input.take_pressed(&"grab") and can_act:
+		_grab_or_drop()
 	if input != null and input.take_pressed(&"call"):
 		figure.call_out()
+		Sfx.play("ruf_funke" if kind == Kind.FUNKE else "ruf_eis")
 	if _pull_time >= 0.0:
 		_continue_pull_up(delta)
 	else:
@@ -65,6 +76,41 @@ func place(at: Vector3) -> void:
 	_pull_time = -1.0
 	_jump_wish = 1.0
 	reset_physics_interpolation()
+
+
+## Wirft die Figur hoch, zum Beispiel wenn unter ihr Mais ploppt.
+func launch(height: float) -> void:
+	_pull_time = -1.0
+	velocity.y = sqrt(2.0 * GRAVITY * height)
+	_air_time = 1.0
+	_jump_wish = 1.0
+
+
+func stun(seconds: float, push: Vector3) -> void:
+	stunned = seconds
+	velocity += push
+	drop()
+
+
+func drop() -> void:
+	if carrying != null:
+		carrying.put_down()
+
+
+## Wohin die Person gerade steuert, in Weltrichtung.
+func wish_direction() -> Vector3:
+	var stick := input.move() if input != null else Vector2.ZERO
+	return Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, VIEW_YAW)
+
+
+func _grab_or_drop() -> void:
+	if carrying != null:
+		drop()
+		return
+	for thing: Node in get_tree().get_nodes_in_group("things"):
+		if thing is Corn and thing.can_be_taken_by(self):
+			thing.pick_up(self)
+			return
 
 
 ## Fragt die Dinge im Raum, worin oder worauf die Figur steht.
@@ -96,16 +142,19 @@ func _walk(delta: float) -> void:
 	var wish := Vector3.ZERO
 	var jump_pressed := input != null and input.take_pressed(&"jump")
 	if can_act and input != null:
-		var stick := input.move()
-		wish = Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, VIEW_YAW) * SPEED
+		wish = wish_direction() * SPEED
 		if wish.length() > 0.1:
 			facing = wish.normalized()
 		if in_danger:
 			wish *= DANGER_SPEED_FACTOR
 		if move_filter.is_valid():
 			wish = move_filter.call(self, wish)
+		if anchored:
+			wish = Vector3.ZERO
+			jump_pressed = false
 		_jump_wish = 0.0 if jump_pressed else _jump_wish + delta
 
+	anchored = false
 	var grip := ICE_GRIP if on_ice and is_on_floor() else GRIP
 	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish, grip * delta)
 	velocity.x = flat.x
@@ -118,6 +167,7 @@ func _walk(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 		if can_act and not in_danger and _jump_wish <= JUMP_BUFFER and _air_time <= COYOTE_TIME:
 			velocity.y = sqrt(2.0 * GRAVITY * JUMP_HEIGHT)
+			Sfx.play("sprung", -8.0)
 			_jump_wish = 1.0
 			_air_time = 1.0
 	move_and_slide()

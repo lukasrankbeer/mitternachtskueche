@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	_aim_at(null)
+	target = null
 
 
 func power() -> Reaction.Power:
