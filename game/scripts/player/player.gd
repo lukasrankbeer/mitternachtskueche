@@ -39,9 +39,11 @@ var _pull_to := Vector3.ZERO
 var _pull_time := -1.0
 
 @onready var shadow: MeshInstance3D = $Shadow
+@onready var power: PowerUser = $Power
 
 
 func _physics_process(delta: float) -> void:
+	_sense()
 	if _pull_time >= 0.0:
 		_continue_pull_up(delta)
 	else:
@@ -56,6 +58,19 @@ func place(at: Vector3) -> void:
 	_pull_time = -1.0
 	_jump_wish = 1.0
 	reset_physics_interpolation()
+
+
+## Fragt die Dinge im Raum, worin oder worauf die Figur steht.
+func _sense() -> void:
+	in_danger = false
+	on_ice = false
+	lift_to = NAN
+	for thing: Thing in get_tree().get_nodes_in_group("things"):
+		if thing.touches(global_position):
+			in_danger = in_danger or thing.hurts(kind)
+			on_ice = on_ice or thing.reaction.state == Reaction.State.ICE
+		if thing.lifts(global_position):
+			lift_to = thing.steam_top()
 
 
 func _walk(delta: float) -> void:

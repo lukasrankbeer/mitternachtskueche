@@ -1,0 +1,197 @@
+@tool
+class_name Thing
+extends Node3D
+## Ein Ding im Raum, das auf Kräfte reagiert.
+## Der Ursprung liegt in der Mitte der Oberfläche, bei Butter unter der Mitte des Blocks.
+
+const STEAM_HEIGHT := 3.0
+const REACH_HEIGHT := 1.3
+const COLORS := {
+	Reaction.State.WATER: Color("3f9fd8"), Reaction.State.ICE: Color("8fe3ff"),
+	Reaction.State.STEAM: Color("b9b3c9"), Reaction.State.SOLID: Color("ffcf45"),
+	Reaction.State.MELTED: Color("d9a92e"), Reaction.State.HOT: Color("ff7a1f"),
+	Reaction.State.COOLED: Color("3b2c5c"),
+}
+
+@export var kind := Reaction.Kind.WATER:
+	set(value):
+		kind = value
+		_setup()
+@export var size := Vector3(4, 0.4, 4):
+	set(value):
+		size = value
+		_setup()
+## Nur Butter: die Lücke, in die sie fließt. Die Mitte ihrer Oberseite, vom Ursprung aus.
+@export var flow_offset := Vector3.ZERO
+@export var flow_size := Vector3.ZERO
+
+var reaction: Reaction
+var _flowed := false
+var _highlighters := 0
+var _body: StaticBody3D
+var _shape: CollisionShape3D
+var _mesh: MeshInstance3D
+var _material: StandardMaterial3D
+
+
+func _init() -> void:
+	reaction = Reaction.new(kind)
+
+
+func _ready() -> void:
+	add_to_group("things")
+	_body = StaticBody3D.new()
+	_shape = CollisionShape3D.new()
+	_shape.shape = BoxShape3D.new()
+	_mesh = MeshInstance3D.new()
+	_mesh.mesh = BoxMesh.new()
+	_material = StandardMaterial3D.new()
+	_mesh.material_override = _material
+	_body.add_child(_shape)
+	add_child(_body)
+	add_child(_mesh)
+	_setup()
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	reaction.tick(delta)
+	if reaction.warning():
+		var blink := fmod(Time.get_ticks_msec() / 1000.0, 0.3) < 0.15
+		_material.albedo_color.a = 0.45 if blink else 0.85
+
+
+func reset() -> void:
+	_flowed = false
+	reaction.reset()
+
+
+func hurts(player_kind: Player.Kind) -> bool:
+	return (reaction.state == Reaction.State.WATER and player_kind == Player.Kind.FUNKE) \
+		or (reaction.state == Reaction.State.HOT and player_kind == Player.Kind.EIS)
+
+
+## Liegt der Punkt über der Grundfläche des Dings, ungefähr auf seiner Höhe?
+func covers(point: Vector3) -> bool:
+	var local := _local(point)
+	return _in_footprint(local) and absf(local.y) <= REACH_HEIGHT
+
+
+## Berühren Füße an diesem Punkt das Ding?
+func touches(feet: Vector3) -> bool:
+	var local := _local(feet)
+	return _in_footprint(local) and local.y >= -0.6 and local.y <= 0.15
+
+
+func lifts(feet: Vector3) -> bool:
+	var local := _local(feet)
+	return reaction.state == Reaction.State.STEAM and _in_footprint(local) \
+		and local.y >= -0.6 and local.y <= STEAM_HEIGHT + 0.5
+
+
+func steam_top() -> float:
+	return global_position.y + STEAM_HEIGHT + 0.1
+
+
+## Nächster Punkt am Rand der Grundfläche, ein Stück innerhalb.
+func edge_near(point: Vector3, inset := 0.4) -> Vector3:
+	var local := _local(point)
+	var half := Vector2(_area().x, _area().z) / 2.0 - Vector2(inset, inset)
+	local.x = clampf(local.x, -half.x, half.x)
+	local.z = clampf(local.z, -half.y, half.y)
+	if half.x - absf(local.x) < half.y - absf(local.z):
+		local.x = half.x if local.x >= 0.0 else -half.x
+	else:
+		local.z = half.y if local.z >= 0.0 else -half.y
+	return global_position + _center() + local
+
+
+func set_highlight(on: bool) -> void:
+	_highlighters += 1 if on else -1
+	_material.emission_energy_multiplier = _glow()
+	_show_highlight()
+
+
+func highlighted() -> bool:
+	return _highlighters > 0
+
+
+func _setup() -> void:
+	reaction = Reaction.new(kind)
+	reaction.changed.connect(_on_changed)
+	if _body != null:
+		_refresh()
+
+
+func _on_changed(state: Reaction.State) -> void:
+	if state == Reaction.State.MELTED:
+		_flowed = true
+	_refresh()
+
+
+func _refresh() -> void:
+	if _body == null:
+		return
+	var state := reaction.state
+	var area := _area()
+	var top := _center() + (Vector3.UP * area.y if kind == Reaction.Kind.BUTTER and not _flowed else Vector3.ZERO)
+	var solid := state in [Reaction.State.ICE, Reaction.State.SOLID, Reaction.State.HOT, Reaction.State.COOLED]
+	(_shape.shape as BoxShape3D).size = area
+	_body.position = top + Vector3.DOWN * area.y / 2.0
+	_shape.disabled = not solid
+	if solid:
+		_raise_players(top.y)
+
+	var drawn := area
+	var drawn_top := top
+	if state == Reaction.State.WATER:
+		drawn_top.y -= 0.06
+	elif state == Reaction.State.MELTED:
+		drawn_top.y -= 0.2
+	(_mesh.mesh as BoxMesh).size = drawn
+	_mesh.position = drawn_top + Vector3.DOWN * drawn.y / 2.0
+	_mesh.visible = state != Reaction.State.STEAM
+	_material.albedo_color = COLORS[state]
+	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA \
+		if state in [Reaction.State.WATER, Reaction.State.ICE] else BaseMaterial3D.TRANSPARENCY_DISABLED
+	_material.albedo_color.a = 0.85 if _material.transparency else 1.0
+	_material.roughness = 0.15 if state in [Reaction.State.WATER, Reaction.State.ICE] else 0.6
+	_show_highlight()
+
+
+## Wer im Wasser steht, wenn es gefriert, steht danach auf dem Eis.
+func _raise_players(top: float) -> void:
+	if not is_inside_tree():
+		return
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		var local := _local(p.global_position)
+		if _in_footprint(local) and local.y > -1.0 and local.y < top:
+			p.place(Vector3(p.global_position.x, global_position.y + top + 0.02, p.global_position.z))
+
+
+func _glow() -> float:
+	return 1.6 if reaction.state == Reaction.State.HOT else 0.35
+
+
+func _show_highlight() -> void:
+	var hot := reaction.state == Reaction.State.HOT
+	_material.emission_enabled = highlighted() or hot
+	_material.emission = COLORS[Reaction.State.HOT] if hot else Color.WHITE
+	_material.emission_energy_multiplier = _glow()
+
+
+func _area() -> Vector3:
+	return flow_size if _flowed else size
+
+
+func _center() -> Vector3:
+	return flow_offset if _flowed else Vector3.ZERO
+
+
+func _local(point: Vector3) -> Vector3:
+	return point - global_position - _center()
+
+
+func _in_footprint(local: Vector3) -> bool:
+	return absf(local.x) <= _area().x / 2.0 and absf(local.z) <= _area().z / 2.0
