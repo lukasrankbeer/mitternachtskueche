@@ -1,0 +1,136 @@
+class_name Player
+extends CharacterBody3D
+## Laufen, Springen und Hochziehen. Der Ursprung liegt an den Füßen.
+
+enum Kind { FUNKE, EIS }
+
+## Die Kamera steht fest auf 45°, "Stick oben" heißt immer "ins Bild hinein".
+const VIEW_YAW := PI / 4.0
+const SPEED := 5.0
+const DANGER_SPEED_FACTOR := 0.25
+const GRAVITY := 22.0
+const JUMP_HEIGHT := 1.2
+const LEDGE_HEIGHT := 1.0
+const PULL_UP_TIME := 0.25
+const COYOTE_TIME := 0.1
+const JUMP_BUFFER := 0.1
+const GRIP := 60.0
+const ICE_GRIP := 9.0
+const LIFT_SPEED := 5.0
+const RADIUS := 0.35
+
+@export var kind := Kind.FUNKE
+
+var input: PlayerInput
+var facing := Vector3.FORWARD
+var can_act := true
+## Steht in Wasser (Funke) oder auf Hitze (Eiswürfel).
+var in_danger := false
+var on_ice := false
+## Höhe, bis zu der Dampf trägt. NAN: kein Dampf.
+var lift_to := NAN
+## Begrenzt den Laufwunsch, zum Beispiel am Bildrand: func(player, wish) -> Vector3
+var move_filter: Callable
+
+var _air_time := 0.0
+var _jump_wish := 1.0
+var _pull_from := Vector3.ZERO
+var _pull_to := Vector3.ZERO
+var _pull_time := -1.0
+
+@onready var shadow: MeshInstance3D = $Shadow
+
+
+func _physics_process(delta: float) -> void:
+	if _pull_time >= 0.0:
+		_continue_pull_up(delta)
+	else:
+		_walk(delta)
+	_place_shadow()
+
+
+## Setzt die Figur um und vergisst jede Bewegung.
+func place(at: Vector3) -> void:
+	position = at
+	velocity = Vector3.ZERO
+	_pull_time = -1.0
+	_jump_wish = 1.0
+	reset_physics_interpolation()
+
+
+func _walk(delta: float) -> void:
+	var wish := Vector3.ZERO
+	var jump_pressed := input != null and input.take_pressed(&"jump")
+	if can_act and input != null:
+		var stick := input.move()
+		wish = Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, VIEW_YAW) * SPEED
+		if wish.length() > 0.1:
+			facing = wish.normalized()
+		if in_danger:
+			wish *= DANGER_SPEED_FACTOR
+		if move_filter.is_valid():
+			wish = move_filter.call(self, wish)
+		_jump_wish = 0.0 if jump_pressed else _jump_wish + delta
+
+	var grip := ICE_GRIP if on_ice and is_on_floor() else GRIP
+	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish, grip * delta)
+	velocity.x = flat.x
+	velocity.z = flat.z
+
+	_air_time = 0.0 if is_on_floor() else _air_time + delta
+	if not is_nan(lift_to):
+		velocity.y = clampf((lift_to - global_position.y) * 10.0, -LIFT_SPEED, LIFT_SPEED)
+	else:
+		velocity.y -= GRAVITY * delta
+		if can_act and not in_danger and _jump_wish <= JUMP_BUFFER and _air_time <= COYOTE_TIME:
+			velocity.y = sqrt(2.0 * GRAVITY * JUMP_HEIGHT)
+			_jump_wish = 1.0
+			_air_time = 1.0
+	move_and_slide()
+	if can_act and wish.length() > 0.1 and is_on_wall() and get_wall_normal().dot(facing) < -0.5:
+		_try_pull_up()
+
+
+func _try_pull_up() -> void:
+	var into_wall := -get_wall_normal()
+	into_wall.y = 0.0
+	var over := global_position + into_wall.normalized() * (RADIUS + 0.3)
+	var space := get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(
+		over + Vector3.UP * (LEDGE_HEIGHT + 0.05), over + Vector3.UP * 0.1, Block.WORLD_LAYER)
+	var hit := space.intersect_ray(ray)
+	if hit.is_empty() or hit.normal.y < 0.7:
+		return
+	var goal := Vector3(over.x, hit.position.y + 0.02, over.z)
+	var room := PhysicsShapeQueryParameters3D.new()
+	room.shape = $Shape.shape
+	room.transform = Transform3D(Basis.IDENTITY, goal + $Shape.position)
+	room.collision_mask = collision_mask
+	if not space.intersect_shape(room, 1).is_empty():
+		return
+	_pull_from = global_position
+	_pull_to = goal
+	_pull_time = 0.0
+
+
+func _continue_pull_up(delta: float) -> void:
+	_pull_time += delta
+	var part := minf(_pull_time / PULL_UP_TIME, 1.0)
+	var up := smoothstep(0.0, 0.7, part)
+	var ahead := smoothstep(0.4, 1.0, part)
+	global_position = Vector3(
+		lerpf(_pull_from.x, _pull_to.x, ahead),
+		lerpf(_pull_from.y, _pull_to.y, up),
+		lerpf(_pull_from.z, _pull_to.z, ahead))
+	velocity = Vector3.ZERO
+	if part >= 1.0:
+		_pull_time = -1.0
+
+
+func _place_shadow() -> void:
+	var ray := PhysicsRayQueryParameters3D.create(
+		global_position + Vector3.UP * 0.3, global_position + Vector3.DOWN * 30.0, Block.WORLD_LAYER)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	shadow.visible = not hit.is_empty()
+	if shadow.visible:
+		shadow.global_position = hit.position + Vector3.UP * 0.02

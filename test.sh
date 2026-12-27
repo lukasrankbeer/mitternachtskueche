@@ -1,8 +1,18 @@
 #!/bin/bash
-# Importiert neue Dateien und startet die Tests: ./test.sh [name ...]
+# Importiert neue Dateien und startet jede Testdatei als eigenen Prozess (höchstens 4 zugleich).
+# ./test.sh [name ...]
 cd "$(dirname "$0")"
-G=tools/godot/Godot_v4.8-stable_win64_console.exe
-$G --headless --path game --import > .superpowers/import.log 2>&1
-grep -E 'SCRIPT ERROR|Parse Error|crash' -A2 .superpowers/import.log
-$G --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd -- "$@" 2>&1 | grep -v '^Godot Engine\|^$'
-exit ${PIPESTATUS[0]}
+mkdir -p .superpowers/tests
+tools/godot/Godot_v4.8-stable_win64_console.exe --headless --path game --import > .superpowers/import.log 2>&1 || echo "Import fehlgeschlagen"
+[ $# -gt 0 ] || set -- $(ls game/tests/test_*.gd | sed 's#.*/test_##; s#\.gd##' | grep -v '^case$')
+printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'tools/godot/Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd -- {} > .superpowers/tests/{}.log 2>&1'
+result=$?
+sum=0
+for n in "$@"; do
+  log=.superpowers/tests/$n.log
+  echo "$n: $(grep -E '^(OK|FAIL|[0-9]+ bestanden)' $log | cut -c1-600)"
+  grep -E '^(ERROR|WARNING)' $log | sort | uniq -c | head -5
+  sum=$((sum + $(awk '/^OK /{print $2}' $log | grep . || echo 0)))
+done
+[ $result -eq 0 ] && echo "ALLES OK: $sum Tests"
+exit $result
