@@ -1,0 +1,29 @@
+---
+tags: [spiel, entscheidungen]
+---
+# Entscheidungen (27.12.2026)
+
+## Von dir entschieden
+| Frage | Entscheidung | Verworfen |
+|---|---|---|
+| Miteinander oder gegeneinander | wir gegen das Spiel, keine Duelle | Duelle |
+| Teamwork | zwei verschiedene Fähigkeiten | Seil, zwei gleiche Figuren |
+| Kräfte | Glut und Frost | Licht und Schatten, Groß und Klein |
+| Gefahr | Welt plus Bosse, keine Gegnergruppen | nur Welt, viele Kämpfe |
+| Welt | Küche der Riesen | sterbender Berg, verrückte Fabrik |
+| Ansicht | schräg von oben, einfaches Klettern | Seitenansicht, Splitscreen |
+| Stimmung | Mitternachtsküche | Sonntagmorgen, Retro-Diner |
+| Erste Version | Arbeitsplatte mit Toaster, Testraum zuerst | nur ein Raum, ganzes Spiel |
+| Bauweise | Godot, Effekseer, Material Maker | Terrain3D, Wicked Engine |
+
+## Vorschläge, die du kippen kannst
+- Arbeitstitel „Mitternachtsküche“
+- Geschichte: beide wollen vor Sonnenaufgang nach Hause
+- Rettung: Man beseitigt die Gefahr unter der anderen Figur
+- Funke kann Hitze aufsaugen, sonst könnte Funke Eiswürfel nicht retten
+- Kein Game Over, keine Lebensbalken, keine Sprache
+- Kräfte schaden der anderen Figur nicht
+- Tastenbelegung und die Taste zum Rufen
+- Inhalt der fünf Abschnitte und die drei Boss-Phasen
+- Der Toaster schläft am Ende ein, statt kaputtzugehen
+- Alle Zeiten in [[Spielmechanik]]

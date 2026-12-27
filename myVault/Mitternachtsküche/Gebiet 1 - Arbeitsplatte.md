@@ -1,0 +1,32 @@
+---
+tags: [spiel, level]
+---
+# Gebiet 1: Arbeitsplatte
+
+Etwa 20 bis 30 Minuten. Bogen: entdecken, kombinieren, Druck, Boss.
+
+## Testraum (kommt zuerst)
+Schlichte Blöcke ohne fertige Grafik. Er prüft Laufen, Springen, Hochziehen, beide Kräfte, Rettung und Kamera.
+1. Eiswürfel friert eine Pfütze zu, damit Funke hinüberkommt.
+2. Funke macht Dampf, der beide auf eine Stufe hebt.
+3. Funke schmilzt Butter in eine Lücke, Eiswürfel macht sie zur Brücke fest.
+
+## Die fünf Abschnitte
+| Nr. | Ort | Neu | Kernaufgabe |
+|---|---|---|---|
+| 1 | Zuckerdose | Laufen, Klettern, Rettung (kleine Pfütze, lauwarme Untertasse) | Über Zuckerwürfel hinauf, zusammen eine Dose verschieben |
+| 2 | Übergelaufenes Glas | Wasser | Rutschbahn und Dampf abwechselnd nutzen, bevor das Eis bricht |
+| 3 | Butterdose | Butter, Käse | Schmelzen und Festmachen, um eigene Stufen zu bauen |
+| 4 | Popcornschüssel | Popcornmais | Eiswürfel trägt Mais an die richtige Stelle, Funke schleudert damit beide hoch |
+| 5 | Herdkante | Glühende Flächen, Glas | **Flucht:** Die Platte heizt auf, Funke saugt den Weg frei, zusammen zersprengt ihr ein Glas |
+
+Jeder Abschnitt beginnt mit einem Kontrollpunkt, die Mitte hat einen weiteren.
+
+## Boss: Der Toaster
+Er trägt die Bossfarbe (`#C9506B`), ist so groß wie ein Haus und schlecht gelaunt. Vor jedem Angriff kündigt er sich an: Der Hebel ruckt, die Schlitze glühen.
+
+1. **Toasthagel:** Er schießt Toastscheiben, Schatten zeigen den Landepunkt. Funke schmilzt Butter, die Scheiben bleiben darin stecken, Eiswürfel macht sie fest. Drei feste Scheiben bilden die Treppe zu seinem Hebel. Beide ziehen ihn herunter.
+2. **Heißlaufen:** Er lässt den Boden aufglühen. Funke saugt einen Weg frei, damit Eiswürfel zum Glas des Temperaturreglers kommt. Heiß und kalt nacheinander sprengen es.
+3. **Stecker raus:** Er hüpft wütend herum und schüttet Wasser und Mais aus. Eiswürfel friert das Wasser zu, Funke lässt den Mais ploppen, beide fliegen zur Steckdose und ziehen gemeinsam den Stecker.
+
+Danach schläft er friedlich ein, wird also nicht zerstört. Jede Phase ist ein Kontrollpunkt.

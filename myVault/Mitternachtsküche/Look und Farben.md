@@ -1,0 +1,58 @@
+---
+tags: [spiel, look]
+---
+# Look und Farben
+
+![[szene-mitternacht.svg]]
+
+Das Bild ist eine flache Skizze für Stimmung und Anordnung. Im Spiel ist alles echtes 3D mit Licht und Schatten.
+
+## Die wichtigste Regel
+> **Leuchtendes Orange heißt heiß, leuchtendes Eisblau heißt kalt. Alles andere bleibt gedämpft.**
+
+Funke und Eiswürfel sind immer die hellsten Punkte im Bild. Leuchtet sonst etwas orange oder eisblau, ist es wirklich heiß oder kalt.
+
+## Hauptfarben
+| Rolle | Farbe |
+|---|---|
+| Nacht, Hintergrund | `#1D1533` |
+| Küche, Flächen | `#4A3A73` |
+| Funke, Hitze | `#FF7A1F` |
+| Eiswürfel, Kälte | `#8FE3FF` |
+| Bosse | `#C9506B` |
+
+## Weitere Farben
+| Rolle | Farbe |
+|---|---|
+| Wand links, rechts | `#3A2D60`, `#30264F` |
+| Fugen | `#2A2148` |
+| Arbeitsplatte, Holzfugen, Kante | `#574479`, `#49386A`, `#3B2C5C` |
+| Regal, Fensterrahmen | `#5B4384`, `#5D4A8A` |
+| Nachthimmel | `#141A45` bis `#33407F` |
+| Mond | `#F4EFCF` |
+| Wasser | `#3F9FD8` |
+| Butter | `#FFCF45` |
+| Zucker | `#F7EFE6` |
+| Tasse, Keramik | `#6F86C9` |
+| Augen, Gesichtslinien | `#2A1430` |
+
+## Licht
+- Schwaches, kühles Mondlicht durchs Fenster als Grundlicht.
+- Funke wirft warmes, Eiswürfel kühles Licht auf die Umgebung.
+- Begehbare Kanten bekommen einen dezenten hellen Rand, damit Wege im Dunkeln lesbar bleiben.
+- Kein Bereich, in den man laufen kann, ist ganz schwarz.
+
+## Formen und Oberflächen
+- Runde Kanten, einfache Formen, wie Spielzeug. Kein Fotorealismus.
+- Matte Oberflächen, damit das Leuchten auffällt. Glänzend sind nur Eis, Wasser, Glas, Metall und Klebriges.
+- Alles Alltägliche wirkt riesig: Zuckerwürfel sind Treppen, eine Tasse ist ein Turm.
+
+## Effekte
+Funkenflug, Dampf, Schneesterne, Frost, der sich ausbreitet, Popcorn-Ploppen, Glassplitter. Kurz und deutlich, sie dürfen die Figuren nie verdecken.
+
+## Auftritt
+- **Ton des Spiels:** gemütlich, etwas unheimlich, viel Humor. Niemand stirbt.
+- **Musik:** leise Nachtmusik, bei Bossen kommen Töpfe und Besteck als Schlagzeug dazu.
+- **Geräusche:** Funke knistert, Eiswürfel klirrt. Beide sprechen nicht, sie geben nur Laute von sich.
+- **Anzeigen:** im Spiel so gut wie keine. Menüs in Nachtviolett mit runder, gut lesbarer Schrift.
+- **Hilfe für Farbsehschwäche:** Heiß flimmert, kalt glitzert. Die Farbe ist nie der einzige Hinweis.

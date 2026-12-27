@@ -1,0 +1,42 @@
+---
+tags: [spiel, mechanik]
+---
+# Spielmechanik
+
+## Kräfte
+Taste halten: Die Kraft wirkt auf das Ding direkt vor der Figur. Was gerade getroffen würde, bekommt einen hellen Rand. Es gibt keinen Vorrat und keine Abklingzeit. Die Kräfte schaden der anderen Figur nicht.
+
+| Ding | 🔥 Funke | 🧊 Eiswürfel |
+|---|---|---|
+| Wasser | Dampfsäule trägt beide nach oben | begehbare Rutschbahn |
+| Butter, Käse, Schokolade | schmilzt, wird Rutsche oder Kleber | wird fest, wird Stufe oder Brücke |
+| Popcornmais | ploppt und schleudert hoch, wer daraufsteht | bleibt liegen, lässt sich tragen |
+| Glas, Keramik | heiß und kalt innerhalb von 3 s: zerspringt | heiß und kalt innerhalb von 3 s: zerspringt |
+| Glühende Fläche | saugt die Hitze auf | gefährlich |
+
+**Dauer:** Eis hält 8 s, Dampf 4 s, danach wird beides wieder Wasser. Die letzten 2 s kündigen sich durch Risse oder Flackern an. Butter, Käse und Schokolade behalten ihre Form, bis die andere Kraft sie ändert.
+
+## Gefahr und Rettung
+1. Steht Funke im Wasser oder Eiswürfel auf einer heißen Fläche, wird die Figur 3 s lang schwächer. Wer vorher herauskommt, erholt sich von selbst.
+2. Danach liegt sie hilflos am Rand der Gefahr und kann nur noch rufen.
+3. Die andere Figur **beseitigt die Gefahr**: Eiswürfel friert das Wasser unter Funke zu, Funke saugt die Hitze unter Eiswürfel auf.
+4. Dafür die Krafttaste 1,5 s halten. Danach ist die gerettete Figur wieder da.
+
+Liegen beide, geht es am letzten Kontrollpunkt weiter. Ein Sturz von der Arbeitsplatte setzt nur die gestürzte Figur nach 2 s neben die andere. Es gibt kein Game Over und keine begrenzten Leben.
+
+Von Bossen getroffene Figuren verlieren 1 s die Kontrolle und werden weggestoßen. Hilflos machen auch dort nur Wasser und Hitze.
+
+## Klettern
+- Kanten bis zur eigenen Körperhöhe: davorlaufen, die Figur zieht sich automatisch hoch.
+- Klebrige Flächen (Honig, Käse): mit dem Stick klettern, Springen löst ab.
+- Ein runder Schatten unter jeder Figur zeigt immer, wo sie landet.
+- Kletterflächen sind an ihrer honiggelben, glänzenden Oberfläche zu erkennen.
+
+## Greifen
+Kleine Dinge tragen, große schieben oder ziehen. Manche schwere Dinge bewegen sich nur, wenn beide greifen. Die andere Figur kann man nicht tragen.
+
+## Regeln für jedes Rätsel
+- Es braucht beide Kräfte oder beide Figuren gleichzeitig.
+- Niemand wartet länger als etwa 10 s untätig.
+- Es kann nicht unlösbar werden: Verbrauchte Teile erscheinen neu.
+- Ein neues Ding wird zuerst an einer ungefährlichen Stelle gezeigt.

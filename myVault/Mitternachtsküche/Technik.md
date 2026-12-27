@@ -1,0 +1,44 @@
+---
+tags: [spiel, technik]
+---
+# Technik
+
+| Teil | Wahl | Stand 27.12.2026 |
+|---|---|---|
+| Engine | Godot, Skriptsprache GDScript | 4.8 |
+| Physik | Jolt, in Godot eingebaut | keine eigene Installation |
+| Effekte | Effekseer-Editor | 1.80.8 |
+| Effekte in Godot | EffekseerForGodot4 | 1.80.5.1 (stabil), 1.80.7 (Vorabversion) |
+| Oberflächen | Material Maker | 1.8 |
+
+**Nicht dabei:** Terrain3D (macht Landschaften, hier gibt es nur Innenräume) und Wicked Engine (eigene Engine, passt nicht zu Godot).
+
+## Zielrechner
+Intel i7-4790, 16 GB RAM, GTX 1060 mit 6 GB, Windows 10. Ziel: 60 Bilder pro Sekunde in 1920 × 1080.
+
+## Ordner
+- `newGame/myVault/`: dieses Wissen
+- `newGame/game/`: das Godot-Projekt (entsteht mit dem [[Bauplan Testraum]])
+- `newGame/tools/`: die Programme, ohne Installation startbar
+
+## Risiken
+| Risiko | Umgang |
+|---|---|
+| Effekseer-Plugin stürzt beim ersten Import vieler Effekte ab | Zutaten zuerst importieren, siehe unten |
+| Einzelner, quer gehaltener Joy-Con am PC ist nicht belegt | Freie Tastenbelegung, früher Test, sobald die Controller da sind |
+| Viele kleine Lichter kosten Leistung | Schatten nur für wenige Lichter |
+| Abstände schräg von oben schwer einzuschätzen | Bodenschatten, automatisches Hochziehen, feste Blickrichtung |
+
+## Geprüft am 27.12.2026
+- Alle vier Downloads stimmen mit den Prüfsummen von GitHub überein.
+- Godot, Effekseer und Material Maker starten.
+- Effekseer-Plugin 1.80.5.1 mit Godot 4.8 auf der GTX 1060 (Forward+): Ein Beispieleffekt wird im Bild gezeichnet.
+- **Absturz beim Import:** Kommen alle 17 Beispiele samt Texturen, Modellen und Materialien auf einmal ins Projekt, stürzt Godot beim ersten Import ab (zweimal beobachtet). Ein zweiter Start lief durch. Liegen Texturen, Modelle und Materialien schon importiert im Projekt, klappten alle 17 (einmal geprüft). Die genaue Ursache ist nicht bekannt.
+
+## Programme starten
+- Godot: `tools/godot/Godot_v4.8-stable_win64.exe`
+- Effekseer: `tools/effekseer/Effekseer1.80.8Win/Tool/Effekseer.exe`
+- Material Maker: `tools/material-maker/material_maker_1_8_windows/material_maker.exe`
+
+## Tests
+Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß macht, prüft ihr zu zweit.

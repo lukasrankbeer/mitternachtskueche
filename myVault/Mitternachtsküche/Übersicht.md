@@ -1,0 +1,28 @@
+---
+tags: [spiel, übersicht]
+status: Konzept freigegeben, Bauplan wartet auf Freigabe
+stand: 2026-12-27
+---
+# Mitternachtsküche (Arbeitstitel)
+
+> Nachts, wenn die Riesen schlafen, gehört die Küche einem winzigen Funken und einem winzigen Eiswürfel. Zu zweit, an einem PC, gemeinsam gegen eine Küche, die zum Leben erwacht ist.
+
+![[szene-mitternacht.svg]]
+
+## Das Spiel in fünf Sätzen
+1. Koop für genau zwei Personen an einem PC, kein Gegeneinander.
+2. Eine Person spielt [[Figuren#Funke|Funke]] (Hitze), die andere [[Figuren#Eiswürfel|Eiswürfel]] (Kälte).
+3. Nur die Kombination beider Kräfte bringt euch weiter.
+4. Ihr löst Rätsel, klettert und stellt euch am Ende jedes Gebiets einem Küchengerät als Boss.
+5. Ihr seht die Küche schräg von oben, wie eine Puppenstube, auf einem gemeinsamen Bild.
+
+## Notizen
+- [[Konzept]]: Ziele, Grenzen, Umfang, Bauweise
+- [[Figuren]]: Funke, Eiswürfel und ihre Zustände
+- [[Spielmechanik]]: Kräfte, Kombinationen, Rettung, Klettern
+- [[Steuerung und Kamera]]
+- [[Look und Farben]]: Farbwerte, Licht, Formen, Effekte, Ton
+- [[Gebiet 1 - Arbeitsplatte]]: Testraum, fünf Abschnitte, Toaster-Boss
+- [[Technik]]: Engine, Tools, Risiken
+- [[Bauplan Testraum]]: die nächsten Schritte
+- [[Entscheidungen]]: was du entschieden hast und was mein Vorschlag ist
