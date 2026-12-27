@@ -26,4 +26,4 @@ tags: [spiel, entscheidungen]
 - Tastenbelegung und die Taste zum Rufen
 - Inhalt der fünf Abschnitte und die drei Boss-Phasen
 - Der Toaster schläft am Ende ein, statt kaputtzugehen
-- Alle Zeiten in [[Spielmechanik]]
+- Alle Zeiten in [[Spielmechanik]] und die Regeln unter „Beim Bauen festgelegt“

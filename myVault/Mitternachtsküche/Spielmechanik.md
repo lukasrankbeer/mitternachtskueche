@@ -26,6 +26,17 @@ Liegen beide, geht es am letzten Kontrollpunkt weiter. Ein Sturz von der Arbeits
 
 Von Bossen getroffene Figuren verlieren 1 s die Kontrolle und werden weggestoßen. Hilflos machen auch dort nur Wasser und Hitze.
 
+Kommt 10 s lang keine Rettung, steht die hilflose Figur wieder neben der anderen. Sonst säße fest, wer hinter einem Hindernis liegt, das die andere allein nicht überwindet.
+
+## Beim Bauen festgelegt
+Vorschläge aus dem Testraum, nach dem [[Probespiel]] änderbar:
+- In der Gefahr läuft man mit 25 % Tempo und kann weder springen noch die eigene Kraft nutzen. Sonst käme man allein durch jede Pfütze.
+- Die Kraft wirkt nach 0,4 s Halten, beim Retten nach 1,5 s.
+- Die abgekühlte Platte wird nach 8 s wieder heiß.
+- Die Figuren laufen durcheinander durch und können nicht aufeinander klettern.
+- Weiter als 14 Körperhöhen könnt ihr euch nicht trennen, damit beide im Bild bleiben.
+- Figuren drehen sich nie ganz von der Kamera weg, damit man ihr Gesicht sieht.
+
 ## Klettern
 - Kanten bis zur eigenen Körperhöhe: davorlaufen, die Figur zieht sich automatisch hoch.
 - Klebrige Flächen (Honig, Käse): mit dem Stick klettern, Springen löst ab.

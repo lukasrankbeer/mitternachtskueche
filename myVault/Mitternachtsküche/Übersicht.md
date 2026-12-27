@@ -1,6 +1,6 @@
 ---
 tags: [spiel, übersicht]
-status: Konzept freigegeben, Bauplan wartet auf Freigabe
+status: Testraum gebaut, Probespiel offen
 stand: 2026-12-27
 ---
 # Mitternachtsküche (Arbeitstitel)
@@ -24,5 +24,6 @@ stand: 2026-12-27
 - [[Look und Farben]]: Farbwerte, Licht, Formen, Effekte, Ton
 - [[Gebiet 1 - Arbeitsplatte]]: Testraum, fünf Abschnitte, Toaster-Boss
 - [[Technik]]: Engine, Tools, Risiken
-- [[Bauplan Testraum]]: die nächsten Schritte
+- [[Bauplan Testraum]]: was gebaut wurde
+- [[Probespiel]]: Start, Tasten und Fragen an euch beide
 - [[Entscheidungen]]: was du entschieden hast und was mein Vorschlag ist

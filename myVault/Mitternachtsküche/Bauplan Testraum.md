@@ -1,6 +1,6 @@
 ---
 tags: [spiel, bauplan]
-status: wartet auf Freigabe
+status: gebaut, Probespiel offen
 stand: 2026-12-27
 ---
 # Bauplan Testraum
@@ -60,11 +60,11 @@ Bestanden heißt: letzte Zeile `OK <Anzahl>` und Exit-Code 0. Fehlschlag: `FAIL 
 
 **Liefert:** `class_name TestCase extends Node` mit `check(ok: bool, reason: String)`, `check_eq(got, want, reason := "")`, `frames(n: int)` (await, Physikbilder). Der Läufer führt jede Methode `test_*` aus und wartet auf sie.
 
-- [ ] `git init` in `newGame/`. `.gitignore`: `tools/`, `.superpowers/`, `game/.godot/`, `myVault/.obsidian/workspace.json`
-- [ ] Projekt anlegen: Forward+, 1920 × 1080, `physics/3d/physics_engine="Jolt Physics"`, Plugin kopieren und aktivieren
-- [ ] `test_smoke.gd`: `check_eq(ProjectSettings.get_setting("physics/3d/physics_engine"), "Jolt Physics")` und `check(ClassDB.class_exists("EffekseerEmitter3D"), "Plugin fehlt")`
-- [ ] Testläufer schreiben. Zur Probe eine falsche Erwartung einsetzen: Exit-Code 1. Zurücknehmen: `OK 2`
-- [ ] Commit `Projekt und Testläufer`
+- [x] `git init` in `newGame/`. `.gitignore`: `tools/`, `.superpowers/`, `game/.godot/`, `myVault/.obsidian/workspace.json`
+- [x] Projekt anlegen: Forward+, 1920 × 1080, `physics/3d/physics_engine="Jolt Physics"`, Plugin kopieren und aktivieren
+- [x] `test_smoke.gd`: `check_eq(ProjectSettings.get_setting("physics/3d/physics_engine"), "Jolt Physics")` und `check(ClassDB.class_exists("EffekseerEmitter3D"), "Plugin fehlt")`
+- [x] Testläufer schreiben. Zur Probe eine falsche Erwartung einsetzen: Exit-Code 1. Zurücknehmen: `OK 2`
+- [x] Commit `Projekt und Testläufer`
 
 ### Aufgabe 2: Eingaben für zwei Personen
 **Dateien:** `scripts/input/player_input.gd`, `tests/test_input.gd`
@@ -77,14 +77,14 @@ Bestanden heißt: letzte Zeile `OK <Anzahl>` und Exit-Code 0. Fehlschlag: `FAIL 
 
 Tasten als `physical_keycode`, damit sie auf deutscher Tastatur stimmen. Person 1: WASD, Space, F, G, R. Person 2: Pfeile, `KEY_SLASH` (Taste `-`), `KEY_PERIOD`, `KEY_COMMA`, `KEY_M`. Controller: linker Stick, A springen, B Kraft, X greifen, Y rufen, Start Pause, Totzone 0,2.
 
-- [ ] Tests schreiben:
+- [x] Tests schreiben:
   - `test_keys_do_not_mix`: W, F, Pfeil rechts und `KEY_PERIOD` gedrückt → Person 1 `move() == Vector2(0,-1)`, Person 2 `move() == Vector2(1,0)`, beide `held(&"power")`
   - `test_diagonal_not_faster`: W und D → `move().length()` ist 1
   - `test_press_counts_once`: Leertaste halten mit Wiederholungen → `take_pressed(&"jump")` erst wahr, dann falsch
   - `test_joypad_ignores_other_device`: Ereignis von Gerät 1 ändert `joypad(0)` nicht
   - `test_disconnect_releases`: Stick rechts, Gerät getrennt → `move() == Vector2.ZERO` und `disconnected` gesendet
-- [ ] Laufen lassen, muss fehlschlagen. Umsetzen. Erwartet `OK 5`
-- [ ] Commit `Eingaben für zwei Personen`
+- [x] Laufen lassen, muss fehlschlagen. Umsetzen. Erwartet `OK 5`
+- [x] Commit `Eingaben für zwei Personen`
 
 ### Aufgabe 3: Laufen, Springen, Hochziehen
 **Dateien:** `scripts/player/player.gd`, `scenes/player.tscn`, `tests/test_player.gd`
@@ -93,15 +93,15 @@ Tasten als `physical_keycode`, damit sie auf deutscher Tastatur stimmen. Person 
 
 Startwerte: Tempo 5, Sprunghöhe 1,2, Hochziehen bis 1,0 in 0,25 s, 0,1 s Nachsicht beim Absprung nach einer Kante. Runder Schatten: ein `RayCast3D` nach unten setzt eine dunkle Scheibe auf den Boden. Stick oben bedeutet im Bild oben, die Kamera steht fest auf 45°.
 
-- [ ] Tests mit einer kleinen Bühne aus Boden und Blöcken:
+- [x] Tests mit einer kleinen Bühne aus Boden und Blöcken:
   - `test_same_speed_both_kinds`: nach 60 Bildern gleicher Weg, ±0,05
   - `test_jump_height`: höchster Punkt 1,2 ± 0,1
   - `test_pulls_up_one_unit`: gegen einen Block mit Höhe 1,0 laufen → steht oben
   - `test_does_not_pull_up_higher`: Höhe 1,5 → bleibt unten
   - `test_shadow_below_in_air`: Schatten liegt in der Luft auf Bodenhöhe
   - `test_no_move_when_cannot_act`: `can_act = false` → bleibt stehen
-- [ ] Fehlschlag sehen, umsetzen, `OK 6`
-- [ ] Commit `Figuren laufen und klettern`
+- [x] Fehlschlag sehen, umsetzen, `OK 6`
+- [x] Commit `Figuren laufen und klettern`
 
 ### Aufgabe 4: Wasser, Butter, Platte
 **Dateien:** `scripts/things/reaction.gd`, `scripts/things/thing.gd`, `scenes/things/water.tscn`, `butter.tscn`, `hot_plate.tscn`, `tests/test_reaction.gd`
@@ -122,14 +122,14 @@ Startwerte: Tempo 5, Sprunghöhe 1,2, Hochziehen bis 1,0 in 0,25 s, 0,1 s Nachsi
 
 Kälte wirkt nicht auf die heiße Platte, das kann nur Funke. Dampf trägt bis Höhe 3. Eis ist fest und rutschig. Butter liegt zuerst als Block vor der Lücke, geschmolzen fließt sie hinein und trägt nicht, danach fest ist sie eine Brücke.
 
-- [ ] Tests: jede Zeile der Tabelle als eigene Prüfung in `test_table`, dazu
+- [x] Tests: jede Zeile der Tabelle als eigene Prüfung in `test_table`, dazu
   - `test_ice_melts_after_8s` (bei 7,9 s Eis, bei 8,1 s Wasser)
   - `test_steam_ends_after_4s`
   - `test_warning_last_2s` (bei 5,9 s falsch, bei 6,1 s wahr)
   - `test_refreeze_restarts_time`
   - `test_hurts`: Wasser nur Funke, heiße Platte nur Eiswürfel, Eis und abgekühlte Platte niemanden
-- [ ] Fehlschlag sehen, umsetzen, `OK 6`
-- [ ] Commit `Wasser, Butter und Platte reagieren`
+- [x] Fehlschlag sehen, umsetzen, `OK 6`
+- [x] Commit `Wasser, Butter und Platte reagieren`
 
 ### Aufgabe 5: Kräfte einsetzen
 **Dateien:** `scripts/player/power.gd`, `tests/test_power.gd`
@@ -138,14 +138,14 @@ Kälte wirkt nicht auf die heiße Platte, das kann nur Funke. Dampf trägt bis H
 
 Reichweite 1,5 vor der Figur. Ziel ist das nächste Ding, bei dem `would_change` wahr ist. Es bekommt den hellen Rand. Wirkung nach 0,4 s Halten, bei einem Ding mit hilfloser Figur nach 1,5 s. Loslassen oder Zielwechsel setzt auf 0.
 
-- [ ] Tests:
+- [x] Tests:
   - `test_hits_in_front_only`: Wasser vorn wird Eis, Wasser hinten bleibt
   - `test_nothing_beyond_range`: Abstand 2,0 → kein Ziel
   - `test_release_resets`: 0,3 s, loslassen, 0,3 s → unverändert
   - `test_only_useful_targets`: Eiswürfel bekommt die heiße Platte nicht als Ziel
   - `test_does_not_affect_partner`: Partner im Strahl → keine Änderung an ihm
-- [ ] Fehlschlag sehen, umsetzen, `OK 5`
-- [ ] Commit `Kräfte wirken auf Dinge`
+- [x] Fehlschlag sehen, umsetzen, `OK 5`
+- [x] Commit `Kräfte wirken auf Dinge`
 
 ### Aufgabe 6: Gefahr, Rettung, Neustart
 **Dateien:** `scripts/player/danger.gd`, `scripts/world/session.gd`, `tests/test_danger.gd`, `tests/test_session.gd`
@@ -156,15 +156,15 @@ Reichweite 1,5 vor der Figur. Ziel ist das nächste Ding, bei dem `would_change`
 
 Hilflos: `Player.can_act = false`, nur Rufen geht noch, die Figur rutscht an den Rand der Gefahr. Rettung passiert, wenn die Gefahr unter ihr verschwindet.
 
-- [ ] Tests:
+- [x] Tests:
   - `test_helpless_after_3s` (2,9 s nein, 3,1 s ja), `test_recovers_outside`
   - `test_ice_rescues_funke` und `test_funke_rescues_eis` mit echten Szenen: 1,5 s Kraft → `can_act` wahr
   - `test_thawing_ice_gives_full_3s`: Funke steht auf Eis, es taut → erst 3 s später hilflos
   - `test_power_stops_when_helpless`
   - `test_both_helpless_restart`: im selben Bild → beide am Kontrollpunkt, Dinge im Anfangszustand
   - `test_fall_returns_beside_partner`, `test_both_fall_restart`
-- [ ] Fehlschlag sehen, umsetzen, zusammen `OK 9`
-- [ ] Commit `Gefahr und Rettung`
+- [x] Fehlschlag sehen, umsetzen, zusammen `OK 9`
+- [x] Commit `Gefahr und Rettung`
 
 ### Aufgabe 7: Gemeinsame Kamera
 **Dateien:** `scripts/world/shared_camera.gd`, `tests/test_camera.gd`
@@ -173,9 +173,9 @@ Hilflos: `Player.can_act = false`, nur Rufen geht noch, die Figur rutscht an den
 
 Neigung 40°, Drehung 45°, Abstand 12 bis 22, weiche Bewegung. Verdeckende Dinge werden zu 70 % durchsichtig.
 
-- [ ] Tests: `test_zoom_limits` (Abstand 0 → 12, Abstand 100 → 22), `test_both_stay_visible` (beide laufen 10 s auseinander → beide im Bild), `test_rotation_fixed`, `test_cover_turns_transparent`
-- [ ] Fehlschlag sehen, umsetzen, `OK 4`
-- [ ] Commit `Gemeinsame Kamera`
+- [x] Tests: `test_zoom_limits` (Abstand 0 → 12, Abstand 100 → 22), `test_both_stay_visible` (beide laufen 10 s auseinander → beide im Bild), `test_rotation_fixed`, `test_cover_turns_transparent`
+- [x] Fehlschlag sehen, umsetzen, `OK 4`
+- [x] Commit `Gemeinsame Kamera`
 
 ### Aufgabe 8: Der Raum mit drei Rätseln
 **Dateien:** `scenes/test_room.tscn`, `scenes/pressure_plate.tscn`, `scenes/start_screen.tscn`, `scenes/pause_menu.tscn`, `tests/test_room.gd`
@@ -188,13 +188,13 @@ Startbild: Jede Person drückt Springen, um mitzumachen, und wählt mit links od
 
 Vor jedem Rätsel ein Kontrollpunkt. Am Ende stehen beide auf einem leuchtenden Feld: „Geschafft“, dann Neustart mit getauschten Figuren.
 
-- [ ] Tests, die Eingaben über `PlayerInput.feed` vorspielen:
+- [x] Tests, die Eingaben über `PlayerInput.feed` vorspielen:
   - `test_puzzle_1_solvable`, `test_puzzle_2_solvable`, `test_puzzle_3_solvable`
   - `test_no_puzzle_solvable_alone`: ohne Kraft der zweiten Figur bleibt jedes Ziel zu
   - `test_swap_keeps_solvable`: Rätsel 1 mit getauschten Personen
   - `test_no_duplicate_kinds`, `test_pause_on_disconnect`
-- [ ] Fehlschlag sehen, umsetzen, `OK 7`
-- [ ] Commit `Testraum spielbar`
+- [x] Fehlschlag sehen, umsetzen, `OK 7`
+- [x] Commit `Testraum spielbar`
 
 ### Aufgabe 9: Nachtstimmung und Effekte
 **Dateien:** `scripts/look/palette.gd`, `game/effects/*.efkefc`, `scenes/player.tscn`, `scenes/test_room.tscn`, `tests/test_look.gd`
@@ -203,14 +203,20 @@ Einfache Figuren aus Grundformen mit Gesicht und den drei Zuständen aus [[Figur
 
 **Import:** Texturen, Modelle und Materialien immer zuerst ins Projekt legen und importieren, erst danach die `.efkefc`-Dateien. Siehe [[Technik]].
 
-- [ ] `test_palette_matches_vault`: liest `myVault/Mitternachtsküche/Look und Farben.md` und vergleicht die fünf Hauptfarben mit `Palette`
-- [ ] `test_effects_load`: alle vier Dateien laden
-- [ ] Bildschirmfotos von Normal, Kraft und Hilflos machen und mit den Vault-Bildern vergleichen
-- [ ] Bildrate 30 s lang bei 1920 × 1080 messen: mindestens 60, langsamstes Prozent mindestens 50
-- [ ] Commit `Nachtstimmung und Effekte`
+- [x] `test_palette_matches_vault`: liest `myVault/Mitternachtsküche/Look und Farben.md` und vergleicht die fünf Hauptfarben mit `Palette`
+- [x] `test_effects_load`: alle vier Dateien laden
+- [x] Bildschirmfotos von Normal, Kraft und Hilflos machen und mit den Vault-Bildern vergleichen
+- [x] Bildrate 30 s lang bei 1920 × 1080 messen: mindestens 60, langsamstes Prozent mindestens 50
+- [x] Commit `Nachtstimmung und Effekte`
 
 ### Aufgabe 10: Probespielen
-- [ ] Alle Tests zusammen, alles `OK`
-- [ ] `Testraum starten.cmd` in `newGame/` anlegen, damit ein Doppelklick genügt
-- [ ] Neue Notiz `Probespiel.md` mit Fragen: Hat jemand gewartet? Hat jemand seine Figur gesucht? Fühlten sich Sprünge fair an? War klar, wie man rettet? Fehlten Tasten auf der Tastatur?
+- [x] Alle Tests zusammen, alles `OK`
+- [x] `Testraum starten.cmd` in `newGame/` anlegen, damit ein Doppelklick genügt
+- [x] Neue Notiz `Probespiel.md` mit Fragen: Hat jemand gewartet? Hat jemand seine Figur gesucht? Fühlten sich Sprünge fair an? War klar, wie man rettet? Fehlten Tasten auf der Tastatur?
 - [ ] Ihr spielt zu zweit. Erst danach wird Gebiet 1 geplant.
+
+## Abweichungen beim Bauen
+- Dinge prüfen ihre Fläche selbst, statt `Area3D` zu nutzen. Dadurch gehen nur rechteckige, gerade ausgerichtete Dinge.
+- Die Dinge stehen direkt in `test_room.tscn`, nicht in eigenen Szenen.
+- Es gibt mehr Tests als geplant: 68 statt der oben genannten Zahlen, Start mit `bash test.sh`.
+- Neue Spielregeln stehen in [[Spielmechanik]] unter „Beim Bauen festgelegt“.

@@ -18,7 +18,7 @@ Intel i7-4790, 16 GB RAM, GTX 1060 mit 6 GB, Windows 10. Ziel: 60 Bilder pro Sek
 
 ## Ordner
 - `newGame/myVault/`: dieses Wissen
-- `newGame/game/`: das Godot-Projekt (entsteht mit dem [[Bauplan Testraum]])
+- `newGame/game/`: das Godot-Projekt, gebaut nach dem [[Bauplan Testraum]]
 - `newGame/tools/`: die Programme, ohne Installation startbar
 
 ## Risiken
@@ -35,10 +35,17 @@ Intel i7-4790, 16 GB RAM, GTX 1060 mit 6 GB, Windows 10. Ziel: 60 Bilder pro Sek
 - Effekseer-Plugin 1.80.5.1 mit Godot 4.8 auf der GTX 1060 (Forward+): Ein Beispieleffekt wird im Bild gezeichnet.
 - **Absturz beim Import:** Kommen alle 17 Beispiele samt Texturen, Modellen und Materialien auf einmal ins Projekt, stürzt Godot beim ersten Import ab (zweimal beobachtet). Ein zweiter Start lief durch. Liegen Texturen, Modelle und Materialien schon importiert im Projekt, klappten alle 17 (einmal geprüft). Die genaue Ursache ist nicht bekannt.
 
+- **Bildrate im Testraum:** 30 s gemessen bei 1920 × 1177, im Schnitt 218 Bilder pro Sekunde, im langsamsten Prozent 154. Der Raum ist klein, das volle Gebiet braucht mehr.
+- **Eigene Effekte:** Die `.efkproj` in `game/effects/` sind lesbarer Text. Der Editor wandelt sie um: `Tool/bin/Effekseer.exe -cui -in x.efkproj -o x.efkefc`. Als `ToolVersion` muss `1.53c` darin stehen, sonst gehen die Farben verloren.
+- **Noch nicht geprüft:** echte Joy-Cons.
+
 ## Programme starten
+- Testraum: Doppelklick auf `Testraum starten.cmd`
 - Godot: `tools/godot/Godot_v4.8-stable_win64.exe`
 - Effekseer: `tools/effekseer/Effekseer1.80.8Win/Tool/Effekseer.exe`
 - Material Maker: `tools/material-maker/material_maker_1_8_windows/material_maker.exe`
 
 ## Tests
+Alle Tests: `bash test.sh` im Ordner `newGame`.
+
 Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß macht, prüft ihr zu zweit.
