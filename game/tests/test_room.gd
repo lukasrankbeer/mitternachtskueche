@@ -1,0 +1,213 @@
+extends TestCase
+
+const FUNKE := 0
+const EIS := 1
+
+var room: TestRoom
+
+
+func open_room() -> void:
+	Lobby.reset()
+	Lobby.join(PlayerInput.joypad(0))
+	Lobby.join(PlayerInput.joypad(1))
+	room = load("res://scenes/test_room.tscn").instantiate()
+	add_child(room)
+	await frames(5)
+
+
+func person(kind: int) -> Player:
+	return room.session.players[kind]
+
+
+func steer_to(kind: int, x: float, z: float) -> bool:
+	var p := person(kind)
+	var way := Vector2(x - p.position.x, z - p.position.z)
+	var near := way.length() < 0.25
+	var dir := Vector2.ZERO if near else way.normalized() * clampf(way.length(), 0.3, 1.0)
+	var stick := Vector3(dir.x, 0, dir.y).rotated(Vector3.UP, -Player.VIEW_YAW)
+	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var e := InputEventJoypadMotion.new()
+		e.device = p.input.device
+		e.axis = axis
+		e.axis_value = stick.x if axis == JOY_AXIS_LEFT_X else stick.z
+		p.input.feed(e)
+	return near
+
+
+func button(kind: int, which: JoyButton, down: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.device = person(kind).input.device
+	e.button_index = which
+	e.pressed = down
+	person(kind).input.feed(e)
+
+
+## Lenkt Figuren zu Zielen {Figur: Vector2(x, z)}. Falsch, wenn es zu lange dauert.
+func go(goals: Dictionary, seconds := 12.0) -> bool:
+	for i in int(seconds * 60):
+		var there := true
+		for kind: int in goals:
+			there = steer_to(kind, goals[kind].x, goals[kind].y) and there
+		if there:
+			return true
+		await frames(1)
+	return false
+
+
+func use_power(kind: int, thing: Thing, wanted: Reaction.State) -> bool:
+	person(kind).facing = Vector3.FORWARD
+	button(kind, JOY_BUTTON_B, true)
+	for i in 60:
+		await frames(1)
+		if thing.reaction.state == wanted:
+			break
+	button(kind, JOY_BUTTON_B, false)
+	return thing.reaction.state == wanted
+
+
+func start_at(checkpoint: int) -> void:
+	room.go_to_checkpoint(checkpoint)
+	await frames(10)
+
+
+func solve_1() -> void:
+	check(await go({EIS: Vector2(1, -5.2), FUNKE: Vector2(-1, -4)}), "zur Pfütze")
+	check(await use_power(EIS, room.puddle, Reaction.State.ICE), "Pfütze gefriert")
+	check(await go({EIS: Vector2(1, -16.5), FUNKE: Vector2(-1, -18.2)}), "über das Eis")
+	check(await use_power(FUNKE, room.hot_plate, Reaction.State.COOLED), "Platte kühlt ab")
+	check(await go({EIS: Vector2(1, -30), FUNKE: Vector2(-1, -30)}), "über die Platte")
+
+
+func test_puzzle_1_solvable() -> void:
+	await open_room()
+	await solve_1()
+	await frames(5)
+	check_eq(room.checkpoint, 1, "Kontrollpunkt")
+
+
+func test_puzzle_2_solvable() -> void:
+	await open_room()
+	await start_at(1)
+	check(not room.door.is_open, "Tür zu")
+	check(await go({FUNKE: Vector2(-1, -33.2), EIS: Vector2(1, -33.2)}), "zum Becken")
+	check(await use_power(FUNKE, room.steam_pool, Reaction.State.STEAM), "Dampf")
+	check(await go({FUNKE: Vector2(-2, -41), EIS: Vector2(2, -41)}), "hinauf")
+	await frames(30)
+	check(room.door.is_open, "Tür offen")
+	check(await go({FUNKE: Vector2(-1, -47.5), EIS: Vector2(1, -47.5)}), "durch die Tür")
+	check_eq(room.checkpoint, 2, "Kontrollpunkt")
+
+
+func test_puzzle_3_solvable() -> void:
+	await open_room()
+	await start_at(2)
+	var seen := [0]
+	room.finished.connect(func() -> void: seen[0] += 1)
+	check(await go({FUNKE: Vector2(0, -48.2), EIS: Vector2(2, -48)}), "zur Butter")
+	check(await use_power(FUNKE, room.butter, Reaction.State.MELTED), "schmilzt")
+	check(await go({EIS: Vector2(1, -50.2)}), "zur Kante")
+	check(await use_power(EIS, room.butter, Reaction.State.SOLID), "wird fest")
+	check(await go({FUNKE: Vector2(-1, -61), EIS: Vector2(1, -61)}), "über die Brücke")
+	await frames(10)
+	check_eq(seen[0], 1, "geschafft")
+
+
+## Läuft und springt stur geradeaus und setzt dabei dauernd die eigene Kraft ein.
+func force_ahead(kind: int, seconds: float) -> float:
+	var farthest := 0.0
+	for i in int(seconds * 60):
+		steer_to(kind, 0.0 if i % 600 < 300 else 2.0, -200)
+		if i % 45 == 0:
+			button(kind, JOY_BUTTON_A, true)
+			button(kind, JOY_BUTTON_A, false)
+		button(kind, JOY_BUTTON_B, i % 40 < 30)
+		await frames(1)
+		if person(kind).is_on_floor() and not person(kind).fallen:
+			farthest = minf(farthest, person(kind).position.z)
+	return farthest
+
+
+func test_no_puzzle_solvable_alone() -> void:
+	await open_room()
+	person(EIS).input.release_all()
+	check(await force_ahead(FUNKE, 25) > -15.0, "Funke kommt ohne Eis nicht über die Pfütze")
+	await open_room_again(0)
+	check(await force_ahead(EIS, 25) > -28.0, "Eiswürfel kommt ohne Funke nicht über die Platte")
+	for kind: int in [FUNKE, EIS]:
+		await open_room_again(1)
+		await force_ahead(kind, 15)
+		check(not room.door.is_open, "Tür bleibt für %s allein zu" % kind)
+		await open_room_again(2)
+		check(await force_ahead(kind, 15) > -57.0, "%s kommt allein nicht über die Lücke" % kind)
+
+
+func open_room_again(checkpoint: int) -> void:
+	room.queue_free()
+	await frames(3)
+	await open_room()
+	await start_at(checkpoint)
+
+
+func test_swap_keeps_solvable() -> void:
+	await open_room()
+	var first := person(FUNKE).input
+	room.session.swap_kinds()
+	check_eq(person(EIS).input, first, "getauscht")
+	await solve_1()
+
+
+func test_door_needs_both_at_once() -> void:
+	await open_room()
+	await start_at(1)
+	person(FUNKE).place(Vector3(-2, 3.05, -41))
+	await frames(20)
+	check(not room.door.is_open, "einer reicht nicht")
+	person(EIS).place(Vector3(2, 3.05, -41))
+	await frames(20)
+	check(room.door.is_open, "beide zusammen")
+
+
+func test_no_duplicate_kinds() -> void:
+	Lobby.reset()
+	var a := PlayerInput.keyboard(1)
+	var b := PlayerInput.keyboard(2)
+	Lobby.join(a)
+	Lobby.toggle_kind(a)
+	check_eq(Lobby.kind_of(a), Player.Kind.EIS, "wählt Eiswürfel")
+	Lobby.join(b)
+	check_eq(Lobby.kind_of(b), Player.Kind.FUNKE, "bekommt die freie Figur")
+	Lobby.toggle_kind(b)
+	check(Lobby.kind_of(a) != Lobby.kind_of(b), "Tausch statt Doppelung")
+	Lobby.join(a)
+	Lobby.join(PlayerInput.keyboard(1))
+	check_eq(Lobby.size(), 2, "höchstens zwei, niemand doppelt")
+
+
+func test_pause_on_disconnect() -> void:
+	await open_room()
+	steer_to(FUNKE, 0, -200)
+	await frames(10)
+	Input.joy_connection_changed.emit(person(FUNKE).input.device, false)
+	await get_tree().process_frame
+	check(get_tree().paused, "Pause")
+	check(room.pause_menu.visible, "Menü sichtbar")
+	check_eq(person(FUNKE).input.move(), Vector2.ZERO, "läuft nicht weiter")
+	get_tree().paused = false
+
+
+func test_pause_menu_with_controller() -> void:
+	await open_room()
+	button(FUNKE, JOY_BUTTON_START, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(get_tree().paused and room.pause_menu.visible, "Pause")
+	room.pause_menu.choose(&"swap")
+	check(not get_tree().paused, "geht weiter")
+	check_eq(person(EIS).input.device, 0, "getauscht")
+	button(EIS, JOY_BUTTON_START, false)
+	button(EIS, JOY_BUTTON_START, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(get_tree().paused, "wieder Pause")
+	room.pause_menu.choose(&"resume")
+	check(not get_tree().paused and not room.pause_menu.visible, "weiter")

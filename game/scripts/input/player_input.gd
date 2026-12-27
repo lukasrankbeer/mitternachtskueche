@@ -75,6 +75,10 @@ func take_pressed(action: StringName) -> bool:
 	return _pressed.erase(action)
 
 
+func same_source(other: PlayerInput) -> bool:
+	return device == other.device and _keys == other._keys
+
+
 func release_all() -> void:
 	_held.clear()
 	_pressed.clear()
