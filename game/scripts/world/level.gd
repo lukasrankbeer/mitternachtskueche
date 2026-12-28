@@ -41,7 +41,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joypad)
 	pause_menu.chosen.connect(_on_menu_chosen)
 	Sfx.music(song)
-	go_to_checkpoint(0)
+	go_to_checkpoint(mini(Game.start_point, _spots.size() - 1) if _is_current() else 0)
 	_show_title()
 
 
@@ -76,6 +76,7 @@ func _physics_process(delta: float) -> void:
 		checkpoint += 1
 		session.set_checkpoint(_spots[checkpoint].global_position)
 		Sfx.play("kontrollpunkt")
+		_save_point()
 		_on_checkpoint()
 	if _done_age >= 0.0:
 		_done_age += delta
@@ -119,9 +120,19 @@ func _is_solved() -> bool:
 	return _both_stand_past(_goal.global_position.z + 1.5)
 
 
+## Falsch, wenn ein Test den Abschnitt nur einzeln lädt.
+func _is_current() -> bool:
+	return get_tree().current_scene == self
+
+
+func _save_point() -> void:
+	if _is_current():
+		Game.store_point(checkpoint)
+
+
 func _leave() -> void:
 	_done_age = -1.0
-	if get_tree().current_scene == self:
+	if _is_current():
 		Game.level_done()
 
 
@@ -180,6 +191,7 @@ func _on_menu_chosen(action: StringName) -> void:
 			Lobby.toggle_kind(session.players[0].input)
 		&"restart":
 			go_to_checkpoint(0)
+			_save_point()
 		&"title":
 			Game.to_title()
 		&"quit":

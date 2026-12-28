@@ -57,12 +57,19 @@ func pull(handle: Handle) -> void:
 
 func test_playable_from_start_to_goal() -> void:
 	await open_level(LEVEL)
-	await solve_stairs()
-	check(await reach({FUNKE: Vector2(-2, -14.6), EIS: Vector2(-1.4, -15.6)}), "zum Hebel")
-	await pull(room.lever)
-	check_eq(room.phase, 1, "Phase 2")
-	await solve_floor()
-	check_eq(room.phase, 2, "Phase 3")
+	await play_from(0)
+
+
+## Spielt ab diesem Kontrollpunkt bis ins Ziel.
+func play_from(point: int) -> void:
+	if point <= 0:
+		await solve_stairs()
+		check(await reach({FUNKE: Vector2(-2, -14.6), EIS: Vector2(-1.4, -15.6)}), "zum Hebel")
+		await pull(room.lever)
+		check_eq(room.phase, 1, "Phase 2")
+	if point <= 1:
+		await solve_floor()
+		check_eq(room.phase, 2, "Phase 3")
 	await solve_plug()
 	check(await is_finished(), "Toaster schläft")
 	check_eq(room.toaster.mood, Toaster.Mood.SLEEPING)

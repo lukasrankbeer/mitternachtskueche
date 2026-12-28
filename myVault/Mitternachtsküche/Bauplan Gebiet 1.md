@@ -41,4 +41,4 @@ stand: 2026-12-27
 - Die Hitze an der Herdkante ist mit 1,3 deutlich langsamer als ihr (5). Erreicht sie jemanden, geht es für beide am Kontrollpunkt weiter.
 - Ein Toast trifft nach 1,4 s, der Schatten zeigt den Landepunkt. Wer getroffen wird, ist 1 s benommen.
 - Mais ploppt nur für beide sinnvoll, wenn beide dicht dabeistehen.
-- Der Spielstand merkt sich den Abschnitt, nicht den Kontrollpunkt darin.
+- Der Spielstand merkt sich Abschnitt und Kontrollpunkt. Von jedem Kontrollpunkt aus ist der Abschnitt nach einem Neustart schaffbar (getestet).

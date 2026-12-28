@@ -55,8 +55,9 @@ func _show() -> void:
 		var input := Lobby.input_for(kind) if not joined.is_empty() else null
 		_cards[kind].text = "%s\n\n%s" % [["Funke", "Eiswürfel"][kind], _device_name(input)]
 	_hint.text = "Springen drücken: Los geht's!     Links / rechts: Figuren tauschen" if joined.size() == 2 \
-		else "Springen drücken, um mitzumachen\nPerson 1: %s     Person 2:  %s      Controller: untere Taste" % [
-			PlayerInput.key_label(PlayerInput.key_for(1, &"jump")), PlayerInput.key_label(PlayerInput.key_for(2, &"jump"))]
+		else "Springen drücken, um mitzumachen\nPerson 1: %s     Person 2:  %s      Controller: %s" % [
+			PlayerInput.key_label(PlayerInput.key_for(1, &"jump")), PlayerInput.key_label(PlayerInput.key_for(2, &"jump")),
+			PlayerInput.button_label(PlayerInput.button_for(&"jump"))]
 
 
 func _device_name(input: PlayerInput) -> String:

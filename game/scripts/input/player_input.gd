@@ -20,12 +20,20 @@ const BUTTONS := {
 	JOY_BUTTON_A: &"jump", JOY_BUTTON_B: &"power", JOY_BUTTON_X: &"grab",
 	JOY_BUTTON_Y: &"call", JOY_BUTTON_START: &"pause", JOY_BUTTON_BACK: &"pause",
 }
+## Diese Tasten lassen sich belegen. Ein einzelner Joy-Con quer meldet SL und SR als Schultertasten.
+const BUTTON_NAMES := {
+	JOY_BUTTON_A: "die untere Taste", JOY_BUTTON_B: "die rechte Taste",
+	JOY_BUTTON_X: "die linke Taste", JOY_BUTTON_Y: "die obere Taste",
+	JOY_BUTTON_LEFT_SHOULDER: "die linke Schultertaste", JOY_BUTTON_RIGHT_SHOULDER: "die rechte Schultertaste",
+	JOY_BUTTON_LEFT_STICK: "den linken Stick", JOY_BUTTON_RIGHT_STICK: "den rechten Stick",
+}
 
 ## -1 bei Tastatur, sonst die Gerätenummer.
 var device := -1
 ## Der Controller ist gerade getrennt.
 var lost := false
 var _keys: Dictionary = {}
+var _buttons: Dictionary = {}
 var _held: Dictionary[StringName, bool] = {}
 var _pressed: Dictionary[StringName, bool] = {}
 var _stick := Vector2.ZERO
@@ -40,6 +48,7 @@ static func keyboard(person: int) -> PlayerInput:
 static func joypad(number: int) -> PlayerInput:
 	var input := PlayerInput.new()
 	input.device = number
+	input._buttons = _buttons_now()
 	Input.joy_connection_changed.connect(input._on_connection_changed)
 	return input
 
@@ -51,8 +60,8 @@ func feed(event: InputEvent) -> void:
 	elif device < 0 or event.device != device:
 		return
 	elif event is InputEventJoypadButton:
-		if event.button_index in BUTTONS:
-			_set_action(BUTTONS[event.button_index], event.pressed)
+		if event.button_index in _buttons:
+			_set_action(_buttons[event.button_index], event.pressed)
 	elif event is InputEventJoypadMotion:
 		if event.axis == JOY_AXIS_LEFT_X:
 			_stick.x = event.axis_value
@@ -122,6 +131,36 @@ static func _keys_of(person: int) -> Dictionary:
 	return keys
 
 
+## Wie die Taste im Menü heißt, zum Beispiel "untere Taste".
+static func button_label(which: JoyButton) -> String:
+	return BUTTON_NAMES[which].trim_prefix("die ").trim_prefix("den ").replace("en Stick", "er Stick")
+
+
+static func button_for(action: StringName) -> JoyButton:
+	return _buttons_now().find_key(action)
+
+
+## Belegt eine Controller-Taste neu, für alle Controller. War sie schon vergeben, tauschen die beiden Aufgaben.
+static func set_button(action: StringName, which: JoyButton) -> void:
+	var old := button_for(action)
+	var other: StringName = _buttons_now().get(which, &"")
+	if other != &"":
+		Settings.store("controller", other, old)
+	Settings.store("controller", action, which)
+
+
+static func reset_buttons() -> void:
+	Settings.erase("controller")
+
+
+static func _buttons_now() -> Dictionary:
+	var buttons := {}
+	for which: JoyButton in BUTTONS:
+		var action: StringName = BUTTONS[which]
+		buttons[which if action == &"pause" else int(Settings.value("controller", action, which)) as JoyButton] = action
+	return buttons
+
+
 func same_source(other: PlayerInput) -> bool:
 	return device == other.device and _keys == other._keys
 
@@ -129,7 +168,7 @@ func same_source(other: PlayerInput) -> bool:
 ## So heißt die Taste für Menschen, zum Beispiel "Taste F".
 func key_name(action: StringName) -> String:
 	if device >= 0:
-		return { &"jump": "die untere Taste", &"power": "die rechte Taste", &"call": "die obere Taste", &"grab": "die linke Taste" }[action]
+		return BUTTON_NAMES[_buttons.find_key(action)]
 	var code: Key = _keys.find_key(action)
 	return { KEY_SPACE: "die Leertaste", KEY_SLASH: "die Minus-Taste", KEY_PERIOD: "die Punkt-Taste", KEY_COMMA: "die Komma-Taste" }.get(
 		code, "Taste " + key_label(code))
@@ -161,8 +200,8 @@ func refresh() -> void:
 		for code: Key in _keys:
 			_held[_keys[code]] = Input.is_physical_key_pressed(code)
 	else:
-		for which: JoyButton in BUTTONS:
-			_held[BUTTONS[which]] = held(BUTTONS[which]) or Input.is_joy_button_pressed(device, which)
+		for which: JoyButton in _buttons:
+			_held[_buttons[which]] = held(_buttons[which]) or Input.is_joy_button_pressed(device, which)
 		_stick = Vector2(Input.get_joy_axis(device, JOY_AXIS_LEFT_X), Input.get_joy_axis(device, JOY_AXIS_LEFT_Y))
 
 

@@ -5,10 +5,16 @@ const LEVEL := "levels/zuckerdose"
 
 func test_playable_from_start_to_goal() -> void:
 	await open_level(LEVEL)
-	check(await go({EIS: Vector2(1, -13.2), FUNKE: Vector2(-1, -12)}), "Treppe hinauf")
-	check(await use_power(EIS, room.puddle, S.ICE), "Pfütze")
-	check(await go({EIS: Vector2(1, -24), FUNKE: Vector2(-1, -25.2)}), "übers Eis")
-	check(await use_power(FUNKE, room.saucer, S.COOLED), "Untertasse")
+	await play_from(0)
+
+
+## Spielt ab diesem Kontrollpunkt bis ins Ziel.
+func play_from(point: int) -> void:
+	if point <= 1:
+		check(await go({EIS: Vector2(1, -13.2), FUNKE: Vector2(-1, -12)}), "Treppe hinauf")
+		check(await use_power(EIS, room.puddle, S.ICE), "Pfütze")
+		check(await go({EIS: Vector2(1, -24), FUNKE: Vector2(-1, -25.2)}), "übers Eis")
+		check(await use_power(FUNKE, room.saucer, S.COOLED), "Untertasse")
 	check(await go({EIS: Vector2(0.6, -38.6), FUNKE: Vector2(-0.6, -38.6)}), "hinter die Dose")
 	check_eq(room.checkpoint, 2, "Kontrollpunkt")
 	for kind: int in [FUNKE, EIS]:

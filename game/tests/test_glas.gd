@@ -5,14 +5,21 @@ const LEVEL := "levels/glas"
 
 func test_playable_from_start_to_goal() -> void:
 	await open_level(LEVEL)
-	check(await go({EIS: Vector2(1, -5.2), FUNKE: Vector2(-1, -4)}), "ans Wasser")
-	check(await use_power(EIS, room.puddle, S.ICE), "Pfütze")
-	check(await go({EIS: Vector2(-1, -21.5), FUNKE: Vector2(-1, -19.2)}), "ans Becken")
-	check(await use_power(FUNKE, room.steam_pool, S.STEAM), "Dampf")
-	check(await go({EIS: Vector2(0, -25)}), "Eiswürfel oben auf der Platte")
-	await frames(90)
-	check(await go({FUNKE: Vector2(2, -19.5)}), "vor die Stufen")
-	check(await go({FUNKE: Vector2(2, -25)}), "Funke hinauf")
+	await play_from(0)
+
+
+## Spielt ab diesem Kontrollpunkt bis ins Ziel.
+func play_from(point: int) -> void:
+	if point <= 0:
+		check(await go({EIS: Vector2(1, -5.2), FUNKE: Vector2(-1, -4)}), "ans Wasser")
+		check(await use_power(EIS, room.puddle, S.ICE), "Pfütze")
+	if point <= 1:
+		check(await go({EIS: Vector2(-1, -21.5), FUNKE: Vector2(-1, -19.2)}), "ans Becken")
+		check(await use_power(FUNKE, room.steam_pool, S.STEAM), "Dampf")
+		check(await go({EIS: Vector2(0, -25)}), "Eiswürfel oben auf der Platte")
+		await frames(90)
+		check(await go({FUNKE: Vector2(2, -19.5)}), "vor die Stufen")
+		check(await go({FUNKE: Vector2(2, -25)}), "Funke hinauf")
 	check(await go({FUNKE: Vector2(-1, -32), EIS: Vector2(1, -33.2)}), "an den Kanal")
 	check_eq(room.checkpoint, 2, "Kontrollpunkt")
 	check(await use_power(EIS, room.canal, S.ICE), "Kanal")

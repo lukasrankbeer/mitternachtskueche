@@ -5,17 +5,23 @@ const LEVEL := "levels/herdkante"
 
 func test_playable_from_start_to_goal() -> void:
 	await open_level(LEVEL)
+	await play_from(0)
+
+
+## Spielt ab diesem Kontrollpunkt bis ins Ziel.
+func play_from(point: int) -> void:
 	var pools: Array[Node] = room.get_node("World/Pools").get_children()
 	var burners: Array[Node] = room.get_node("World/Burners").get_children()
 	var glasses: Array[Node] = room.get_node("World/Glasses").get_children()
-	check(await go({EIS: Vector2(1, -9.2), FUNKE: Vector2(-1, -8)}), "los")
-	check(room.front.running, "Hitze kommt")
-	check(await use_power(EIS, pools[0], S.ICE), "Pfütze 1")
-	check(await go({EIS: Vector2(1, -21), FUNKE: Vector2(-1, -22.2)}), "hinüber")
-	check(await use_power(FUNKE, burners[0], S.COOLED), "Platte 1")
-	check(await go({EIS: Vector2(1, -35.8), FUNKE: Vector2(-1, -35.8)}), "ans Glas")
-	check(await use_power(FUNKE, glasses[0], S.WARM), "heiß")
-	check(await use_power(EIS, glasses[0], S.BROKEN), "springt")
+	if point <= 0:
+		check(await go({EIS: Vector2(1, -9.2), FUNKE: Vector2(-1, -8)}), "los")
+		check(room.front.running, "Hitze kommt")
+		check(await use_power(EIS, pools[0], S.ICE), "Pfütze 1")
+		check(await go({EIS: Vector2(1, -21), FUNKE: Vector2(-1, -22.2)}), "hinüber")
+		check(await use_power(FUNKE, burners[0], S.COOLED), "Platte 1")
+		check(await go({EIS: Vector2(1, -35.8), FUNKE: Vector2(-1, -35.8)}), "ans Glas")
+		check(await use_power(FUNKE, glasses[0], S.WARM), "heiß")
+		check(await use_power(EIS, glasses[0], S.BROKEN), "springt")
 	check(await go({EIS: Vector2(1, -42), FUNKE: Vector2(-1, -43.2)}), "weiter")
 	check_eq(room.checkpoint, 1, "Kontrollpunkt")
 	check(await use_power(FUNKE, burners[1], S.COOLED), "Platte 2")

@@ -5,6 +5,8 @@ const ACTIONS := {
 	&"up": "Hoch", &"down": "Runter", &"left": "Links", &"right": "Rechts",
 	&"jump": "Springen", &"power": "Kraft", &"grab": "Greifen", &"call": "Rufen",
 }
+## Steht statt einer Person für die Tasten aller Controller.
+const PAD := 0
 
 var _page: MenuPage
 var _waiting_for: StringName = &""
@@ -24,16 +26,21 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if _waiting_for != &"":
 		_take_key(event)
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE and _back.is_valid():
+	elif _is_back(event) and _back.is_valid():
 		get_viewport().set_input_as_handled()
 		_back.call()
+
+
+func _is_back(event: InputEvent) -> bool:
+	return event.is_pressed() and (event is InputEventKey and event.physical_keycode == KEY_ESCAPE
+		or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B)
 
 
 func show_main() -> void:
 	_new_page(true)
 	_back = Callable()
 	if Game.has_save():
-		_page.add_button("Weiterspielen: " + Game.TITLES[Game.saved_level()], Game.choose_figures.bind(Game.saved_level()))
+		_page.add_button("Weiterspielen: " + Game.TITLES[Game.saved_level()], Game.resume)
 	_page.add_button("Neues Spiel", Game.choose_figures.bind(0))
 	_page.add_button("Abschnitt wählen", show_levels)
 	_page.add_button("Übungsraum", Game.choose_figures.bind(Game.PRACTICE))
@@ -66,6 +73,7 @@ func show_settings() -> void:
 			Sfx.play("klick"))
 	_page.add_button("Tasten Person 1", show_keys.bind(1))
 	_page.add_button("Tasten Person 2", show_keys.bind(2))
+	_page.add_button("Tasten Controller", show_keys.bind(PAD))
 	_page.add_button("Zurück", show_main)
 	_page.focus_first()
 
@@ -74,34 +82,57 @@ func show_keys(person: int, focus: StringName = &"") -> void:
 	_new_page()
 	_back = show_settings
 	_page.add_theme_constant_override("separation", 8)
-	_page.add_text("Tasten Person %d" % person, 56)
+	_page.add_text("Tasten Controller" if person == PAD else "Tasten Person %d" % person, 56)
 	for action: StringName in ACTIONS:
-		var button := _page.add_button("%s:   %s" % [ACTIONS[action], PlayerInput.key_label(PlayerInput.key_for(person, action))],
+		if person == PAD and not action in PlayerInput.BUTTONS.values():
+			continue
+		var button := _page.add_button("%s:   %s" % [ACTIONS[action], _key_text(person, action)],
 			_wait_for_key.bind(person, action))
 		if action == focus:
 			button.grab_focus.call_deferred()
-	_page.add_button("Tasten beider zurücksetzen", func() -> void:
-		PlayerInput.reset_keys()
+	_page.add_button("Tasten zurücksetzen" if person == PAD else "Tasten beider zurücksetzen", func() -> void:
+		if person == PAD:
+			PlayerInput.reset_buttons()
+		else:
+			PlayerInput.reset_keys()
 		show_keys(person))
 	_page.add_button("Zurück", show_settings)
 	if focus == &"":
 		_page.focus_first()
 
 
+func _key_text(person: int, action: StringName) -> String:
+	return PlayerInput.button_label(PlayerInput.button_for(action)) if person == PAD \
+		else PlayerInput.key_label(PlayerInput.key_for(person, action))
+
+
 func _wait_for_key(person: int, action: StringName) -> void:
 	_waiting_person = person
 	var focused := get_viewport().gui_get_focus_owner() as Button
-	focused.text = "%s:   Taste drücken ... (Esc bricht ab)" % ACTIONS[action]
+	focused.text = "%s:   Taste drücken ... (%s bricht ab)" % [ACTIONS[action], "Plus / Minus" if person == PAD else "Esc"]
 	_waiting_for = action
 
 
 func _take_key(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
+	if event is InputEventMouse:
 		return
 	get_viewport().set_input_as_handled()
+	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
+		return
+	var pad_event := event as InputEventJoypadButton
+	var stop: bool = event is InputEventKey and event.physical_keycode == KEY_ESCAPE \
+		or pad_event != null and pad_event.button_index in [JOY_BUTTON_START, JOY_BUTTON_BACK]
+	if not stop and (pad_event != null) != (_waiting_person == PAD):
+		return
+	if not stop and pad_event != null and not pad_event.button_index in PlayerInput.BUTTON_NAMES:
+		return
 	var action := _waiting_for
 	_waiting_for = &""
-	if event.physical_keycode != KEY_ESCAPE:
+	if stop:
+		pass
+	elif pad_event != null:
+		PlayerInput.set_button(action, pad_event.button_index)
+	else:
 		PlayerInput.set_key(_waiting_person, action, event.physical_keycode)
 	show_keys(_waiting_person, action)
 
