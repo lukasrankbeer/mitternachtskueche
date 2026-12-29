@@ -6,7 +6,7 @@ Ein Koop-Spiel für **genau zwei Personen an einem PC**. Nachts, wenn die Riesen
 
 ## Was euch erwartet
 - **Zwei Gebiete, elf Abschnitte:** die Arbeitsplatte mit dem Toaster als Boss und der Kühlschrank mit dem Frostbart
-- **Elf Rätselarten** zum Denken, Merken und Absprechen, dazu ein Fluchtraum. Die meisten Lösungen wechseln bei jedem Start.
+- **Mehr als zehn Rätselarten** zum Denken, Merken und Absprechen, dazu ein Fluchtraum. Die meisten Lösungen wechseln bei jedem Start.
 - **Hinweise erst nach einer Weile**, in drei Stufen
 - Sechs Stufen mit neuen Fähigkeiten, 110 Sternenzucker, Hüte, Bestzeiten und einige Geheimnisse
 
