@@ -67,9 +67,11 @@ func _frame() -> Dictionary:
 		return {"at": _middle(), "distance": distance_for(_gap())}
 	for p in _standing():
 		shown.append_array([p.global_position, p.global_position + Vector3.UP])
+	var sides := shown.map(func(point: Vector3) -> float: return point.x)
 	var up := global_basis.y
 	var heights := shown.map(func(at: Vector3) -> float: return at.dot(up))
 	var at := _middle()
+	at.x = (sides.min() + sides.max()) / 2.0
 	at.z += ((heights.min() + heights.max()) / 2.0 - at.dot(up)) / up.z
 	var distance := distance_for(_gap())
 	while distance < FAR_DISTANCE + 6.0:
@@ -86,7 +88,7 @@ func _fits(point: Vector3, at: Vector3, distance: float) -> bool:
 	var seen := global_basis.inverse() * (point - at)
 	var half := tan(deg_to_rad(fov / 2.0)) * (distance + extra_distance - seen.z)
 	var height := seen.y + TIP_SHARE * (distance + extra_distance) * tan(deg_to_rad(fov / 2.0))
-	return height < half * 0.94 and height > -half * (1.0 - 2.0 * TIP_SHARE - 0.1) and absf(seen.x) < half * 1.7
+	return height < half * 0.94 and height > -half * (1.0 - 2.0 * TIP_SHARE - 0.1) and absf(seen.x) < half * 0.94 * get_viewport().get_visible_rect().size.aspect()
 
 
 ## Streicht den Teil des Laufwunsches, der die Figuren zu weit trennen würde.

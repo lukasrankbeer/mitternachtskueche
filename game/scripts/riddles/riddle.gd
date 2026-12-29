@@ -109,7 +109,7 @@ static func points_to_show(from: Node) -> Array[Vector3]:
 
 
 func _sights() -> Array[Vector3]:
-	return [Vector3(-5.6, DOOR.y, 0), Vector3(5.6, DOOR.y, 0)]
+	return [Vector3(-5.6, DOOR.y, 0), Vector3(5.6, DOOR.y, 0), Vector3(-5.8, 0, 4.5), Vector3(5.8, 0, 4.5)]
 
 
 ## Worum es geht, je Figur. Verrät noch nichts.

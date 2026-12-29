@@ -139,7 +139,7 @@ func shown_tip(p: Player, partner: Player, power: String) -> String:
 	if text == "" or seen == "" or help_after <= 0.0:
 		return text
 	# Was eilt, steht immer sofort da.
-	if ["Schnell", "Plopp", "Los,"].any(func(word: String) -> bool: return text.begins_with(word)):
+	if ["Schnell", "Plopp", "Los,", "Die Tür"].any(func(word: String) -> bool: return text.begins_with(word)):
 		return text
 	return "Hinweis:  " + text if _helping else seen
 

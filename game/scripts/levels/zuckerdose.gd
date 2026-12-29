@@ -11,7 +11,7 @@ func _ready() -> void:
 	sights = [
 		[-9.8, "", ""],
 		[-23.0, "Wasser! Das löscht dich. Deine Kraft: {kraft}.", "Wasser macht dir nichts aus, aber Funke. Deine Kraft: {kraft}."],
-		[-35.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-35.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 		[-47.0, "Die Kante ist hoch. Die Zuckerdose sieht schwer aus.", "Die Kante ist hoch. Die Zuckerdose sieht schwer aus."],
 	]
 

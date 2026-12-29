@@ -15,10 +15,10 @@ extends Level
 func _ready() -> void:
 	super()
 	sights = [
-		[-15.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-15.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 		[-23.0, "Zu hoch zum Springen. Was machen Hitze und Wasser zusammen?", "Zu hoch zum Springen. Was machen Hitze und Wasser zusammen?"],
 		[-34.0, "Eine Platte im Boden. Was bewegt sich, wenn jemand darauf steht?", "Eine Platte im Boden. Was bewegt sich, wenn jemand darauf steht?"],
-		[-43.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-43.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 		[-60.0, "Ein Tor, Wasser und zwei Platten. Eine liegt drüben.", "Ein Tor, Wasser und zwei Platten. Eine liegt drüben."],
 	]
 

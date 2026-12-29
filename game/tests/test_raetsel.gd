@@ -70,6 +70,10 @@ func test_window_wrong_order_puts_candles_out() -> void:
 	for number: int in r.order.duplicate():
 		r.light_up(number)
 	check(r.solved and r.door.is_open, "richtig herum geht die Tür auf")
+	for kind: int in [FUNKE, EIS]:
+		person(kind).place(Vector3(kind * 2 - 1, 2.05, -28))
+	await frames(3)
+	check(text(FUNKE).contains("Tür ist offen"), text(FUNKE))
 
 
 func test_song_wrong_note_starts_over() -> void:
@@ -159,8 +163,8 @@ func test_camera_shows_the_riddle() -> void:
 			room.front.set_physics_process(false)
 		for riddle: Riddle in get_tree().get_nodes_in_group("riddles"):
 			for z: float in [riddle.length - 0.5, 3.0]:
-				person(FUNKE).place(riddle.global_position + Vector3(-2, 0.05, z))
-				person(EIS).place(riddle.global_position + Vector3(2, 0.05, riddle.length - 0.5))
+				person(FUNKE).place(riddle.global_position + Vector3(-5, 0.05, z))
+				person(EIS).place(riddle.global_position + Vector3(-3, 0.05, riddle.length - 0.5))
 				room.camera.snap()
 				await frames(3)
 				room.camera.snap()

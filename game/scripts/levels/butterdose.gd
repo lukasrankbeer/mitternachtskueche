@@ -12,7 +12,7 @@ func _ready() -> void:
 	sights = [
 		[-13.5, "Eine Lücke, zu weit zum Springen. Und ein großes Stück Butter.", "Eine Lücke, zu weit zum Springen. Und ein großes Stück Butter."],
 		[-27.0, "Zu hoch. Der Käse steht da nicht ohne Grund.", "Zu hoch. Der Käse steht da nicht ohne Grund."],
-		[-44.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-44.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 		[-60.0, "Diese Butter sieht viel weicher aus als die erste.", "Diese Butter sieht viel weicher aus als die erste."],
 	]
 
