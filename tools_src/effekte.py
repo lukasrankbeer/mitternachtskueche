@@ -115,6 +115,11 @@ EFFEKTE = {
     'verpuffen': [
         schicht('Zischen', 'rauch', 26, .7, leben=(44, 76), ort=(r(1.7), .1, r(1.5)), weg=(r(.012), (.03, .07), r(.012)), zug=(0, -.0004, 0), gross=(.6, (1.8, 2.6)), farbe=DAMPF, art=MISCHEN, dreh=GRAD, wirbel=r(1), folge=True),
         schicht('Restglut', 'punkt', 24, .8, leben=(40, 70), ort=(r(1.8), .1, r(1.6)), weg=(r(.01), (.01, .04), r(.01)), gross=((.06, .14), .02), farbe=GLUT, ende=ROT), welle(3.4, 30, (225, 215, 250, 120))],
+    'schneeplatz': [
+        blitz(2.2, (190, 235, 255, 170), 9), welle(2.6, 26, (205, 240, 255, 200)),
+        schicht('Brocken', 'punkt', 22, .1, leben=(26, 44), ort=(r(.4), .2, r(.4)), weg=(r(.07), (.05, .13), r(.07)), zug=(0, -.0058, 0), gross=((.14, .3), .08), farbe=(235, 246, 255, 255), ende=(200, 230, 255, 160), art=MISCHEN),
+        schicht('Flocken', 'flocke', 14, .4, leben=(44, 80), ort=(r(.7), (.2, .8), r(.7)), weg=(r(.02), (.01, .04), r(.02)), zug=(0, -.0006, 0), gross=((.14, .32), .1), farbe=HELL, dreh=GRAD, wirbel=r(3), blende=(3, 20)),
+        schicht('Pulver', 'rauch', 12, .3, leben=(32, 54), ort=(r(.5), .2, r(.5)), weg=(r(.05), (.006, .025), r(.05)), gross=(.5, (1.4, 2.2)), farbe=(215, 238, 255, 150), art=MISCHEN, dreh=GRAD, folge=True)],
     'entflammen': [
         schicht('Auflodern', 'flammen', 26, .6, leben=(26, 46), ort=(r(1.7), (.3, .5), r(1.6)), weg=(r(.004), (.008, .02), 0), gross=((.8, 1.5), (.7, 1.2)), farbe=(255, 250, 240, 230), ende=(255, 80, 30, 0), folge=True), funkenflug(26, .5, (r(1.6), .1, r(1.5)), .08), welle(3.6, 24, (255, 130, 40, 190))],
     # Einmalige Ereignisse

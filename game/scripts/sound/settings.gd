@@ -36,6 +36,13 @@ static func use_file(new_path: String) -> void:
 	_file = ConfigFile.new()
 
 
+## Ab hier wird in eine Kopie geschrieben, das Original bleibt, wie es ist.
+static func use_copy(new_path: String) -> void:
+	_open()
+	version += 1
+	path = new_path
+
+
 static func volume(bus: String) -> float:
 	return value("lautstärke", bus, 0.8)
 

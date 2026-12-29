@@ -92,10 +92,14 @@ func _sound(title: String, volume := -8.0) -> void:
 		Sfx.play(title, volume)
 
 
+func is_ahead_of(p: Player) -> bool:
+	var ahead := p.global_position.z - global_position.z
+	return ahead > -0.5 and ahead < TIP_RANGE and absf(p.global_position.y - global_position.y) < 2.0
+
+
 ## Hinweis zur nächsten Gefahr vor dieser Figur.
 static func tip_for(p: Player) -> String:
 	for hazard: Hazard in p.get_tree().get_nodes_in_group("hazards"):
-		var ahead := p.global_position.z - hazard.global_position.z
-		if ahead > -0.5 and ahead < TIP_RANGE and absf(p.global_position.y - hazard.global_position.y) < 2.0:
+		if hazard.is_ahead_of(p):
 			return hazard.tip(p.kind)
 	return ""

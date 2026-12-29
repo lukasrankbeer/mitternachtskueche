@@ -1,5 +1,5 @@
 extends Node3D
-## Abspann: Die Sonne geht auf, beide sind zu Hause, der Toaster schläft.
+## Abspann: Die Sonne geht auf, beide sind zu Hause, Toaster und Frostbart schlafen.
 
 var _age := 0.0
 
@@ -14,6 +14,14 @@ func _ready() -> void:
 	Pace.keep(self)
 	Sfx.music("titel", "abspann")
 	%Toaster.fall_asleep()
+	var boss := Frostbart.new()
+	$Tasse.hide()
+	boss.position = Vector3(-3.4, 0, -4.8)
+	boss.rotation.y = 0.35
+	boss.scale = Vector3.ONE * 0.6
+	add_child(boss)
+	boss.stand_at(boss.position.z)
+	boss.fall_asleep()
 	var total := Game.STARS * Game.LEVELS.size()
 	_text.text += "\nSternenzucker: %d von %d%s" % [Game.all_stars(), total, "  Alle!" if Game.all_stars() == total else ""]
 	_text.text += "\nStufe %d:  %s und %s" % [Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)]

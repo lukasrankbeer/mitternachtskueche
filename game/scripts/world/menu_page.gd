@@ -5,6 +5,10 @@ extends VBoxContainer
 const EXTRA_KEYS := { KEY_W: &"ui_up", KEY_S: &"ui_down", KEY_A: &"ui_left", KEY_D: &"ui_right", KEY_SLASH: &"ui_accept" }
 
 
+## Hier landen neue Knöpfe, solange ein Raster offen ist.
+var _grid: GridContainer
+
+
 func _init() -> void:
 	add_theme_constant_override("separation", 16)
 	alignment = BoxContainer.ALIGNMENT_CENTER
@@ -17,7 +21,7 @@ func add_button(text: String, action: Callable) -> Button:
 	button.pressed.connect(func() -> void:
 		Sfx.play("klick")
 		action.call())
-	add_child(button)
+	(_grid if _grid != null else self as Container).add_child(button)
 	return button
 
 
@@ -27,6 +31,8 @@ func add_text(text: String, font_size := 32) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", Palette.MOON)
+	label.add_theme_color_override("font_outline_color", Palette.NIGHT)
+	label.add_theme_constant_override("outline_size", 12)
 	add_child(label)
 	return label
 
@@ -59,8 +65,21 @@ func add_slider(text: String, amount: float, changed: Callable) -> HSlider:
 	return slider
 
 
+func start_grid(columns: int) -> void:
+	_grid = GridContainer.new()
+	_grid.columns = columns
+	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_grid.add_theme_constant_override("h_separation", 20)
+	_grid.add_theme_constant_override("v_separation", 14)
+	add_child(_grid)
+
+
+func end_grid() -> void:
+	_grid = null
+
+
 func focus_first() -> void:
-	for child in get_children():
+	for child in find_children("*", "Button", true, false):
 		if child is Button and not child.disabled:
 			child.grab_focus()
 			return

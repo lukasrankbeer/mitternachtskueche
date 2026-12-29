@@ -1,0 +1,25 @@
+MITTERNACHTSKÜCHE
+Ein Spiel für zwei Personen an einem PC
+
+STARTEN
+  Doppelklick auf Mitternachtskueche.exe
+  Meldet sich Windows mit "Der Computer wurde durch Windows geschützt":
+  Das kommt, weil das Spiel nicht signiert ist. "Weitere Informationen",
+  dann "Trotzdem ausführen".
+
+TASTEN              Person 1      Person 2      Controller
+  Laufen            W A S D       Pfeile        linker Stick
+  Springen          Leertaste     -             untere Taste
+  Kraft (halten)    F             .             rechte Taste
+  Greifen, ziehen   G             ,             linke Taste
+  Rufen             R             M             obere Taste
+  Pause             Esc           Esc           Plus oder Minus
+
+  Alles lässt sich in den Einstellungen ändern.
+
+WEITERGEBEN
+  Immer den ganzen Ordner kopieren, nicht nur die exe.
+
+EIGENE MUSIK
+  Lieder im Ordner "musik" austauschen. Der Dateiname entscheidet,
+  zum Beispiel glas.mp3. Fehlt eine Datei, spielt das eingebaute Lied.

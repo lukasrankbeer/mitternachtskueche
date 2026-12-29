@@ -34,7 +34,7 @@ Ein Spiel für zwei Leute auf einem Sofa, das von Teamwork lebt. Es gibt kein Du
 
 Dazu gehören ein Startmenü, die Figurenwahl, Pause, Tastenbelegung, Lautstärke und das Speichern des letzten Abschnitts.
 
-**Später, nicht jetzt:** Spüle (Mixer als Boss, Vorschlag) und Kühlschrank (Finale).
+**Später, nicht jetzt:** Spüle (Mixer als Boss, Vorschlag). Der [[Gebiet 2 - Kühlschrank|Kühlschrank]] ist seit dem 29.12.2026 gebaut.
 
 **Prüfpunkt nach dem Testraum:** Ihr spielt ihn zu zweit. Erst wenn sich Laufen, Kräfte und Rettung gut anfühlen, wird Gebiet 1 gebaut.
 

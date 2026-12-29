@@ -1,0 +1,463 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/frostbartkampf.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/world/block.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/world/door.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/world/step.gd" id="step"]
+[ext_resource type="Script" path="res://scripts/world/tip_bar.gd" id="tips"]
+[ext_resource type="Script" path="res://scripts/things/thing.gd" id="thing"]
+[ext_resource type="Script" path="res://scripts/world/session.gd" id="session"]
+[ext_resource type="Script" path="res://scripts/world/shared_camera.gd" id="cam"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/pressure_plate.tscn" id="plate"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause"]
+[ext_resource type="Script" path="res://scripts/things/corn.gd" id="corn"]
+[ext_resource type="Script" path="res://scripts/world/heavy.gd" id="heavy"]
+[ext_resource type="Script" path="res://scripts/world/handle.gd" id="handle"]
+[ext_resource type="Script" path="res://scripts/levels/heat_front.gd" id="front"]
+[ext_resource type="Script" path="res://scripts/levels/toaster.gd" id="toaster"]
+[ext_resource type="Script" path="res://scripts/levels/toast_slot.gd" id="slot"]
+[ext_resource type="Script" path="res://scripts/look/prop.gd" id="prop"]
+[ext_resource type="Script" path="res://scripts/things/star.gd" id="star"]
+[ext_resource type="Script" path="res://scripts/hazards/drip.gd" id="drip"]
+[ext_resource type="Script" path="res://scripts/hazards/roller.gd" id="roller"]
+[ext_resource type="Script" path="res://scripts/hazards/gas_jet.gd" id="jet"]
+[ext_resource type="Script" path="res://scripts/fun/duck.gd" id="duck"]
+[ext_resource type="Script" path="res://scripts/riddles/frost_window.gd" id="window"]
+[ext_resource type="Script" path="res://scripts/riddles/glass_song.gd" id="song"]
+[ext_resource type="Script" path="res://scripts/riddles/sponge_scale.gd" id="sponges"]
+[ext_resource type="Script" path="res://scripts/riddles/kettle.gd" id="kettle"]
+[ext_resource type="Script" path="res://scripts/riddles/twin_dials.gd" id="dials"]
+[ext_resource type="Script" path="res://scripts/riddles/cat_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://scripts/riddles/lid_memory.gd" id="lids"]
+[ext_resource type="Script" path="res://scripts/riddles/spot_change.gd" id="change"]
+[ext_resource type="Script" path="res://scripts/riddles/pantry.gd" id="pantry"]
+[ext_resource type="Script" path="res://scripts/hazards/gust.gd" id="gust"]
+[ext_resource type="Script" path="res://scripts/riddles/light_lids.gd" id="lights"]
+[ext_resource type="Script" path="res://scripts/riddles/ice_slide.gd" id="slide"]
+[ext_resource type="Script" path="res://scripts/riddles/step_path.gd" id="path"]
+[ext_resource type="Script" path="res://scripts/things/floe.gd" id="floe"]
+[ext_resource type="Script" path="res://scripts/levels/frostbart.gd" id="frostbart"]
+[ext_resource type="Script" path="res://scripts/levels/heart_dials.gd" id="heart"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.114, 0.082, 0.2, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.68, 0.96, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.04
+glow_hdr_threshold = 1.05
+
+[sub_resource type="StandardMaterial3D" id="moon_field"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.957, 0.937, 0.812, 0.5)
+
+[sub_resource type="BoxMesh" id="goal_mesh"]
+material = SubResource("moon_field")
+size = Vector3(11.6, 0.04, 3)
+
+[node name="Level" type="Node3D"]
+process_mode = 3
+script = ExtResource("room")
+title = "Der Frostbart"
+song = "boss"
+cold = true
+
+[node name="World" type="Node3D" parent="."]
+process_mode = 1
+
+[node name="Blocks" type="Node3D" parent="World"]
+
+[node name="Winds" type="Node3D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Gates" type="Node3D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Floes" type="Node3D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Boden1" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0, 0, -14.5)
+script = ExtResource("block")
+size = Vector3(12, 1, 33)
+color = Color(0.22, 0.26, 0.43, 1)
+pattern = 4
+
+[node name="Wind1" type="Node3D" parent="World/Winds"]
+position = Vector3(0, 0, -7.5)
+script = ExtResource("gust")
+length = 9.0
+width = 11.6
+every = 3.2
+shift = 0.0
+
+[node name="Eiswand" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0, 0, -14.2)
+script = ExtResource("thing")
+kind = 4
+size = Vector3(12, 3, 0.6)
+
+[node name="Wind2" type="Node3D" parent="World/Winds"]
+position = Vector3(0, 0, -19.6)
+script = ExtResource("gust")
+length = 8.6
+width = 11.6
+every = 3.2
+shift = 1.2
+
+[node name="Schiene" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-13, -2.4, -34)
+script = ExtResource("block")
+size = Vector3(13, 1, 78)
+color = Color(0.231, 0.173, 0.361, 1)
+
+[node name="Lever" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0, 0, -25.6)
+script = ExtResource("handle")
+
+[node name="Tor1" type="StaticBody3D" parent="World/Gates"]
+position = Vector3(0, 3, -27.4)
+script = ExtResource("door")
+size = Vector3(12, 3, 0.4)
+color = Color(0.42, 0.56, 0.8, 1)
+
+[node name="Boden2" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0, -0.4, -38.0)
+script = ExtResource("block")
+size = Vector3(12, 1, 14)
+color = Color(0.231, 0.173, 0.361, 1)
+pattern = 4
+
+[node name="Scholle1a" type="Node3D" parent="World/Floes"]
+position = Vector3(-4, 0, -32.4)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle1b" type="Node3D" parent="World/Floes"]
+position = Vector3(0, 0, -32.4)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle1c" type="Node3D" parent="World/Floes"]
+position = Vector3(4, 0, -32.4)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle2a" type="Node3D" parent="World/Floes"]
+position = Vector3(-4, 0, -35.2)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle2b" type="Node3D" parent="World/Floes"]
+position = Vector3(0, 0, -35.2)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle2c" type="Node3D" parent="World/Floes"]
+position = Vector3(4, 0, -35.2)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle3a" type="Node3D" parent="World/Floes"]
+position = Vector3(-4, 0, -38.0)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle3b" type="Node3D" parent="World/Floes"]
+position = Vector3(0, 0, -38.0)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle3c" type="Node3D" parent="World/Floes"]
+position = Vector3(4, 0, -38.0)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle4a" type="Node3D" parent="World/Floes"]
+position = Vector3(-4, 0, -40.8)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle4b" type="Node3D" parent="World/Floes"]
+position = Vector3(0, 0, -40.8)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle4c" type="Node3D" parent="World/Floes"]
+position = Vector3(4, 0, -40.8)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle5a" type="Node3D" parent="World/Floes"]
+position = Vector3(-4, 0, -43.6)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle5b" type="Node3D" parent="World/Floes"]
+position = Vector3(0, 0, -43.6)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Scholle5c" type="Node3D" parent="World/Floes"]
+position = Vector3(4, 0, -43.6)
+script = ExtResource("floe")
+kind = 0
+size = Vector3(3.94, 0.4, 2.74)
+hold_time = 11.0
+
+[node name="Boden3" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0, 0, -56.5)
+script = ExtResource("block")
+size = Vector3(12, 1, 23)
+color = Color(0.22, 0.26, 0.43, 1)
+pattern = 4
+
+[node name="Dome" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0, 0, -48)
+script = ExtResource("thing")
+kind = 4
+size = Vector3(1.8, 2.4, 1.8)
+
+[node name="Tor2" type="StaticBody3D" parent="World/Gates"]
+position = Vector3(0, 3, -50.6)
+script = ExtResource("door")
+size = Vector3(12, 3, 0.4)
+color = Color(0.42, 0.56, 0.8, 1)
+
+[node name="Regler" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0, 0, -61.5)
+script = ExtResource("heart")
+
+[node name="Frostbart" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(-9.8, -2.4, -8)
+rotation_degrees = Vector3(0, 54, 0)
+script = ExtResource("frostbart")
+
+[node name="Milch" type="Node3D" parent="World"]
+position = Vector3(-18, -2.4, -22)
+rotation_degrees = Vector3(0, 20, 0)
+script = ExtResource("prop")
+shape = 10
+size = 3.2
+
+[node name="Flasche" type="Node3D" parent="World"]
+position = Vector3(-18.5, -2.4, -44)
+rotation_degrees = Vector3(0, 0, 0)
+script = ExtResource("prop")
+shape = 11
+size = 3.2
+color = Color(0.37, 0.68, 0.43, 1)
+
+[node name="Gitter" type="Node3D" parent="World"]
+position = Vector3(-20, 9, -34)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("prop")
+shape = 14
+size = 3
+
+[node name="Eier" type="Node3D" parent="World"]
+position = Vector3(-18, -2.4, -62)
+rotation_degrees = Vector3(0, 80, 0)
+script = ExtResource("prop")
+shape = 12
+size = 2.4
+
+[node name="Ente" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(5.2, 0, -66.6)
+rotation_degrees = Vector3(0, -40, 0)
+script = ExtResource("duck")
+
+[node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-6.5, 30, -33.0)
+script = ExtResource("block")
+size = Vector3(1, 40, 74)
+color = Color(0.341, 0.267, 0.475, 1)
+invisible = true
+
+[node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(6.5, 30, -33.0)
+script = ExtResource("block")
+size = Vector3(1, 40, 74)
+color = Color(0.341, 0.267, 0.475, 1)
+invisible = true
+
+[node name="GrenzeVorn" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0, 30, 2.5)
+script = ExtResource("block")
+size = Vector3(14, 40, 1)
+color = Color(0.341, 0.267, 0.475, 1)
+invisible = true
+
+[node name="GrenzeHinten" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0, 30, -68.5)
+script = ExtResource("block")
+size = Vector3(14, 40, 1)
+color = Color(0.341, 0.267, 0.475, 1)
+invisible = true
+
+[node name="Stars" type="Node3D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Stern1" type="Node3D" parent="World/Stars"]
+position = Vector3(-4.8, 0.0, -1)
+script = ExtResource("star")
+
+[node name="Stern2" type="Node3D" parent="World/Stars"]
+position = Vector3(4.8, 0.0, -1)
+script = ExtResource("star")
+
+[node name="Stern3" type="Node3D" parent="World/Stars"]
+position = Vector3(4.6, 0.0, -8)
+script = ExtResource("star")
+
+[node name="Stern4" type="Node3D" parent="World/Stars"]
+position = Vector3(-4.6, 0.0, -19)
+script = ExtResource("star")
+
+[node name="Stern5" type="Node3D" parent="World/Stars"]
+position = Vector3(4.8, 0.0, -24.6)
+script = ExtResource("star")
+
+[node name="Stern6" type="Node3D" parent="World/Stars"]
+position = Vector3(-4.8, 0.0, -29)
+script = ExtResource("star")
+
+[node name="Stern7" type="Node3D" parent="World/Stars"]
+position = Vector3(4, 0.0, -35.2)
+script = ExtResource("star")
+
+[node name="Stern8" type="Node3D" parent="World/Stars"]
+position = Vector3(-4, 0.0, -40.8)
+script = ExtResource("star")
+
+[node name="Stern9" type="Node3D" parent="World/Stars"]
+position = Vector3(4.6, 0.0, -47.4)
+script = ExtResource("star")
+
+[node name="Stern10" type="Node3D" parent="World/Stars"]
+position = Vector3(-4.8, 0.0, -55)
+script = ExtResource("star")
+
+[node name="Checkpoints" type="Node3D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Punkt1" type="Marker3D" parent="World/Checkpoints"]
+position = Vector3(0, 0, 0)
+
+[node name="Punkt2" type="Marker3D" parent="World/Checkpoints"]
+position = Vector3(0, 0, -29.2)
+
+[node name="Punkt3" type="Marker3D" parent="World/Checkpoints"]
+position = Vector3(0, 0, -53)
+
+[node name="Goal" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0, 0, -90)
+
+[node name="Funke" parent="World" instance=ExtResource("player")]
+unique_name_in_owner = true
+
+[node name="Eis" parent="World" instance=ExtResource("player")]
+unique_name_in_owner = true
+kind = 1
+
+[node name="Field" type="MeshInstance3D" parent="World/Goal"]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("goal_mesh")
+
+[node name="Glow" type="OmniLight3D" parent="World/Goal"]
+position = Vector3(0, 2, 0)
+light_color = Color(0.957, 0.937, 0.812, 1)
+omni_range = 6.0
+
+[node name="Night" type="WorldEnvironment" parent="World"]
+environment = SubResource("env")
+
+[node name="Moon" type="DirectionalLight3D" parent="World"]
+rotation_degrees = Vector3(-52, 75, 0)
+light_color = Color(0.86, 0.94, 1.0, 1)
+light_energy = 0.85
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Session" type="Node" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("session")
+
+[node name="Camera" type="Camera3D" parent="World"]
+unique_name_in_owner = true
+current = true
+script = ExtResource("cam")
+extra_distance = 5.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Tips" type="HBoxContainer" parent="Hud"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_right = -40.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme_override_constants/separation = 40
+script = ExtResource("tips")
+
+[node name="Done" type="Label" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 130
+theme_override_colors/font_color = Color(0.957, 0.937, 0.812, 1)
+theme_override_colors/font_outline_color = Color(0.114, 0.082, 0.2, 1)
+theme_override_constants/outline_size = 30
+text = "Geschafft!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]
+unique_name_in_owner = true

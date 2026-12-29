@@ -1,4 +1,4 @@
-"""Schreibt die sieben Abschnitte als Godot-Szenen. Aufruf im Projektordner: python tools_src/abschnitte.py
+"""Schreibt alle elf Abschnitte als Godot-Szenen. Aufruf im Projektordner: python tools_src/abschnitte.py
 Änderungen an Abschnitten hier machen, sonst überschreibt der nächste Lauf sie."""
 import sys
 from pathlib import Path
@@ -8,7 +8,7 @@ DEEP='0.231, 0.173, 0.361'; WALL='0.227, 0.176, 0.376'; SUGAR='0.85, 0.82, 0.74'
 def n3(*v): return 'Vector3('+', '.join(str(round(x,3)) for x in v)+')'
 class L:
     def __init__(s,name,title,song='nacht',width=14,wall=True,ambient='0.66, 0.54, 0.82',moon='0.84, 0.8, 0.98'):
-        s.name=name;s.title=title;s.song=song;s.w=width;s.wall=wall;s.n=[];s.b=[];s.k=0;s.cps=[];s.goal=None;s.floors=[];s.ambient=ambient;s.moon=moon;s.ground=HOLZ;s.tone=FLOOR;s.stars=[];s.extras=[];s.xn=0;s.hold=0;s.hz=[]
+        s.name=name;s.title=title;s.song=song;s.w=width;s.wall=wall;s.n=[];s.b=[];s.k=0;s.cps=[];s.goal=None;s.floors=[];s.ambient=ambient;s.moon=moon;s.ground=HOLZ;s.tone=FLOOR;s.stars=[];s.extras=[];s.xn=0;s.hold=0;s.hz=[];s.cold=False;s.wallc=WALL
     def node(s,name,typ,parent,uniq=False,inst=None,**p):
         t=f'[node name="{name}" '+(f'parent="{parent}" instance=ExtResource("{inst}")]' if inst else f'type="{typ}" parent="{parent}"]')+'\n'
         if uniq:t+='unique_name_in_owner = true\n'
@@ -19,13 +19,14 @@ class L:
         if pattern:q['pattern']=pattern
         if invisible:q['invisible']='true'
         q.update(p); return s.node(name,'StaticBody3D',parent,uniq,**q)
+    def fridge(s): s.cold=True; s.wallc='0.4, 0.5, 0.68'; return s
     def floor(s,a,b,y,deep=False,color=None):
         s.k+=1; top=y-.4 if deep else y; h=max(1,top+1)
         s.block(f'Boden{s.k}',0,top,(a+b)/2,s.w,h,a-b,color or (DEEP if deep else s.tone),ZUCKER if color==SUGAR else s.ground); s.floors.append((a,b,y))
-        if s.wall: s.block(f'Wand{s.k}',-s.w/2-.5,y+2.5,(a+b)/2,1,y+4,a-b,WALL,1)
+        if s.wall: s.block(f'Wand{s.k}',-s.w/2-.5,y+2.5,(a+b)/2,1,y+4,a-b,s.wallc,1)
     def gapwall(s,a,b,y):
         s.k+=1
-        if s.wall: s.block(f'Wand{s.k}',-s.w/2-.5,y+2.5,(a+b)/2,1,y+4,a-b,WALL,1)
+        if s.wall: s.block(f'Wand{s.k}',-s.w/2-.5,y+2.5,(a+b)/2,1,y+4,a-b,s.wallc,1)
         s.floors.append((a,b,y))
     def thing(s,name,kind,x,y,z,sx,sy,sz,parent='World',uniq=True,script='thing',**p):
         return s.node(name,'Node3D',parent,uniq,position=n3(x,y,z),script=f'ExtResource("{script}")',kind=kind,size=n3(sx,sy,sz),**p)
@@ -48,6 +49,9 @@ class L:
         a,b,y=next((f for f in s.floors if f[0]>=z>=f[1]),(0,0,0)); s.stars.append((x,y+up,z)); return s
     def hazard(s,script,x,z,every,shift=0.0,**p):
         y=next(f[2] for f in s.floors if f[0]>=z>=f[1]); s.hz.append((script,z)); return s.node(f'{script.capitalize()}{len(s.hz)}','Node3D','World',position=n3(x,y,z),script=f'ExtResource("{script}")',every=float(every),shift=float(shift),**p)
+    def wind(s,name,z,length,every=3.2,shift=0.0,parent='World',width=None):
+        y=next(f[2] for f in s.floors if f[0]>=z>=f[1]); assert length/5.0>every-1.7+.05,(s.name,name,'allein zu schaffen')
+        return s.node(name,'Node3D',parent,position=n3(0,y,z),script='ExtResource("gust")',length=float(length),width=float(width or s.w-.4),every=float(every),shift=float(shift))
     def duck(s,x,z,turn):
         y=next(f[2] for f in s.floors if f[0]>=z>=f[1]); return s.node('Ente','Node3D','World',True,position=n3(x,y,z),rotation_degrees=n3(0,turn,0),script='ExtResource("duck")')
     def riddle(s,script,name,z,length,**p):  # Rätselraum: Tür bei z, der Raum liegt davor
@@ -58,16 +62,16 @@ class L:
         s.block('GrenzeLinks',-h-.5,30,mid,1,40,L+4,invisible=True).block('GrenzeRechts',h+.5,30,mid,1,40,L+4,invisible=True)
         s.block('GrenzeVorn',0,30,2.5,s.w+2,40,1,invisible=True).block('GrenzeHinten',0,30,end-.5,s.w+2,40,1,invisible=True)
         lasty=[y for a,b,y in s.floors if b==end][0]
-        if s.wall: s.block('WandEnde',0,lasty+2.5,end-.5,s.w+2,lasty+4,1,WALL,1)
+        if s.wall: s.block('WandEnde',0,lasty+2.5,end-.5,s.w+2,lasty+4,1,s.wallc,1)
         s.node('Stars','Node3D','World',True)
         for i,p in enumerate(s.stars): s.node(f'Stern{i+1}','Node3D','World/Stars',position=n3(*p),script='ExtResource("star")')
         assert len(s.stars)==10,(s.name,len(s.stars))
         ext=src[:src.index('[sub_resource')]
         ext=ext.replace('res://scripts/world/test_room.gd',f'res://scripts/levels/{getattr(s,"script",s.name)}.gd')
-        extra=[('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet'),('duck','fun/duck'),('window','riddles/frost_window'),('song','riddles/glass_song'),('sponges','riddles/sponge_scale'),('kettle','riddles/kettle'),('dials','riddles/twin_dials'),('watch','riddles/cat_watch'),('lids','riddles/lid_memory'),('change','riddles/spot_change'),('pantry','riddles/pantry')]
+        extra=[('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet'),('duck','fun/duck'),('window','riddles/frost_window'),('song','riddles/glass_song'),('sponges','riddles/sponge_scale'),('kettle','riddles/kettle'),('dials','riddles/twin_dials'),('watch','riddles/cat_watch'),('lids','riddles/lid_memory'),('change','riddles/spot_change'),('pantry','riddles/pantry'),('gust','hazards/gust'),('lights','riddles/light_lids'),('slide','riddles/ice_slide'),('path','riddles/step_path'),('floe','things/floe'),('frostbart','levels/frostbart'),('heart','levels/heart_dials')]
         ext=ext.rstrip()+'\n'+''.join(f'[ext_resource type="Script" path="res://scripts/{p}.gd" id="{i}"]\n' for i,p in extra if Path(f'game/scripts/{p}.gd').exists())+'\n'
         subs=src[src.index('[sub_resource'):src.index('[node name="TestRoom"')].replace('Color(0.66, 0.54, 0.82, 1)',f'Color({s.ambient}, 1)').replace('size = Vector3(13.6, 0.04, 3)',f'size = Vector3({s.w-.4}, 0.04, 3)')
-        head=f'[node name="Level" type="Node3D"]\nprocess_mode = 3\nscript = ExtResource("room")\ntitle = "{s.title}"\nsong = "{s.song}"\n\n[node name="World" type="Node3D" parent="."]\nprocess_mode = 1\n\n[node name="Blocks" type="Node3D" parent="World"]\n\n'
+        head=f'[node name="Level" type="Node3D"]\nprocess_mode = 3\nscript = ExtResource("room")\ntitle = "{s.title}"\nsong = "{s.song}"\n{"cold = true"+chr(10) if s.cold else ""}\n[node name="World" type="Node3D" parent="."]\nprocess_mode = 1\n\n[node name="Blocks" type="Node3D" parent="World"]\n\n'
         cps='[node name="Checkpoints" type="Node3D" parent="World"]\nunique_name_in_owner = true\n\n'+''.join(f'[node name="Punkt{i+1}" type="Marker3D" parent="World/Checkpoints"]\nposition = {n3(0,y,z)}\n\n' for i,(y,z) in enumerate(s.cps))
         goal=f'[node name="Goal" type="Node3D" parent="World"]\nunique_name_in_owner = true\nposition = {n3(0,*s.goal)}\n\n'
         tail=src[src.index('[node name="Funke"'):].replace('Color(0.84, 0.8, 0.98, 1)',f'Color({s.moon}, 1)')
@@ -80,7 +84,7 @@ def deco(l,name,shape,x,y,z,scale=1.0,turn=0.0,color=None):
     p=dict(position=n3(x,y,z),rotation_degrees=n3(0,turn,0),script='ExtResource("prop")',shape=shape,size=scale)
     if color:p['color']=f'Color({color}, 1)'
     l.node(name,'Node3D','World',**p)
-CUP,BOWL,GLASS,WINDOW,SPOON,JAR,PAN,PLUG,SHELF,CUBES=range(10)
+CUP,BOWL,GLASS,WINDOW,SPOON,JAR,PAN,PLUG,SHELF,CUBES,MILK,BOTTLE,EGGS,CARROT,RACK=range(15)
 DECO=Path('game/scripts/look/prop.gd').exists()
 
 def zuckerdose():
@@ -163,7 +167,7 @@ def herdkante():
     l.thing('Glas1',4,0,0,-37,14,3,.6,'World/Glasses',False)
     l.pool('Pfuetze2',-57,-66,0,'World/Pools',False); l.floor(-66,-70,0); l.floor(-70,-90,1)
     for i,x in enumerate((-5,-2.5,0,2.5,5)): l.hazard('jet',x,-81,3.0,(i%2)*1.5)
-    l.pool('Pfuetze3',-90,-99,1,'World/Pools',False); l.hot('Platte3',-99,-108,1,'World/Burners',False); l.floor(-108,-129,1); l.riddle('dials','Doppelregler2',-117,9,swapped='true',hurry='true')
+    l.pool('Pfuetze3',-90,-99,1,'World/Pools',False); l.hot('Platte3',-99,-108,1,'World/Burners',False); l.floor(-108,-129,1); l.riddle('dials','Doppelregler2',-117,9,hurry='true')
     l.thing('Glas2',4,0,1,-76,14,3,.6,'World/Glasses',False)
     l.node('Front','Node3D','World',True,script='ExtResource("front")',position=n3(0,0,11))
     l.cp(0,0); l.cp(0,-40); l.cp(1,-87); l.goal=(1,-126)
@@ -202,5 +206,66 @@ def toaster():
     l.star(-4.8,-1).star(4.8,-1).star(-4.6,-11).star(4.6,-16).star(-4.8,-19.6).star(4,-28).star(-4,-33.6).star(4.6,-37).star(4.4,-49.5).star(-4.6,-57)
     l.duck(5.3,-58.8,-40)
     l.write()
+COLD=dict(song='kalt',ambient='0.52, 0.68, 0.96',moon='0.86, 0.94, 1.0')
+def tuerfach():
+    l=L('tuerfach','8  Das Türfach',**COLD).fridge(); l.hold=10
+    l.ground=KERAMIK; l.tone='0.2, 0.25, 0.4'
+    l.floor(2,-24,0); l.wind('Wind1',-10,12); l.pool('Milch',-24,-33,0); l.n[-1]+='tint = Color(0.93, 0.95, 1, 1)\n'; l.wind('Wind2',-28.5,9)
+    l.floor(-33,-66,0); l.riddle('lights','Leuchtdeckel',-50,11)
+    l.hazard('roller',0,-54.5,6.2,0); l.hazard('roller',0,-58,5.6,1.5)
+    l.cp(0,0); l.cp(0,-19.5); l.cp(0,-35.5); l.cp(0,-52); l.goal=(0,-63)
+    deco(l,'Milch1',MILK,-11.5,0,-4,2.6,20); deco(l,'Flasche1',BOTTLE,-11.2,0,-15,2.6,0,'0.37, 0.68, 0.43'); deco(l,'Eier',EGGS,-12,2,-29,1.6,90); deco(l,'Milch2',MILK,-11.5,0,-44,2.8,-15); deco(l,'Flasche2',BOTTLE,-11.2,0,-58,2.8,0,'0.79, 0.5, 0.23'); deco(l,'Gitter',RACK,-13,9,-36,2.4,90)
+    l.extra('Untersetzer',5,-1,2.6,.5,2.6); l.extra('Dose',-5.6,-1.4,1.5,1,1.5); l.extra('Schachtel',5.4,-19.4,2,1,1.6); l.extra('Schachtel',5.4,-21,2,2,1.6); l.extra('Knaecke',-5.4,-36.4,2.2,.4,2.2); l.extra('Dose',5.6,-36.4,1.5,1,1.5)
+    l.star(5,-1,.5).star(-5.6,-1.4,1).star(-5.6,-8).star(5.6,-13).star(5.4,-21,2).star(-5.4,-28.5).star(-5.4,-36.4,.4).star(5.6,-36.4,1).star(-5.8,-56.2).star(5.8,-60)
+    l.duck(-6.2,-21,40)
+    l.write()
+def gemuesefach():
+    l=L('gemuesefach','9  Das Gemüsefach',**COLD).fridge()
+    l.ground=FLIESE; l.tone='0.19, 0.31, 0.34'
+    l.floor(2,-20,0); l.corn('Mais',-1.5,0,-3,'World',True)
+    for row,z in enumerate((-7.5,-11.5)):
+        for i,x in enumerate((-4.8,-2.4,0,2.4,4.8)): l.hazard('drip',x,z,2.8,((i+row)%2)*1.4+row*.35)
+    l.floor(-20,-47,3.2); l.riddle('slide','Gleitblock',-40,11); l.thing('Butterrest',1,0,3.2,-46,2,.9,1.5,flow_offset=n3(0,0,-6),flow_size=n3(6,.5,10),remelt_time=4.0); l.gapwall(-47,-57,3.2)
+    l.floor(-57,-82,3.2)
+    for i,(z,every) in enumerate(((-63,6.4),(-67,5.6),(-71,5.0))): l.hazard('roller',0,z,every,i*1.4,tomato='true')
+    l.cp(0,0); l.cp(3.2,-23); l.cp(3.2,-42.4); l.cp(3.2,-59.3); l.goal=(3.2,-79)
+    deco(l,'Moehre1',CARROT,-10.5,0,-6,2.6,20); deco(l,'Moehre2',CARROT,-11,0,-14,3,-25); deco(l,'Flasche',BOTTLE,-11.2,2,-30,2.6,0,'0.48, 0.44, 0.82'); deco(l,'Moehre3',CARROT,9.8,-1,-34,3,10); deco(l,'Milch1',MILK,-11.5,1,-52,2.8,15); deco(l,'Gitter',RACK,-13,11,-44,2.4,90); deco(l,'Eier',EGGS,-12,3.2,-70,1.7,90)
+    l.extra('Dose',5.6,-1,1.5,1,1.5); l.extra('Dose',5.6,-2.5,1.5,2,1.5); l.extra('Untersetzer',-5,-1,2.6,.5,2.6); l.extra('Schachtel',5.4,-24.4,2.2,1,1.6); l.extra('Knaecke',-5.4,-24,2.2,.4,2.2); l.extra('Zuckerwuerfel',-5.6,-60,1.4,1,1.4)
+    l.star(5.6,-2.5,2).star(-5,-1,.5).star(6,-9.5).star(-6,-16).star(5.4,-24.4,1).star(-5.4,-24,.4).star(5.8,-27.6).star(-6,-43.5).star(-5.6,-60,1).star(5.6,-69)
+    l.duck(6.2,-45.2,-50)
+    l.write()
+def eisschale():
+    l=L('eisschale','10  Die Eiswürfelschale',**COLD).fridge(); l.hold=8
+    l.ground=METALL; l.tone='0.21, 0.23, 0.42'
+    l.floor(2,-30,0); l.riddle('path','Gleichschritt',-20,12.5)
+    l.pool('Tauwasser',-30,-39,0); l.hot('Abtauplatte',-39,-48,0)
+    l.floor(-48,-88,0); l.wind('Wind',-59,14); l.riddle('slide','Gleitblock',-79,11,least=5)
+    l.cp(0,0); l.cp(0,-23); l.cp(0,-50); l.cp(0,-67.2); l.goal=(0,-85)
+    deco(l,'Milch1',MILK,-11.5,0,-6,2.8,10); deco(l,'Flasche1',BOTTLE,-11.2,0,-22,2.8,0,'0.79, 0.5, 0.23'); deco(l,'Wuerfel',CUBES,9.6,-1,-34,2.4); deco(l,'Eier',EGGS,-12,2,-44,1.7,90); deco(l,'Milch2',MILK,-11.5,0,-62,2.8,-20); deco(l,'Gitter',RACK,-13,9,-54,2.4,90); deco(l,'Flasche2',BOTTLE,-11.2,0,-78,2.6,0,'0.37, 0.68, 0.43')
+    l.extra('Schachtel',5.4,-1,2,1,1.6); l.extra('Schachtel',5.4,-2.6,2,2,1.6); l.extra('Untersetzer',-5,-2,2.6,.5,2.6); l.extra('Dose',5.6,-24,1.5,1,1.5); l.extra('Knaecke',-5.4,-24,2.2,.4,2.2)
+    l.star(5.4,-2.6,2).star(-5,-2,.5).star(6,-6.2).star(5.6,-24,1).star(-5.4,-24,.4).star(4.6,-34.5).star(-5,-43.5).star(-5.6,-56).star(5.6,-62).star(-5.8,-83)
+    l.duck(6.2,-27.4,-40)
+    l.write()
+def eisfach():
+    l=L('eisfach','Der Frostbart',width=12,wall=False,**dict(COLD,song='boss')); l.cold=True
+    l.ground=METALL; l.tone='0.22, 0.26, 0.43'; l.script='frostbartkampf'
+    l.group('Winds'); l.group('Gates'); l.group('Floes')
+    l.floor(2,-31,0); l.wind('Wind1',-7.5,9,3.2,0,'World/Winds'); l.thing('Eiswand',4,0,0,-14.2,12,3,.6); l.wind('Wind2',-19.6,8.6,3.2,1.2,'World/Winds')
+    l.block('Schiene',-13,-2.4,-34,13,1,78,DEEP)
+    l.node('Lever','Node3D','World',True,position=n3(0,0,-25.6),script='ExtResource("handle")')
+    l.block('Tor1',0,3,-27.4,12,3,.4,'0.42, 0.56, 0.8',parent='World/Gates',script='door')
+    l.floor(-31,-45,0,True)
+    for r in range(5):
+        for c in range(3): l.thing(f'Scholle{r+1}{"abc"[c]}',0,(c-1)*4,0,-32.4-2.8*r,3.94,.4,2.74,'World/Floes',False,'floe',hold_time=11.0)
+    l.floor(-45,-68,0); l.thing('Dome',4,0,0,-48,1.8,2.4,1.8)
+    l.block('Tor2',0,3,-50.6,12,3,.4,'0.42, 0.56, 0.8',parent='World/Gates',script='door')
+    l.node('Regler','Node3D','World',True,position=n3(0,0,-61.5),script='ExtResource("heart")')
+    l.node('Frostbart','Node3D','World',True,position=n3(-9.8,-2.4,-8),rotation_degrees=n3(0,54,0),script='ExtResource("frostbart")')
+    l.cam=5
+    l.cp(0,0); l.cp(0,-29.2); l.cp(0,-53); l.goal=(0,-90)
+    deco(l,'Milch',MILK,-18,-2.4,-22,3.2,20); deco(l,'Flasche',BOTTLE,-18.5,-2.4,-44,3.2,0,'0.37, 0.68, 0.43'); deco(l,'Gitter',RACK,-20,9,-34,3,90); deco(l,'Eier',EGGS,-18,-2.4,-62,2.4,80)
+    l.star(-4.8,-1).star(4.8,-1).star(4.6,-8).star(-4.6,-19).star(4.8,-24.6).star(-4.8,-29).star(4,-35.2).star(-4,-40.8).star(4.6,-47.4).star(-4.8,-55)
+    l.duck(5.2,-66.6,-40)
+    l.write()
 if __name__=='__main__':
-    for f in (zuckerdose,glas,butterdose,popcorn,vorratsschrank,herdkante,toaster): f()
+    for f in (zuckerdose,glas,butterdose,popcorn,vorratsschrank,herdkante,toaster,tuerfach,gemuesefach,eisschale,eisfach): f()

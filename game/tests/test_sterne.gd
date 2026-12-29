@@ -10,6 +10,12 @@ func collect_all(title: String) -> void:
 		room.front.set_physics_process(false)
 	if room.get("toaster") != null:
 		room.toaster.active = false
+	if room.get("boss") != null:
+		room.boss.active = false
+	for wind: Node in get_tree().get_nodes_in_group("hazards"):
+		if wind is Gust:
+			wind.blowing = false
+			wind.set_physics_process(false)
 	check_eq(room.stars.size(), Game.STARS, "Anzahl")
 	for star: Star in room.stars:
 		var at := star.global_position
@@ -61,6 +67,22 @@ func test_herdkante() -> void:
 
 func test_toaster() -> void:
 	await collect_all("toaster")
+
+
+func test_tuerfach() -> void:
+	await collect_all("tuerfach")
+
+
+func test_gemuesefach() -> void:
+	await collect_all("gemuesefach")
+
+
+func test_eisschale() -> void:
+	await collect_all("eisschale")
+
+
+func test_eisfach() -> void:
+	await collect_all("eisfach")
 
 
 func test_saved_until_new_game() -> void:

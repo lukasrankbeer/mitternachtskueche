@@ -22,6 +22,7 @@ tags: [spiel, entscheidungen]
 | Rätsel | abwechslungsreich, nicht immer Wasser oder Hitze überqueren (29.12.2026) | ein Hindernis, eine Kraft |
 | Denken und Merken | eigene Aufgaben und ein Fluchtraum, nie zu leicht (29.12.2026) | |
 | Bildrate | durchgehend 60 (29.12.2026) | |
+| Ausbau | zweites Gebiet, fertige exe, Bestzeiten, wechselnde Lösungen, README (29.12.2026) | |
 | Hinweise | erst nach einer Weile (29.12.2026) | Lösung steht sofort da |
 | Bauweise | Godot, Effekseer, Material Maker | Terrain3D, Wicked Engine |
 
@@ -40,6 +41,8 @@ tags: [spiel, entscheidungen]
 - Geräusche sind aus Code erzeugt
 - Die drei Gefahren und ihre Zeiten, die Hüte und ihre Preise, alle [[Eastereggs]]
 - Die sechs Stufen mit Namen und Fähigkeiten, alle Rätselarten, die Wartezeiten der Hinweise
+- Alles in [[Gebiet 2 - Kühlschrank]]: Eiswind, die drei neuen Rätsel, der Frostbart
+- Bestzeit zählt nur, wenn man den Abschnitt vorn beginnt, Pausen zählen nicht
 - Inhalt der sechs Abschnitte und die drei Boss-Phasen
 - Der Toaster schläft am Ende ein, statt kaputtzugehen
 - Alle Zeiten in [[Spielmechanik]] und die Regeln unter „Beim Bauen festgelegt“

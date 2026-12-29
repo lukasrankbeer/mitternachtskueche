@@ -207,6 +207,34 @@ func farthest_alone(title: String, checkpoint: int, kind: int, seconds: float) -
 	return await force_ahead(kind, seconds)
 
 
+## Eiswürfel geht voraus, Funke bleibt dicht dahinter im Windschatten.
+func escort(to_z: float, x := 0.0, seconds := 25.0) -> bool:
+	careful = false
+	var there := false
+	for i in int(seconds * 60):
+		var eis := person(EIS).position
+		var funke := person(FUNKE).position
+		var close := funke.z - eis.z < 1.9 and absf(funke.x - eis.x) < 0.7 and funke.z > eis.z
+		var target := Vector2(eis.x, eis.z)
+		if close:
+			target = Vector2(x, maxf(to_z, eis.z - 0.55))
+		elif funke.z < eis.z + 0.3:
+			target = Vector2(x, funke.z - 1.2)
+		steer_to(EIS, target.x, target.y)
+		steer_to(FUNKE, eis.x, eis.z + 1.15)
+		await frames(1)
+		if eis.z < to_z + 0.3 and close:
+			there = true
+			break
+	careful = true
+	return there
+
+
+## Allein kam die Figur nicht weiter als bis hier.
+func check_beyond(z: float, limit: float, what: String) -> void:
+	check(z > limit, "%s: %.1f, erlaubt %.1f" % [what, z, limit])
+
+
 ## Löst einen Rätselraum so, wie zwei Menschen es täten, und wartet auf die Tür.
 func solve(riddle: Riddle) -> bool:
 	var z := riddle.global_position.z
@@ -228,6 +256,12 @@ func solve(riddle: Riddle) -> bool:
 		await _solve_change(riddle, z)
 	elif riddle is Pantry:
 		await _solve_pantry(riddle, z)
+	elif riddle is LightLids:
+		await _solve_lights(riddle, z)
+	elif riddle is IceSlide:
+		await _solve_slide(riddle, z)
+	elif riddle is StepPath:
+		await _solve_steps(riddle, z)
 	if riddle is FrostWindow:
 		await _walk_out(z, 8.0, 0.0, 2.0)
 	elif riddle is Kettle:
@@ -300,9 +334,15 @@ func _solve_song(r: GlassSong, z: float) -> void:
 
 
 func _solve_sponges(r: SpongeScale, z: float) -> void:
-	for job: Array in [[EIS, 0, SpongeScale.Sponge.FROZEN], [FUNKE, 1, SpongeScale.Sponge.DRY], [FUNKE, 2, SpongeScale.Sponge.DRY], [EIS, 3, SpongeScale.Sponge.FROZEN]]:
+	var frozen := r.solution()
+	check_eq(frozen.size(), 2, "lösbar mit zwei Schwämmen")
+	for i in 4:
+		var job := [EIS, i, SpongeScale.Sponge.FROZEN] if i in frozen else [FUNKE, i, SpongeScale.Sponge.DRY]
 		check(await work_at(job[0], SpongeScale.PLACES[job[1]], z + 7.4 + job[0], z + 6.3, func() -> bool: return r.states[job[1]] == job[2]), "Schwamm %d" % job[1])
 	await frames(120)
+	# Durch die Lücken zwischen den Schwämmen
+	await go({FUNKE: Vector2(-3, z + 7.4), EIS: Vector2(0, z + 7.4)})
+	await go({FUNKE: Vector2(-3, z + 2.4), EIS: Vector2(0, z + 2.4)})
 
 
 func _solve_kettle(r: Kettle, z: float) -> void:
@@ -310,7 +350,7 @@ func _solve_kettle(r: Kettle, z: float) -> void:
 	look_ahead(FUNKE)
 	look_ahead(EIS)
 	for i in 60 * 40:
-		var goal := float(r.steps[r.step])
+		var goal := float(r.zones[r.step])
 		button(FUNKE, JOY_BUTTON_B, r.heat < goal - 2.0)
 		button(EIS, JOY_BUTTON_B, r.heat > goal + 2.0)
 		await frames(1)
@@ -469,3 +509,103 @@ func _solve_cat(r: CatWatch, z: float) -> void:
 	await tap_button(FUNKE, CALL)
 	check(await go({EIS: Vector2(3.5, z - 1.5)}, 3.4), "Eiswürfel schleicht vorbei")
 	await frames(10)
+
+
+func press_until(kind: int, done: Callable) -> void:
+	button(kind, JOY_BUTTON_B, true)
+	for i in 90:
+		await frames(1)
+		if done.call():
+			break
+	button(kind, JOY_BUTTON_B, false)
+
+
+func _solve_lights(r: LightLids, z: float) -> void:
+	for step in 30:
+		if r.solved:
+			break
+		var next := r.next_presses()
+		var kind := FUNKE if not next[0].is_empty() else EIS
+		if next[kind].is_empty():
+			await frames(20)
+			continue
+		var at := r.spot(next[0][0], 0 if person(FUNKE).position.x < 0.0 else 3) if kind == FUNKE else r.spot(2, next[1][0])
+		var before := r.lit.duplicate()
+		check(await go({kind: Vector2(at.x, z + at.z)}), "auf den Deckel")
+		await press_until(kind, func() -> bool: return r.lit != before)
+		check(r.lit != before, "umgeschaltet")
+		await frames(4)
+		if failures.size() > 3:
+			return
+	await go({FUNKE: Vector2(-1, z + 2.0), EIS: Vector2(1, z + 2.0)})
+
+
+func _solve_slide(r: IceSlide, z: float) -> void:
+	# Außen herum ist immer Platz.
+	for step in 14:
+		if r.solved:
+			break
+		var way: Vector2i = r.solution()[0]
+		var kind := EIS if way.x != 0 else FUNKE
+		var block := r.global_position + r.spot(r.at)
+		var stand := block - Vector3(way.x, 0, way.y) * 1.15
+		check(await _walk_around(r, kind, r.at - way, stand), "neben den Block: %s nach %s" % [r.at, way])
+		person(kind).facing = Vector3(way.x, 0, way.y)
+		var pushes := r.pushes
+		await press_until(kind, func() -> bool: return r.pushes > pushes)
+		check(r.pushes > pushes, "rutscht")
+		for i in 120:
+			await frames(1)
+			if not r.is_moving():
+				break
+		if failures.size() > 3:
+			return
+	for kind: int in [FUNKE, EIS]:
+		await _walk_around(r, kind, Vector2i(2 + kind, -1), Vector3(kind * 2 - 1, 0, z + 1.3))
+
+
+## Kürzester Weg über freie Felder, auch am Rand entlang.
+func _walk_around(r: IceSlide, kind: int, goal: Vector2i, stand: Vector3) -> bool:
+	var here := person(kind).position - r.global_position
+	var from := Vector2i(clampi(roundi(here.x / IceSlide.GAP + 2.5), -1, 6), clampi(roundi((here.z - IceSlide.FIRST) / IceSlide.GAP), -1, 4))
+	var before := {from: from}
+	var open: Array[Vector2i] = [from]
+	while not open.is_empty() and not goal in before:
+		var cell: Vector2i = open.pop_front()
+		for way: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + way
+			if next.x < -1 or next.x > 6 or next.y < -1 or next.y > 4 or next in before or next in r.stones or next == r.at and not r.solved:
+				continue
+			before[next] = cell
+			open.append(next)
+	if not goal in before:
+		return false
+	var path: Array[Vector2i] = [goal]
+	while path[0] != from:
+		path.push_front(before[path[0]])
+	for cell in path:
+		var at := r.global_position + r.spot(cell)
+		if not await go({kind: Vector2(clampf(at.x, -6.2, 6.2), maxf(at.z, r.global_position.z + 1.1))}, 4.0):
+			return false
+	return await go({kind: Vector2(clampf(stand.x, -6.2, 6.2), stand.z)}, 4.0)
+
+
+func _solve_steps(r: StepPath, z: float) -> void:
+	var lamp := r.lamp.global_position
+	check(await both_at(lamp.x, lamp.z + 1.2, func() -> bool: return r.showing >= 0.0), "Lampe an")
+	await frames(300)
+	check(r.showing < 0.0, "wieder dunkel")
+	for row in StepPath.ROWS:
+		var goals := {}
+		for kind: int in [FUNKE, EIS]:
+			var at := r.global_position + r.spot(kind, row, r.paths[kind][row])
+			goals[kind] = Vector2(at.x, at.z)
+			# Vor der ersten Reihe erst seitlich aufstellen.
+			if row == 0:
+				check(await go({kind: Vector2(at.x, lamp.z)}), "vor die erste Fliese")
+		check(await go(goals), "Reihe %d" % (row + 1))
+		await frames(20)
+		check(r.done[0] == row + 1 and r.done[1] == row + 1, "Reihe %d stimmt: %s" % [row + 1, r.done])
+		if failures.size() > 3:
+			return
+	await go({FUNKE: Vector2(-1.5, z + 1.2), EIS: Vector2(1.5, z + 1.2)})

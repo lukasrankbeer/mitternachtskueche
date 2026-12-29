@@ -32,6 +32,13 @@
 [ext_resource type="Script" path="res://scripts/riddles/lid_memory.gd" id="lids"]
 [ext_resource type="Script" path="res://scripts/riddles/spot_change.gd" id="change"]
 [ext_resource type="Script" path="res://scripts/riddles/pantry.gd" id="pantry"]
+[ext_resource type="Script" path="res://scripts/hazards/gust.gd" id="gust"]
+[ext_resource type="Script" path="res://scripts/riddles/light_lids.gd" id="lights"]
+[ext_resource type="Script" path="res://scripts/riddles/ice_slide.gd" id="slide"]
+[ext_resource type="Script" path="res://scripts/riddles/step_path.gd" id="path"]
+[ext_resource type="Script" path="res://scripts/things/floe.gd" id="floe"]
+[ext_resource type="Script" path="res://scripts/levels/frostbart.gd" id="frostbart"]
+[ext_resource type="Script" path="res://scripts/levels/heart_dials.gd" id="heart"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -286,7 +293,6 @@ unique_name_in_owner = true
 position = Vector3(0, 1, -117)
 script = ExtResource("dials")
 length = 9.0
-swapped = true
 hurry = true
 
 [node name="Glas2" type="Node3D" parent="World/Glasses"]

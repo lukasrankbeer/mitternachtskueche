@@ -22,11 +22,28 @@ var _steps: Array[StringName] = []
 
 func _ready() -> void:
 	MenuPage.add_controls()
+	if _jump_to_level():
+		return
 	Game.upgrade_save()
 	Pace.keep(self)
 	Sfx.music("titel", "titel")
 	show_main()
 	_line_up_ducks.call_deferred()
+
+
+## Zum Ausprobieren: Mitternachtskueche.exe -- abschnitt=3 startet gleich Abschnitt 3 mit zwei Tastaturhälften.
+func _jump_to_level() -> bool:
+	for word in OS.get_cmdline_user_args():
+		var number := word.trim_prefix("abschnitt=").to_int() if word.begins_with("abschnitt=") else 0
+		if number >= 1 and number <= Game.LEVELS.size() and not Game.jumped:
+			Game.jumped = true
+			# Mit einer Kopie des Spielstands, damit das Ausprobieren den echten nicht verändert.
+			Settings.use_copy("user://ausprobieren.cfg")
+			Game.upgrade_save()
+			Game.current = number - 1
+			Game._go(Game.scene_path())
+			return true
+	return false
 
 
 func _input(event: InputEvent) -> void:
@@ -69,7 +86,7 @@ func _line_up_ducks() -> void:
 	for i in Game.LEVELS.size():
 		if not Game.has_duck(i):
 			continue
-		var at := view * Vector2(0.52 + i * 0.07, 0.87 + (i % 2) * 0.03)
+		var at := view * Vector2(0.5 + i * 0.045, 0.86 + (i % 2) * 0.05)
 		var from := camera.project_ray_origin(at)
 		var way := camera.project_ray_normal(at)
 		var duck := Duck.new()
@@ -77,7 +94,7 @@ func _line_up_ducks() -> void:
 		$Kitchen.add_child(duck)
 		duck.global_position = from + way * (from.y / -way.y)
 		duck.rotation.y = 0.5 - i * 0.18
-		duck.scale = Vector3.ONE * 0.8
+		duck.scale = Vector3.ONE * 0.7
 
 
 func _is_back(event: InputEvent) -> bool:
@@ -106,12 +123,15 @@ func show_levels() -> void:
 	_page.add_text("Stufe %d:  %s und %s" % [Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)])
 	if Game.all_ducks() > 0:
 		_page.add_text("Quietscheenten: %d von %d" % [Game.all_ducks(), Game.LEVELS.size()])
+	_page.start_grid(2)
 	for i in Game.LEVELS.size():
-		var button := _page.add_button("%d   %s   ·   %d / %d" % [i + 1, Game.TITLES[i], Game.stars_in(i), Game.STARS], Game.choose_figures.bind(i))
+		var best := "   ·   " + Game.clock(Game.best_time(i)) if Game.best_time(i) > 0.0 else ""
+		var button := _page.add_button("%d   %s   ·   %d / %d%s" % [i + 1, Game.TITLES[i], Game.stars_in(i), Game.STARS, best], Game.choose_figures.bind(i))
 		button.disabled = i > Game.unlocked()
 		if button.disabled:
 			button.text = "%d   noch nicht erreicht" % (i + 1)
 			button.focus_mode = Control.FOCUS_NONE
+	_page.end_grid()
 	_page.add_button("Zurück", show_main)
 	_page.focus_first()
 

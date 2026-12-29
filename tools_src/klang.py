@@ -95,6 +95,15 @@ def effects():
     do('kuckuck', .52, T(0, 784, .2, .6, 776, parts=SOFT, attack=.02, decay=1.5), T(.21, 622, .3, .6, 616, parts=SOFT, attack=.02, decay=1.8))
     do('fauchen', .7, N(0, .65, .9, .7, 3, .06, high=.25))
     do('schnarchen', 1.3, N(0, .6, .5, .1, 1.5, .25), T(.7, 700, .5, .25, 420, parts=SOFT, attack=.1, decay=2))
+    do('wind', 2.0, N(0, 1.9, .9, .18, 1.2, .35, high=.02), N(.1, 1.7, .5, .5, 2, .5, high=.25, seed=3), T(.1, 420, 1.5, .1, 610, parts=SOFT, attack=.4, decay=1.5))
+    do('weggeweht', .7, N(0, .6, .8, .4, 3, .05, high=.1), T(0, 500, .55, .4, 1150, parts=SOFT, attack=.04, decay=2))
+    do('schneeball', .45, N(0, .16, 1, .35, 5), N(.03, .4, .5, .12, 5, seed=4), T(0, 150, .2, .5, 70, decay=5))
+    do('schalter', .28, T(0, 1250, .06, .4, 900, parts=BUZZ, decay=6), T(.05, 640, .2, .4, parts=BELL, decay=6), N(0, .03, .5, .8, 6))
+    do('gleiten', .7, N(0, .65, .7, .25, 2.2, .04, high=.08), T(0, 300, .6, .15, 420, parts=SOFT, attack=.05, decay=2))
+    do('frostbart_holt_luft', .85, N(0, .8, .8, .3, .4, .55, high=.06), T(0, 95, .8, .3, 150, parts=BUZZ, attack=.4, decay=.5))
+    do('frostbart_wirft', .5, T(0, 210, .35, .6, 90, parts=BUZZ, decay=3), N(0, .3, .8, .3, 4))
+    do('frostbart_brummt', 1.3, T(0, 130, .6, .6, 88, parts=BUZZ, decay=2), T(.35, 105, .9, .6, 62, parts=BUZZ, attack=.03, decay=2), N(0, .5, .5, .2, 4), *[T(.1 + i * .09, 2100 + i * 260, .4, .12, parts=BELL, decay=6) for i in range(5)])
+    do('frostbart_gaehnt', 2.2, T(0, 120, 1.5, .5, 190, parts=BUZZ, attack=.4, decay=1.2), T(1.1, 185, 1.0, .5, 80, parts=BUZZ, attack=.1, decay=2), N(.2, 1.6, .25, .15, 1, .5))
 
 A = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'H': 11}
 def hz(n):
@@ -131,6 +140,7 @@ def song(name, bpm, chords, tune, style):
 AM, F, C, G, DM, E, EM = 'A3 C4 E4', 'F3 A3 C4', 'C3 G3 E4', 'G3 H3 D4', 'D3 A3 F4', 'E3 G#3 H3', 'E3 G3 H3'
 SONGS = {
     'nacht': (76, [AM, F, C, G, AM, F, DM, E], 'E5:1.5 D5:.5 C5:2 A4:1.5 C5:.5 F5:2 E5:1.5 D5:.5 G4:2 H4:1.5 C5:.5 D5:2 E5:1.5 G5:.5 A5:2 F5:1.5 E5:.5 C5:2 D5:1.5 E5:.5 F5:1 D5:1 H4:3 -:1', 'ruhig'),
+    'kalt': (84, [EM, 'C3 E3 H3', G, 'D3 F#3 A3', EM, 'A3 C4 E4', 'C3 G3 E4', 'H3 D#4 F#4'], 'H4:1 E5:1 G5:1.5 F#5:.5 E5:2 H4:2 D5:1 G5:1 H5:1.5 A5:.5 F#5:3 -:1 G5:1 F#5:1 E5:1 H4:1 C5:1.5 E5:.5 A4:2 G4:1 C5:1 E5:1 G5:1 F#5:3 -:1', 'ruhig'),
     'titel': (66, [C, AM, F, G, C, EM, F, G], 'G4:1 C5:1 E5:2 D5:1 C5:1 A4:2 A4:1 C5:1 F5:2 E5:2 D5:2 G4:1 C5:1 G5:2 E5:1 D5:1 H4:2 A4:1 C5:1 E5:1 D5:1 D5:3 -:1', 'titel'),
     'flucht': (138, [AM, AM, F, G, AM, AM, DM, E] * 2, 'A4:.5 C5:.5 E5:1 D5:.5 C5:.5 E5:1 A4:.5 C5:.5 E5:1 A5:1 G5:1 F5:.5 E5:.5 C5:1 A4:1 C5:1 D5:.5 E5:.5 D5:1 H4:1 G4:1 A4:.5 C5:.5 E5:1 D5:.5 C5:.5 E5:1 E5:.5 F5:.5 G5:1 A5:2 F5:.5 E5:.5 D5:1 F5:1 A5:1 G#5:1 E5:1 H4:1 E5:1', 'flucht'),
     'boss': (112, [DM, DM, F, E, DM, AM, 'A#3 D4 F4', E] * 2, 'D5:.5 D5:.5 F5:1 E5:.5 D5:.5 A4:1 D5:.5 D5:.5 F5:1 A5:2 C5:.5 C5:.5 F5:1 E5:.5 C5:.5 A4:1 G#4:1 H4:1 E5:2 D5:.5 D5:.5 F5:1 E5:.5 D5:.5 A4:1 C5:1 E5:1 A5:2 A#4:.5 D5:.5 F5:1 D5:1 F5:1 E5:1 G#5:1 E5:2', 'boss'),

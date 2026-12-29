@@ -36,7 +36,7 @@ func test_hints_come_late_and_step_by_step() -> void:
 
 
 func test_every_riddle_has_hints_for_both() -> void:
-	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante"]:
+	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante", "tuerfach", "gemuesefach", "eisschale"]:
 		await open_level("levels/" + title)
 		var riddles := get_tree().get_nodes_in_group("riddles")
 		check(not riddles.is_empty(), title + " hat ein Rätsel")
@@ -95,17 +95,18 @@ func test_song_wrong_note_starts_over() -> void:
 	check(r.is_listening(), "spielt noch einmal vor")
 
 
-func test_scale_needs_five() -> void:
+func test_scale_needs_the_right_two() -> void:
 	await open_level("levels/popcorn")
 	var r: SpongeScale = room.scales
 	for i in 4:
 		r.change(i, SpongeScale.Sponge.FROZEN)
 	await frames(120)
 	check(not r.solved, "alle gefroren ist zu schwer")
-	r.change(0, SpongeScale.Sponge.DRY)
-	r.change(3, SpongeScale.Sponge.DRY)
+	for i in 4:
+		if not i in r.solution():
+			r.change(i, SpongeScale.Sponge.DRY)
 	await frames(120)
-	check(r.solved, "4 und 1 geht auch")
+	check(r.solved, "nur die passenden zwei gefroren")
 
 
 func test_kettle_alone() -> void:
@@ -120,10 +121,10 @@ func test_kettle_alone() -> void:
 		await frames(5)
 		look_ahead(kind)
 		for i in 60 * 15:
-			button(kind, JOY_BUTTON_B, r.heat < 50.0 if kind == FUNKE else true)
+			button(kind, JOY_BUTTON_B, r.heat < 42.0 if kind == FUNKE else true)
 			await frames(1)
 		button(kind, JOY_BUTTON_B, false)
-		check(r.heat > 40.0 if kind == FUNKE else r.heat < 20.0, "wirkt: %.0f" % r.heat)
+		check(r.heat > 34.0 if kind == FUNKE else r.heat < 20.0, "wirkt: %.0f" % r.heat)
 		check(not r.solved, "allein kocht er über oder bleibt kalt")
 
 
@@ -156,7 +157,7 @@ func test_cat_sees_tiny_steps() -> void:
 
 ## Tür, Anzeige und beide Figuren gehören ins Bild, wo auch immer sie im Raum stehen.
 func test_camera_shows_the_riddle() -> void:
-	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante"]:
+	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante", "tuerfach", "gemuesefach", "eisschale"]:
 		await open_level("levels/" + title)
 		unleash()
 		if room.get("front") != null:
@@ -174,3 +175,75 @@ func test_camera_shows_the_riddle() -> void:
 					check(at.y > 0.0 and at.y < 0.8 and at.x > 0.0 and at.x < 1.0, "%s: %s bei %s" % [riddle.name, point, at])
 		room.queue_free()
 		await frames(3)
+
+
+func test_lids_always_need_both() -> void:
+	await open_level("levels/tuerfach")
+	var r: LightLids = room.lids
+	for i in 200:
+		r._random.seed = i
+		r._restart()
+		var next := r.next_presses()
+		check(not next[0].is_empty() and not next[1].is_empty(), "Muster %d braucht beide" % i)
+		for row: int in next[0]:
+			r._spent[0] = false
+			r.press(0, row * LightLids.COLUMNS)
+		for column: int in next[1]:
+			r._spent[1] = false
+			r.press(1, column)
+		check_eq(r.round_number, 1, "Muster %d gelöst" % i)
+		if not failures.is_empty():
+			return
+
+
+## Hundert Felder: immer lösbar, nie zu kurz, immer beide nötig.
+func test_slide_is_always_solvable() -> void:
+	await open_level("levels/gemuesefach")
+	var r: IceSlide = room.slider
+	var spare := 0
+	for i in 100:
+		r._random.seed = i
+		r._lay_out()
+		r.at = r.start
+		var way := r.solution()
+		check(way.size() >= r.least, "Feld %d: %d Schübe" % [i, way.size()])
+		check(way.any(func(w: Vector2i) -> bool: return w.x != 0) and way.any(func(w: Vector2i) -> bool: return w.y != 0), "Feld %d braucht beide" % i)
+		spare += int(r.stones.size() == 2)
+		for step in way:
+			r.at = r.slide(r.at, step)
+		check_eq(r.at, r.hole, "Feld %d" % i)
+	check(spare < 5, "Ersatzfeld nur selten: %d" % spare)
+
+
+func test_steps_wrong_tile_sends_both_back() -> void:
+	await open_level("levels/eisschale")
+	unleash()
+	var r: StepPath = room.steps
+	for kind: int in [FUNKE, EIS]:
+		person(kind).place(r.global_position + r.spot(kind, 0, r.paths[kind][0]))
+	await frames(30)
+	check_eq(r.done[0], 1, "erste Reihe Funke")
+	check_eq(r.done[1], 1, "erste Reihe Eiswürfel")
+	person(FUNKE).place(r.global_position + r.spot(0, 1, (r.paths[0][1] + 1) % 3))
+	await frames(80)
+	check_eq(r.done[0], 0, "von vorn")
+	for kind: int in [FUNKE, EIS]:
+		check(r.tile_under(kind, person(kind).position).y < 0, "beide zurück am Start")
+	person(FUNKE).place(r.global_position + r.spot(0, 0, r.paths[0][0]))
+	await frames(30)
+	person(FUNKE).place(r.global_position + r.spot(0, 1, r.paths[0][1]))
+	await frames(80)
+	check_eq(r.done[0], 0, "vorauseilen gilt nicht")
+
+
+## Dieselben Rätsel haben bei jedem Besuch eine andere Lösung.
+func test_solutions_change() -> void:
+	var seen := {}
+	for i in 6:
+		await open_level("levels/popcorn")
+		var r: SpongeScale = room.scales
+		check_eq(r.solution().size(), 2, "lösbar")
+		seen["%s %d" % [r.weights, r.wanted]] = true
+		room.queue_free()
+		await frames(3)
+	check(seen.size() > 1, "wechselnde Gewichte")

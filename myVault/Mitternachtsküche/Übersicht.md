@@ -1,6 +1,6 @@
 ---
 tags: [spiel, übersicht]
-status: Gebiet 1 spielbar, Probespiel offen
+status: Gebiet 1 und 2 spielbar, Probespiel offen
 stand: 2026-12-29
 ---
 # Mitternachtsküche (Arbeitstitel)
@@ -24,6 +24,7 @@ stand: 2026-12-29
 - [[Steuerung und Kamera]]
 - [[Look und Farben]]: Farbwerte, Licht, Formen, Effekte, Ton
 - [[Gebiet 1 - Arbeitsplatte]]: Testraum, sechs Abschnitte, Toaster-Boss
+- [[Gebiet 2 - Kühlschrank]]: vier Abschnitte, Frostbart-Boss
 - [[Technik]]: Engine, Tools, Risiken
 - [[Bauplan Testraum]]: der Übungsraum
 - [[Bauplan Gebiet 1]]: sechs Abschnitte, Boss, Menü und Prüfergebnisse

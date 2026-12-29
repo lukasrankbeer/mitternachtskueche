@@ -140,3 +140,61 @@ func test_graphics_switch() -> void:
 	check(not Mood.is_rich() and not air.ssao_enabled and not air.volumetric_fog_enabled, "schnell")
 	title._toggle_graphics()
 	check(Mood.is_rich() and air.ssao_enabled, "wieder schön")
+
+
+## Wer den Toaster schon besiegt hat, darf gleich in den Kühlschrank. Ganz alte Stände rücken zusätzlich eins weiter.
+func test_old_saves_open_the_fridge() -> void:
+	for old: Array in [[2, 6, true, 7], [2, 3, false, 3], [1, 5, true, 7], [1, 4, false, 5]]:
+		Settings.use_file("user://test_menu.cfg")
+		Settings.store("spiel", "fassung", old[0])
+		Settings.store("spiel", "offen", old[1])
+		if old[2]:
+			Settings.store("spiel", "geschafft", true)
+		Game.upgrade_save()
+		Game.upgrade_save()
+		check_eq(Game.unlocked(), old[3], "%s" % [old])
+
+
+func test_best_times() -> void:
+	Settings.use_file("user://test_menu.cfg")
+	check_eq(Game.best_time(2), 0.0, "noch keine")
+	check(Game.store_time(2, 125.4), "erste Zeit")
+	check(not Game.store_time(2, 130.0), "langsamer zählt nicht")
+	check(Game.store_time(2, 61.0), "schneller schon")
+	check_eq(Game.clock(Game.best_time(2)), "1:01")
+	check(not Game.store_time(Game.PRACTICE, 5.0), "Übungsraum nicht")
+
+
+## Alle Abschnitte samt Zurück-Knopf passen aufs Bild.
+func test_level_list_fits() -> void:
+	Settings.use_file("user://test_menu.cfg")
+	Settings.store("spiel", "fassung", 3)
+	Settings.store("spiel", "offen", 10)
+	for i in Game.LEVELS.size():
+		Game.store_time(i, 599.0)
+	Game.to_title()
+	check(await scene_is("res://scenes/title.tscn"), "Hauptmenü")
+	var title := get_tree().current_scene
+	title.show_levels()
+	await frames(5)
+	var size: Vector2 = title.get_viewport().get_visible_rect().size
+	var buttons: Array[Node] = title._page.find_children("*", "Button", true, false)
+	check(buttons.size() >= Game.LEVELS.size() + 1, "alle da")
+	for button: Button in buttons:
+		var area := button.get_global_rect()
+		check(area.position.x >= 0 and area.position.y >= 0 and area.end.x <= size.x and area.end.y <= size.y, "%s bei %s" % [button.text, area])
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check(title.get_viewport().gui_get_focus_owner() in buttons, "mit dem Controller erreichbar")
+
+
+func test_trying_out_keeps_the_real_save() -> void:
+	var before := Settings.path
+	Settings.use_file("user://test_echt.cfg")
+	Settings.store("spiel", "aktuell", 3)
+	Settings.use_copy("user://test_kopie.cfg")
+	check_eq(Game.saved_level(), 3, "die Kopie kennt den Stand")
+	Settings.store("spiel", "aktuell", 7)
+	var real := ConfigFile.new()
+	real.load("user://test_echt.cfg")
+	check_eq(real.get_value("spiel", "aktuell"), 3, "das Original bleibt")
+	Settings.use_file(before)

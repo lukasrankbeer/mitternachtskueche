@@ -13,6 +13,8 @@ const WIDE := 9.0
 ## Kessel auf der Flucht: Er heizt von selbst weiter und kocht sonst über.
 @export var boiling := false
 
+## Die Felder dieses Durchgangs, jedes Mal ein bisschen verschoben.
+var zones: Array[int] = []
 var heat := 45.0
 var step := 0
 var pot: RiddlePart
@@ -43,7 +45,7 @@ func hints() -> Array:
 
 
 func in_zone() -> bool:
-	return step < steps.size() and absf(heat - steps[step]) <= HALF
+	return step < steps.size() and absf(heat - zones[step]) <= HALF
 
 
 func _build() -> void:
@@ -76,6 +78,7 @@ func _restart() -> void:
 	heat = 20.0 if boiling else 45.0
 	step = 0
 	_held = 0.0
+	zones.assign(steps.map(func(goal_at: int) -> int: return goal_at + _random.randi_range(-7, 7)))
 
 
 func _work(delta: float) -> void:
@@ -90,7 +93,7 @@ func _work(delta: float) -> void:
 		heat = move_toward(heat, 47.0, 2.5 * delta)
 	heat = clampf(heat, 0.0, 100.0)
 	_needle.position.x = (heat / 100.0 - 0.5) * WIDE + sin(Time.get_ticks_msec() * 0.013) * 0.02
-	_zone.position.x = lerpf(_zone.position.x, (steps[step] / 100.0 - 0.5) * WIDE, 1.0 - exp(-7.0 * delta))
+	_zone.position.x = lerpf(_zone.position.x, (zones[step] / 100.0 - 0.5) * WIDE, 1.0 - exp(-7.0 * delta))
 	_zone.scale.y = 1.0 + 0.12 * sin(_held * 14.0) if in_zone() else 1.0
 	_soup.emission_energy_multiplier = 0.1 + heat / 100.0 * 0.5
 	for i in _lamps.size():

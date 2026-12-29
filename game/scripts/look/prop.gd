@@ -3,7 +3,7 @@ class_name Prop
 extends Node3D
 ## Küchenkulisse aus einfachen Formen. Nur zum Anschauen, ohne Kollision.
 
-enum Shape { CUP, BOWL, GLASS, WINDOW, SPOON, JAR, PAN, PLUG, SHELF, CUBES }
+enum Shape { CUP, BOWL, GLASS, WINDOW, SPOON, JAR, PAN, PLUG, SHELF, CUBES, MILK, BOTTLE, EGGS, CARROT, RACK }
 
 const CERAMIC := Color("6f86c9")
 
@@ -79,6 +79,32 @@ func _build() -> void:
 			var sugar := Stoff.paint(Color("e4dcd2"), "zucker", 1.2)
 			for at: Vector3 in [Vector3(0, 0.45, 0), Vector3(0.95, 0.45, 0.1), Vector3(0.45, 1.35, 0.05)]:
 				_add(Figure._rounded_box(Vector3.ONE * 0.88, 0.08), sugar, at).rotation.y = at.x * 0.4
+		Shape.MILK:
+			_add(Figure._rounded_box(Vector3(1.5, 2.4, 1.5), 0.08), Stoff.paint(Color("dfe6f2"), "papier", 1.6), Vector3(0, 1.2, 0))
+			_add(Shapes.box(Vector3(1.53, 0.8, 1.53)), Stoff.paint(Color("4b6fb8"), "papier", 1.2), Vector3(0, 0.95, 0))
+			var roof := PrismMesh.new()
+			roof.size = Vector3(1.5, 0.8, 1.5)
+			_add(roof, Stoff.paint(Color("dfe6f2"), "papier", 1.6), Vector3(0, 2.8, 0))
+			_add(Shapes.box(Vector3(0.1, 0.35, 1.5)), Stoff.paint(Color("4b6fb8"), "papier", 1.2), Vector3(0, 3.3, 0))
+		Shape.BOTTLE:
+			_add(Shapes.tube(0.55, 0.6, 2.2), Shapes.paint(Color(color, 0.75), 0.05, 0.08), Vector3(0, 1.1, 0))
+			_add(Shapes.tube(0.2, 0.55, 0.8), Shapes.paint(Color(color, 0.75), 0.05, 0.08), Vector3(0, 2.6, 0))
+			_add(Shapes.tube(0.22, 0.22, 0.35), Stoff.paint(Color("c9506b"), "metall", 0.8, 0.7, 0.4), Vector3(0, 3.1, 0))
+			_add(Shapes.tube(0.61, 0.63, 0.9), Stoff.paint(Color("e4dcd2"), "papier", 1.2), Vector3(0, 1.1, 0))
+		Shape.EGGS:
+			_add(Figure._rounded_box(Vector3(4.2, 0.6, 1.6), 0.15), Stoff.paint(Color("8a8f9e"), "papier", 1.4), Vector3(0, 0.3, 0))
+			for i in 8:
+				_add(Shapes.ball(0.4), Stoff.paint(Color("e8d2b8") if i % 3 else Color("f4efe6"), "keramik", 1.0), Vector3((i % 4 - 1.5) * 1.0, 0.75, 0.38 if i < 4 else -0.38)).scale.y = 1.25
+		Shape.CARROT:
+			_add(Shapes.tube(0.5, 0.06, 3.4), Stoff.paint(Color("e8813a"), "stein", 1.4), Vector3(0, 0.45, 0)).rotation.x = PI / 2.0
+			for i in 5:
+				_add(Shapes.tube(0.02, 0.09, 1.3), Shapes.paint(Color("4f9a5c")), Vector3((i - 2) * 0.16, 0.7, 2.2)).rotation = Vector3(1.1, 0, (i - 2) * -0.2)
+		Shape.RACK:
+			var wire := Stoff.paint(Color("a9b8d4"), "metall", 1.5, 0.8, 0.6)
+			for i in 9:
+				_add(Shapes.box(Vector3(0.07, 0.07, 3.0)), wire, Vector3((i - 4) * 0.7, 0, 0))
+			for z: float in [-1.5, 1.5]:
+				_add(Shapes.box(Vector3(5.8, 0.1, 0.1)), wire, Vector3(0, 0, z))
 		Shape.PLUG:
 			_add(Shapes.box(Vector3(2, 2, 0.2)), skin, Vector3.ZERO)
 	scale = Vector3.ONE * size

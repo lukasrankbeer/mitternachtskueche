@@ -5,8 +5,8 @@ extends Riddle
 const FILL := 0.9
 const DRAIN := 0.45
 
-## Regler vertauscht: heiß rechts, kalt links.
-@export var swapped := false
+## Regler vertauscht: heiß rechts, kalt links. Welche Seite es ist, wechselt mit jedem Start.
+var swapped := false
 
 var dials: Array[RiddlePart] = []
 var charge: Array[float] = [0.0, 0.0]
@@ -28,6 +28,7 @@ func hints() -> Array:
 
 
 func _build() -> void:
+	swapped = _random.randi() % 2 == 1
 	for kind in 2:
 		var side := (-1.0 if kind == 0 else 1.0) * (-1.0 if swapped else 1.0)
 		var color := Palette.HEAT if kind == 0 else Palette.COLD

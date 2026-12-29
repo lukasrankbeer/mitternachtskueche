@@ -14,5 +14,6 @@ Verrät alles.
 - **Memory-Maus:** Wer ihr Paar findet, erschreckt sie. Sie vertauscht zwei Deckel.
 - **Falsche Tasse:** Im Vorratsschrank sitzt dort auch die Maus.
 - **Verschlafener Kuckuck:** Ruft nur einer, schnarcht er weiter.
+- **Schneemann:** steht im Kühlschrank am Ziel und lüpft den Hut, wenn ihr bei ihm ruft.
 - **Uhr:** zeigt die echte Uhrzeit.
 - **Toast:** etwa jeder fünfte hat ein eingebranntes Lächeln.

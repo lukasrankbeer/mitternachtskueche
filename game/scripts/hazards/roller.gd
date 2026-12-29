@@ -8,6 +8,7 @@ const RADIUS := 0.6
 const REACH := 6.2
 
 @export var nut := false
+@export var tomato := false
 
 var _ball: Node3D
 var _was := 0.0
@@ -39,6 +40,11 @@ func _build() -> void:
 		Shapes.add(_ball, Shapes.ball(RADIUS), shell).scale = Vector3(1.0, 1.0, 0.92)
 		var seam := Shapes.add(_ball, Shapes.ring(RADIUS - 0.03, RADIUS + 0.05), Stoff.paint(Color("6f4529"), "holz", 0.8))
 		seam.rotation.x = PI / 2.0
+	elif tomato:
+		Shapes.add(_ball, Shapes.ball(RADIUS), Stoff.paint(Color("d8402f"), "keramik", 1.2, 0.35))
+		for i in 5:
+			var leaf := Shapes.add(_ball, Shapes.box(Vector3(0.12, 0.04, 0.42)), Shapes.paint(Color("4f9a5c")), Vector3(sin(i * TAU / 5.0) * 0.2, RADIUS - 0.02, cos(i * TAU / 5.0) * 0.2))
+			leaf.rotation.y = i * TAU / 5.0
 	else:
 		Shapes.add(_ball, Shapes.ball(RADIUS), Stoff.paint(Color("6a7fd8"), "keramik", 1.2, 0.35))
 		for i in 3:

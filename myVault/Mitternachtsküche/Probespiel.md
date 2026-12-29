@@ -4,7 +4,7 @@ status: offen
 ---
 # Probespiel
 
-**Start:** Doppelklick auf `Mitternachtsküche starten.cmd` im Ordner `newGame`. Im Hauptmenü „Neues Spiel“ wählen. Beide drücken Springen, um mitzumachen, danach noch einmal zum Loslegen.
+**Start:** Doppelklick auf `Mitternachtskueche.exe` im Ordner `newGame/fertig/Mitternachtskueche`. Im Hauptmenü „Neues Spiel“ wählen. Beide drücken Springen, um mitzumachen, danach noch einmal zum Loslegen.
 
 | | Laufen | Springen | Kraft halten |
 |---|---|---|---|
@@ -28,6 +28,9 @@ Greifen: Person 1 `G`, Person 2 `,`. Hilfe rufen: Person 1 `R`, Person 2 `M`. Es
 - [ ] Ist die Flucht an der Herdkante spannend oder stressig?
 - [ ] Waren die drei Phasen beim Toaster verständlich?
 - [ ] Passen Musik und Lautstärke?
+- [ ] Ist der Eiswind gutes Teamwork oder nur lästig?
+- [ ] Sind Gleitblock und Gleichschritt zu schwer?
+- [ ] War beim Frostbart klar, wie man übers Salzwasser kommt?
 
 ## Notizen
 **Erstes Probespiel, 27.12.2026:** Unklar, was zu tun ist, und kein Weg nach oben gefunden. Beide sollen sich gegenseitig brauchen. Daraufhin geändert: Hinweise im Bild, Dampf und Stufen als gegenseitige Hilfe.

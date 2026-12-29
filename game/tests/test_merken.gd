@@ -78,8 +78,7 @@ func test_old_saves_move_on() -> void:
 
 
 func test_pace() -> void:
-	check(Pace.wanted(1.0, 15.0, 15.0) < 0.95, "zu langsam: gröber")
-	check(Pace.wanted(1.0, 11.0, 18.0) < 1.0, "auch bei einem einzelnen Ausreißer")
-	check_eq(Pace.wanted(0.8, 9.0, 9.0), 0.8, "passt: bleibt")
-	check(Pace.wanted(0.8, 7.0, 7.0) > 0.8, "Luft: feiner")
-	check(Pace.wanted(0.5, 40.0, 40.0) >= Pace.LOWEST and Pace.wanted(1.0, 2.0, 2.0) <= 1.0, "Grenzen")
+	check(Pace.wanted(1.0, 15.0) < 0.8, "zu langsam: gleich in einem Schritt grob genug")
+	check_eq(Pace.wanted(0.8, 9.0), 0.8, "passt: bleibt")
+	check(Pace.wanted(0.8, 6.5) > 0.8, "Luft: feiner")
+	check(Pace.wanted(0.5, 40.0) >= Pace.LOWEST and Pace.wanted(1.0, 2.0) <= 1.0, "Grenzen")

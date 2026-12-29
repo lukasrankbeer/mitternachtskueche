@@ -8,6 +8,9 @@ const TEXTS := {
 	"3": ["Butter\nweich stellen\nfür Sonntag", "Die Nüsse\nrollen schon\nwieder weg"],
 	"4": ["Filmabend\num acht!\nPopcorn: ich", "Murmeln\ngefunden.\nIn der Suppe."],
 	"5": ["Schrank klemmt.\nEinfach\nabwarten!", "Der Vogel\nmacht mich\nWAHNSINNIG"],
+	"8": ["Milch ist\nLEER.\nWer war das?!", "Tür zu!\nEs zieht!"],
+	"9": ["Gemüse\nessen!\n(morgen)", "Tomaten\nrollen weg.\nSchon wieder."],
+	"10": ["Eis für\nSonntag.\nFINGER WEG", "Abtauen!\n(seit 2019)"],
 	"6": ["Herd aus?\nHerd aus??\nHERD AUS???", "Toaster\nNICHT\nwecken!!"],
 }
 

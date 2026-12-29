@@ -12,6 +12,8 @@ const S := Reaction.State
 
 @export var title := ""
 @export var song := "nacht"
+## Kühlschrank statt Küche: Eiszapfen und Milchtüten statt Kräutern und Tüchern.
+@export var cold := false
 
 ## So lange ohne Fortschritt, dann sagt der Hinweis, wie es geht. Vorher steht nur da, was zu sehen ist.
 var help_after := 18.0
@@ -20,6 +22,9 @@ var sights: Array = []
 var checkpoint := 0
 var _stuck := 0.0
 var _way := 0.0
+## Spielzeit in diesem Abschnitt. Nur wer vorn beginnt, bekommt eine Bestzeit.
+var play_time := 0.0
+var _timed := true
 var _helping := false
 var _done_age := -1.0
 var stars: Array[Node] = []
@@ -60,6 +65,7 @@ func _ready() -> void:
 	_set_up_duck()
 	_set_up_growth()
 	add_to_group("ears")
+	_timed = not _is_current() or Game.start_point == 0
 	go_to_checkpoint(mini(Game.start_point, _spots.size() - 1) if _is_current() else 0)
 	_show_title()
 
@@ -90,6 +96,8 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	if not is_done():
+		play_time += delta
 	_rules(delta)
 	_watch_progress(delta)
 	while checkpoint + 1 < _spots.size() and _both_stand_past(_spots[checkpoint + 1].position.z + CHECKPOINT_AHEAD):
@@ -107,11 +115,21 @@ func _physics_process(delta: float) -> void:
 		_done_label.text = "Geschafft!"
 		if not stars.is_empty():
 			_done_label.text += "\nSternenzucker %d von %d" % [stars_taken(), stars.size()]
+		_done_label.text += _time_text()
+		# Darüber bleibt Platz für die Tafel beim Stufenaufstieg.
+		_done_label.offset_top = 190.0
 		_done_label.show()
 		earn("abschnitt", Growth.LEVEL)
 		Sfx.play("geschafft")
 		_celebrate()
 		finished.emit()
+
+
+func _time_text() -> String:
+	if not _timed:
+		return ""
+	var best := _is_current() and Game.store_time(Game.current, play_time)
+	return "\nZeit %s%s" % [Game.clock(play_time), "  ·  Bestzeit!" if best else ""]
 
 
 ## Kommen beide zusammen voran, brauchen sie keine Hilfe. Gegebene Hilfe bleibt ein Stück lang stehen.
@@ -352,7 +370,7 @@ func _show_title() -> void:
 		return
 	var label := _done_label.duplicate() as Label
 	label.unique_name_in_owner = false
-	label.text = title
+	label.text = ("Gebiet 2: Der Kühlschrank\n" if scene_file_path.ends_with("tuerfach.tscn") else "") + title
 	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	label.add_theme_font_size_override("font_size", 90)
 	label.offset_top = 60.0
@@ -396,6 +414,8 @@ func _on_menu_chosen(action: StringName) -> void:
 			session.swap_kinds()
 			Lobby.toggle_kind(session.players[0].input)
 		&"restart":
+			play_time = 0.0
+			_timed = true
 			go_to_checkpoint(0)
 			_save_point()
 		&"title":

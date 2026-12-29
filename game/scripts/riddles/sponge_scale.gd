@@ -3,12 +3,13 @@ extends Riddle
 ## Schwammwaage: Gefroren wiegt ein Schwamm so viel, wie Punkte darauf sind, trocken nichts. Nass schwankt er.
 
 const PLACES := [-4.5, -1.5, 1.5, 4.5]
-const WEIGHTS := [2, 4, 1, 3]
-const WANTED := 5
 const CALM := 0.9
 
 enum Sponge { WET, DRY, FROZEN }
 
+## Punkte auf den Schwämmen und das Ziel. Beides ist jedes Mal anders.
+var weights: Array[int] = [2, 4, 1, 3]
+var wanted := 5
 var sponges: Array[RiddlePart] = []
 var states: Array[Sponge] = [Sponge.WET, Sponge.WET, Sponge.WET, Sponge.WET]
 var _models: Array[Node3D] = []
@@ -27,14 +28,23 @@ func hints() -> Array:
 	return [
 		["Nasse Schwämme schwanken nur. Was passiert mit einem, wenn du ihn trocknest?", "Nasse Schwämme schwanken nur. Was passiert mit einem, wenn du ihn einfrierst?"],
 		["Trocken wiegt ein Schwamm nichts mehr. Gefroren wiegt er so viel, wie Punkte darauf sind.", "Gefroren wiegt ein Schwamm so viel, wie Punkte darauf sind. Trocken wiegt er nichts."],
-		["Die gefrorenen Punkte müssen zusammen 5 ergeben. Trockne alle anderen mit {kraft}.", "Friere zum Beispiel die Schwämme mit 2 und 3 Punkten ein ({kraft}). Funke trocknet die anderen."],
+		["Die gefrorenen Punkte müssen zusammen %d ergeben. Trockne alle anderen mit {kraft}." % wanted, "Friere zum Beispiel die Schwämme mit %s Punkten ein ({kraft}). Funke trocknet die anderen." % " und ".join(solution().map(func(i: int) -> String: return str(weights[i])))],
 	]
+
+
+## Zwei Schwämme, die zusammen genau passen.
+func solution() -> Array:
+	for a in 4:
+		for b in range(a + 1, 4):
+			if weights[a] + weights[b] == wanted:
+				return [a, b]
+	return []
 
 
 func weight() -> int:
 	var sum := 0
 	for i in 4:
-		sum += WEIGHTS[i] if states[i] == Sponge.FROZEN else 0
+		sum += weights[i] if states[i] == Sponge.FROZEN else 0
 	return sum
 
 
@@ -43,6 +53,12 @@ func is_settled() -> bool:
 
 
 func _build() -> void:
+	for i in 4:
+		var other := _random.randi_range(i, 3)
+		var kept := weights[i]
+		weights[i] = weights[other]
+		weights[other] = kept
+	wanted = _random.randi_range(4, 6)
 	var tray := Stoff.paint(Color("8d93b8"), "metall", 1.6, 0.7, 0.5)
 	Shapes.add(self, Shapes.box(Vector3(11.6, 0.12, 2.4)), tray, Vector3(0, 0.05, 5.0))
 	for i in 4:
@@ -55,8 +71,8 @@ func _build() -> void:
 		paint.uv1_triplanar = true
 		paint.uv1_scale = Vector3.ONE * 0.8
 		Shapes.add(model, Shapes.box(Vector3(1.7, 0.85, 1.4)), paint, Vector3(0, 0.45, 0))
-		for dot: int in WEIGHTS[i]:
-			var many: int = WEIGHTS[i]
+		for dot: int in weights[i]:
+			var many := weights[i]
 			var at := Vector3((dot - (many - 1) / 2.0) * 0.36, 0.89, 0.2)
 			var mark := Shapes.add(model, Shapes.ball(0.13), Shapes.paint(Color("4a1f5c"), 0.5), at)
 			mark.scale.y = 0.3
@@ -71,7 +87,7 @@ func _build() -> void:
 	Shapes.add(dial, Shapes.ring(1.95, 2.12), tray).rotation.x = PI / 2.0
 	for i in 11:
 		var turn := _angle(i)
-		var good := i == WANTED
+		var good := i == wanted
 		var mark := Shapes.add(dial, Shapes.box(Vector3(0.34 if good else 0.07, 0.5 if good else 0.26, 0.03)),
 			Shapes.paint(Color("57c97a") if good else Color("3a2a55"), 0.5, 0.9 if good else 0.0), Vector3(-sin(turn), cos(turn), 0) * 1.6 + Vector3(0, 0, 0.07))
 		mark.rotation.z = turn
@@ -119,11 +135,11 @@ func _work(delta: float) -> void:
 	var goal_value := float(weight())
 	for i in 4:
 		if states[i] == Sponge.WET:
-			goal_value += WEIGHTS[i] * (0.5 + 0.5 * sin(time * 2.3 + i * 1.7))
+			goal_value += weights[i] * (0.5 + 0.5 * sin(time * 2.3 + i * 1.7))
 			_models[i].scale.y = 1.0 + 0.05 * sin(time * 4.0 + i)
 	_shown = lerpf(_shown, goal_value, 1.0 - exp(-5.0 * delta))
 	_hand.rotation.z = _angle(clampf(_shown, -0.5, 10.5))
 	_text.text = str(weight()) if is_settled() else "?"
-	_calm = _calm + delta if is_settled() and weight() == WANTED else 0.0
+	_calm = _calm + delta if is_settled() and weight() == wanted else 0.0
 	if _calm > CALM:
 		solve()

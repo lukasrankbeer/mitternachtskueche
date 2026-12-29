@@ -48,6 +48,8 @@ const COLORS := {
 @export var remelt_time := 0.0
 ## So lange hält Eis oder eine abgekühlte Platte. 0: wie üblich.
 @export var hold_time := 0.0
+## Nur Wasser: andere Farbe, zum Beispiel Milch.
+@export var tint := Color.TRANSPARENT
 
 var reaction: Reaction
 var _flowed := false
@@ -293,7 +295,8 @@ func _refresh() -> void:
 	_mesh.visible = state not in GONE
 	var is_cheese := cheese and kind == Reaction.Kind.BUTTER
 	_material.set_shader_parameter("size", drawn)
-	var next := {"color": CHEESE if is_cheese else COLORS[state], "look": LOOKS.get(state, 0), "alpha": SEE_THROUGH.get(state, 1.0)}
+	var tinted := tint.a > 0.0 and state == Reaction.State.WATER
+	var next := {"color": CHEESE if is_cheese else tint if tinted else COLORS[state], "look": LOOKS.get(state, 0), "alpha": SEE_THROUGH.get(state, 1.0)}
 	for part: String in next:
 		_material.set_shader_parameter("old_" + part, _shown.get(part, next[part]))
 		_material.set_shader_parameter(part, next[part])

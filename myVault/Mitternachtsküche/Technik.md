@@ -45,6 +45,16 @@ Intel i7-4790, 16 GB RAM, GTX 1060 mit 6 GB, Windows 10. Ziel: 60 Bilder pro Sek
 - Effekseer: `tools/effekseer/Effekseer1.80.8Win/Tool/Effekseer.exe`
 - Material Maker: `tools/material-maker/material_maker_1_8_windows/material_maker.exe`
 
+## Fertiges Spiel bauen
+`bash bauen.sh` schreibt nach `fertig/Mitternachtskueche/`: exe, Daten, Effekseer-Bibliothek, Lieder und Anleitung. Es braucht die Godot-Vorlagen in `tools/vorlagen/windows/`.
+- In der exe gibt es keinen Projektordner: Dateien mit `ResourceLoader.list_directory` auflisten, nicht mit `DirAccess`.
+- Eigene Lieder liegen neben der exe im Ordner `musik`.
+- `Mitternachtskueche.exe -- abschnitt=8` startet direkt Abschnitt 8.
+- Spielstände: `%APPDATA%/Godot/app_userdata/`, dieselben wie beim Start aus dem Projekt.
+
+## Ruckler
+Gemessen wird ohne Bildschirmtakt die Rechenzeit jedes Bildes, sonst stören andere offene Programme die Messung. Ergebnis am 29.12.2026: im Mittel gut 100 Bilder je Sekunde möglich. Im Stillstand gibt es keinen Ruckler mehr, beim Spielen kommen etwa 3 von 5000 Bildern zu spät, meist wenn eine Tür aufgeht. Die früheren Ruckler kamen vom ständigen Wechsel der Bildschärfe und von Dingen, die zum ersten Mal gezeichnet wurden. `pace.gd` fliegt darum beim Laden unter einer Blende einmal den ganzen Weg ab und hält Staub und Stufenschmuck bereit. Diese Sachen müssen im Baum bleiben, sonst vergisst Godot ihre Darstellung wieder.
+
 ## Tests
 Alle Tests: `bash test.sh` im Ordner `newGame`.
 
@@ -52,7 +62,7 @@ Automatische Spieler spielen jeden Abschnitt und das ganze Spiel über echte Ein
 Texturen und Masken neu rechnen: Aufruf steht oben in `tools_src/texturen/backen.gd`. Abschnitte neu schreiben: `python tools_src/abschnitte.py` (Änderungen an Abschnitten dort machen, nicht in der Szene).
 Effekte neu bauen: `python tools_src/effekte.py`. Farben müssen dort ganze Zahlen sein, sonst bleibt alles unsichtbar. Das Skript startet Effekseer nacheinander: Mehrere zugleich schreiben beim Beenden dieselbe `config.option.xml`, dann erscheint ein Fehlerfenster.
 Rätselräume liegen in `game/scripts/riddles/`, gemeinsame Regeln in `riddle.gd`. Stufen und Fähigkeiten stehen in `game/scripts/player/growth.gd`, das Aussehen in `game/scripts/look/finery.gd`.
-Bildrate: `game/scripts/world/pace.gd` misst die Rechenzeit der Grafikkarte und rechnet das 3D-Bild bei Bedarf gröber (50 bis 100 %). Texte bleiben scharf. Geräusche und Effekte werden beim Laden vorbereitet.
+Bildrate: `game/scripts/world/pace.gd` misst die Rechenzeit der Grafikkarte und rechnet das 3D-Bild bei Bedarf gröber (50 bis 100 %). Jeder Wechsel kostet selbst ein bis zwei Bilder. Im Spiel wird es darum nur im Notfall gröber, in einem Schritt, und feiner erst beim Laden des nächsten Abschnitts. Texte bleiben scharf. Geräusche und Effekte werden beim Laden vorbereitet.
 Eigene Lieder: Datei nach `game/sound/musik/` legen, Namen und Prompts in [[Musik-Prompts]].
 Musik und Geräusche: `python tools_src/klang.py` erzeugt alles neu in `game/sound/`.
 

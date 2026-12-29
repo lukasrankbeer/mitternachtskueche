@@ -9,6 +9,11 @@ const STAINS := [
 	["mehl", Color(0.95, 0.92, 1.0, 0.55), 3.4], ["kruemel", Color(0.85, 0.62, 0.36, 1.0), 2.2],
 	["risse", Color(0.06, 0.03, 0.12, 0.7), 2.4], ["kruemel", Color(0.95, 0.93, 1.0, 1.0), 1.8],
 ]
+## Im Kühlschrank liegen Reif und Eisrisse statt Krümeln und Kaffee.
+const FROST := [
+	["mehl", Color(0.8, 0.92, 1.0, 0.4), 3.4], ["risse", Color(0.8, 0.95, 1.0, 0.55), 2.8],
+	["mehl", Color(0.7, 0.88, 1.0, 0.32), 3.0], ["spritzer", Color(0.75, 0.92, 1.0, 0.4), 1.8],
+]
 
 var crumbs: Crumbs
 var _random := RandomNumberGenerator.new()
@@ -71,12 +76,19 @@ func _is_free(at: Vector3, room_needed: float) -> bool:
 			and absf(at.x - b.position.x) < b.size.x / 2.0 + room_needed and absf(at.z - b.position.z) < b.size.z / 2.0 + room_needed)
 
 
+## Rätselfelder im Kühlschrank bleiben frei, sonst verdeckt der Reif die Zeichen.
+func _in_riddle(at: Vector3) -> bool:
+	return get_tree().get_nodes_in_group("riddles").any(func(r: Riddle) -> bool:
+		return at.z > r.global_position.z and at.z < r.global_position.z + r.length)
+
+
 func _dirty(block: Block) -> void:
 	var area := block.size.x * block.size.z
 	for i in int(area / 13.0):
-		var stain: Array = STAINS[_random.randi() % STAINS.size()]
+		var stains: Array = FROST if _room.cold else STAINS
+		var stain: Array = stains[_random.randi() % stains.size()]
 		var at := block.position + Vector3(_random.randf_range(-0.46, 0.46) * block.size.x, 0, _random.randf_range(-0.42, 0.42) * block.size.z)
-		if not _is_free(at, 0.6):
+		if not _is_free(at, 0.6) or _room.cold and _in_riddle(at):
 			continue
 		var decal := Decal.new()
 		var wide: float = stain[2] * _random.randf_range(0.6, 1.1)
@@ -91,7 +103,7 @@ func _dirty(block: Block) -> void:
 		add_child(decal)
 	for i in int(area / 16.0):
 		var at := block.position + Vector3(_random.randf_range(-0.45, 0.45) * block.size.x, 0, _random.randf_range(-0.4, 0.4) * block.size.z)
-		if _is_free(at, 0.5):
+		if _is_free(at, 0.5) and not (_room.cold and _in_riddle(at)):
 			crumbs.add(at, _random.randi() % 3)
 
 
@@ -108,6 +120,10 @@ func _hang_on(wall: Block) -> void:
 		if _surprise(wall, front, z, slot):
 			z -= _random.randf_range(2.6, 3.4)
 			continue
+		if _room.cold:
+			_groceries(Vector3(wall.position.x, top, z))
+			z -= _random.randf_range(3.0, 4.6)
+			continue
 		match _random.randi() % 4:
 			0:
 				_herbs(Vector3(wall.position.x, top, z))
@@ -120,6 +136,9 @@ func _hang_on(wall: Block) -> void:
 				_herbs(Vector3(wall.position.x, top, z))
 				_ladle(Vector3(front + 0.22, top - 0.35, z - 0.9))
 		z -= _random.randf_range(2.6, 4.2)
+	if _room.cold:
+		_icicles(front, top, from, wall.size.z)
+		return
 	var web := Shapes.add(self, _quad(1.5), _cutout("spinnennetz", Color(0.85, 0.85, 1.0, 0.55)), Vector3(front + 0.02, top - 0.78, from - 0.78))
 	web.rotation.y = PI / 2.0
 	web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -128,7 +147,7 @@ func _hang_on(wall: Block) -> void:
 ## Zettel, Uhr, Kerzen und die Maus haben feste Plätze, damit jeder Abschnitt seine Überraschungen hat.
 func _surprise(wall: Block, front: float, z: float, slot: int) -> bool:
 	var low := wall.position.y - 2.5
-	var notes: Array = Note.TEXTS.get(_room.title.left(1), [])
+	var notes: Array = Note.TEXTS.get(_room.title.get_slice(" ", 0), [])
 	if notes.is_empty():
 		return false
 	if slot == 1 and _walls in [1, 5]:
@@ -150,7 +169,10 @@ func _surprise(wall: Block, front: float, z: float, slot: int) -> bool:
 		add_child(mouse)
 		return true
 	if slot == 2 or slot == 1 and _walls % 2 == 0:
-		_candle(_spot(wall, front + 0.55, low, z, 0.5))
+		if _room.cold:
+			_groceries(Vector3(wall.position.x, wall.position.y, z))
+		else:
+			_candle(_spot(wall, front + 0.55, low, z, 0.5))
 		return true
 	return false
 
@@ -183,6 +205,34 @@ func _candle(at: Vector3) -> void:
 	candle.tall = _random.randf_range(0.5, 0.95)
 	candle.position = at
 	add_child(candle)
+
+
+## Vorräte oben auf der Kante.
+func _groceries(at: Vector3) -> void:
+	var item := Prop.new()
+	item.shape = [Prop.Shape.MILK, Prop.Shape.BOTTLE, Prop.Shape.EGGS, Prop.Shape.BOTTLE][_random.randi() % 4]
+	item.color = [Color("5fae6e"), Color("c9803a"), Color("7a6fd0")][_random.randi() % 3]
+	item.size = 0.5 if item.shape == Prop.Shape.EGGS else 0.62
+	item.position = at
+	item.rotation.y = PI / 2.0 + _random.randf_range(-0.2, 0.2) if item.shape == Prop.Shape.EGGS else _random.randf() * TAU
+	add_child(item)
+
+
+## Eine Reihe Eiszapfen an der Oberkante, als ein einziges Netz gezeichnet.
+func _icicles(front: float, top: float, from: float, long: float) -> void:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = Shapes.tube(0.13, 0.0, 1.0)
+	(many.mesh as CylinderMesh).radial_segments = 7
+	many.instance_count = maxi(int(long * 2.6), 1)
+	for i in many.instance_count:
+		var size := _random.randf_range(0.25, 1.15)
+		many.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(0.7 + size * 0.5, size, 0.7 + size * 0.5)), Vector3(front + 0.06, top - 0.02 - size / 2.0, from - (i + _random.randf()) * long / many.instance_count)))
+	var row := MultiMeshInstance3D.new()
+	row.multimesh = many
+	row.material_override = Shapes.paint(Color(0.75, 0.93, 1.0, 0.8), 0.05, 0.25)
+	row.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(row)
 
 
 func _herbs(at: Vector3) -> void:
@@ -242,7 +292,7 @@ func _kitchen(low: float, high: float, width: float) -> void:
 	var long := high - low
 	var middle := (high + low) / 2.0
 	var ground := Block.make(Vector3(110, 1, long + 70.0), Vector3(20, FLOOR_Y, middle))
-	ground.color = Color("6a5794")
+	ground.color = Color("5a76a8") if _room.cold else Color("6a5794")
 	ground.pattern = 1
 	add_child(ground)
 	ground.collision_layer = 0
@@ -255,19 +305,33 @@ func _kitchen(low: float, high: float, width: float) -> void:
 		for i in parts:
 			var middle_z := block.position.z + block.size.z / 2.0 - deep * (i + 0.5)
 			var door := Block.make(Vector3(width - 1.2, under - FLOOR_Y, deep - 0.15), Vector3(0, under, middle_z))
-			door.color = Color("4d3a78")
+			door.color = Color("4a6496") if _room.cold else Color("4d3a78")
 			add_child(door)
 			door.collision_layer = 0
 			Shapes.add(self, Shapes.ball(0.28), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.7, 0.6), Vector3(width / 2.0 - 0.5, under - 2.0, middle_z))
 	for i in int(long / 30.0) + 1:
 		var spot := Vector3(17.0 + _random.randf_range(0, 5), 0, high - 14.0 - i * 30.0)
-		_chair(spot)
+		if _room.cold:
+			_shelf_below(spot)
+		else:
+			_chair(spot)
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(spot.x + 6.0, FLOOR_Y + 9.0, spot.z - 9.0)
-		lamp.light_color = Color("ff9a55")
+		lamp.light_color = Color("bfe0ff") if _room.cold else Color("ff9a55")
 		lamp.light_energy = 6.0
 		lamp.omni_range = 26.0
 		add_child(lamp)
+
+
+## Tiefer liegende Gitterböden mit großen Vorräten.
+func _shelf_below(at: Vector3) -> void:
+	for part: Array in [[Prop.Shape.RACK, Vector3(-2, -6.5, 0), 3.0], [Prop.Shape.MILK, Vector3(-5, -6.4, 1.0), 1.9], [Prop.Shape.BOTTLE, Vector3(0.5, -6.4, -2.0), 1.9], [Prop.Shape.CARROT, Vector3(-1.0, -6.4, 2.6), 1.5]]:
+		var item := Prop.new()
+		item.shape = part[0]
+		item.color = Color("5fae6e")
+		item.size = part[2]
+		item.position = Vector3(at.x, 0, at.z) + part[1]
+		add_child(item)
 
 
 func _chair(at: Vector3) -> void:
@@ -289,10 +353,21 @@ func _moonlight(low: float, high: float) -> void:
 	var z := high - 9.0
 	while z > low + 2.0:
 		var height := _floor_at(z)
-		Mood.window_light(self, Vector3(-15, height + 15.0, z + 5.0), Vector3(0.5, height, z))
+		var light := Mood.window_light(self, Vector3(-15, height + 15.0, z + 5.0), Vector3(0.5, height, z))
+		if _room.cold:
+			light.light_color = Color("e6f4ff")
+			light.light_energy = 13.0
 		z -= 21.0
 	var end := _room.get_node_or_null("World/Blocks/WandEnde") as Block
-	if end != null:
+	if end != null and _room.cold:
+		var man := Snowman.new()
+		man.position = Vector3(5.0, end.position.y - 2.5, end.position.z + 1.6)
+		man.rotation.y = -0.35
+		add_child(man)
+		var stop := Block.make(Vector3(1.8, 2.4, 1.6), man.position + Vector3.UP * 2.4)
+		stop.invisible = true
+		add_child(stop)
+	elif end != null:
 		var cat := Cat.new()
 		cat.position = Vector3(4.9, end.position.y - 2.5, end.position.z + 1.6)
 		cat.rotation.y = -0.35

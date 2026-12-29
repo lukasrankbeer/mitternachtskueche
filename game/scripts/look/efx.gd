@@ -9,7 +9,7 @@ const LIFE := 4.0
 ## Alles vorab laden, damit der erste Treffer nicht ruckelt. Wer das aufruft, behält die Liste.
 static func all() -> Array[Resource]:
 	var effects: Array[Resource] = []
-	for file in DirAccess.get_files_at("res://effects/"):
+	for file in ResourceLoader.list_directory("res://effects/"):
 		if file.ends_with(".efkefc"):
 			effects.append(load("res://effects/" + file))
 	return effects

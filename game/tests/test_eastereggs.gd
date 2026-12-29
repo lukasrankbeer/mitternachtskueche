@@ -14,6 +14,8 @@ func test_every_level_hides_one_reachable_duck() -> void:
 		await _level(Game.LEVELS[i])
 		if room.get("toaster") != null:
 			room.toaster.active = false
+		if room.get("boss") != null:
+			room.boss.active = false
 		var ducks := get_tree().get_nodes_in_group("ducks")
 		check_eq(ducks.size(), 1, Game.LEVELS[i])
 		var duck: Duck = ducks[0]

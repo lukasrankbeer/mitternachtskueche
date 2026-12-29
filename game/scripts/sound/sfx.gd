@@ -9,7 +9,8 @@ const OVERLAP := 2.4
 ## Eigene Lieder sind lauter gemischt als die eingebauten. So bleiben Kuckuck, Töne und Hinweise gut hörbar.
 const OWN_VOLUME := -5.0
 ## Eigene Lieder: zuckerdose, glas, butterdose, popcorn, vorratsschrank, herdkante, toaster, titel, abspann als ogg, mp3 oder wav.
-static var own_folder := "res://sound/musik"
+## Im fertigen Spiel liegen sie im Ordner "musik" neben der exe und lassen sich dort austauschen.
+static var own_folder := OS.get_executable_path().get_base_dir() + "/musik" if OS.has_feature("template") else "res://sound/musik"
 
 static var _node: Sfx
 ## Einmal geladene Geräusche bleiben im Speicher, sonst ruckelt es beim Abspielen.

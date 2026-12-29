@@ -7,27 +7,39 @@ const PRACTICE := -1
 const STARS := 10
 const LEVELS: Array[String] = [
 	"zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante", "toaster",
+	"tuerfach", "gemuesefach", "eisschale", "eisfach",
 ]
 const TITLES: Array[String] = [
 	"Zuckerdose", "Übergelaufenes Glas", "Butterdose", "Popcornschüssel", "Der Vorratsschrank", "Herdkante", "Der Toaster",
+	"Das Türfach", "Das Gemüsefach", "Die Eiswürfelschale", "Der Frostbart",
 ]
+## Nummer des Toasters. Danach beginnt der Kühlschrank.
+const TOASTER := 6
 
 static var current := 0
 ## Kontrollpunkt, an dem der nächste Abschnitt beginnt.
 static var start_point := 0
 ## Beim nächsten Start beginnt auch das Sammeln von vorn.
 static var _fresh := false
+## Der Startparameter gilt nur einmal, danach führt das Hauptmenü ins Hauptmenü.
+static var jumped := false
 
 
-## Der Vorratsschrank kam später dazu. In älteren Spielständen rückt alles ab Abschnitt 5 eins weiter.
+## Bringt ältere Spielstände auf den neuen Stand.
 static func upgrade_save() -> void:
-	if Settings.value("spiel", "fassung", 1) >= 2:
+	var version: int = Settings.value("spiel", "fassung", 1)
+	if version >= 3:
 		return
-	for key: String in ["offen", "aktuell"]:
-		var number: int = Settings.value("spiel", key, -1)
-		if number >= 4:
-			Settings.store("spiel", key, number + 1)
-	Settings.store("spiel", "fassung", 2)
+	# Der Vorratsschrank kam später dazu: Alles ab Abschnitt 5 rückt eins weiter.
+	if version < 2:
+		for key: String in ["offen", "aktuell"]:
+			var number: int = Settings.value("spiel", key, -1)
+			if number >= 4:
+				Settings.store("spiel", key, number + 1)
+	# Wer den Toaster schon besiegt hat, darf gleich in den Kühlschrank.
+	if Settings.value("spiel", "geschafft", false) and Settings.value("spiel", "offen", 0) <= TOASTER:
+		Settings.store("spiel", "offen", TOASTER + 1)
+	Settings.store("spiel", "fassung", 3)
 
 
 static func unlocked() -> int:
@@ -79,6 +91,23 @@ static func stars_in(level: int) -> int:
 
 static func all_stars() -> int:
 	return range(LEVELS.size()).reduce(func(sum: int, i: int) -> int: return sum + stars_in(i), 0)
+
+
+## Beste Zeit in Sekunden für den ganzen Abschnitt am Stück. 0: noch keine.
+static func best_time(level: int) -> float:
+	return Settings.value("zeiten", LEVELS[level], 0.0) if level != PRACTICE else 0.0
+
+
+## Wahr, wenn die Zeit besser ist als alle davor.
+static func store_time(level: int, seconds: float) -> bool:
+	if level == PRACTICE or best_time(level) > 0.0 and seconds >= best_time(level):
+		return false
+	Settings.store("zeiten", LEVELS[level], snappedf(seconds, 0.01))
+	return true
+
+
+static func clock(seconds: float) -> String:
+	return "%d:%02d" % [int(seconds) / 60, int(seconds) % 60]
 
 
 static func scene_path() -> String:
