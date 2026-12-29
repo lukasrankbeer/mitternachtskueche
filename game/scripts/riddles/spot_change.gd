@@ -5,7 +5,7 @@ extends Riddle
 const COUNTS := [5, 6, 7]
 const Z := 3.6
 const KINDS := 9
-const COLORS := [Color("ff7f9e"), Color("ffd76a"), Color("7fe0c0"), Color("9ab8ff")]
+const COLORS := [Color("ff7f9e"), Color("ffd76a"), Color("7fe0c0"), Color("a7d5f2")]
 
 enum Phase { WAIT, LOOK, HIDE, ASK }
 
@@ -36,7 +36,7 @@ func hints() -> Array:
 
 
 func _build() -> void:
-	Shapes.add(self, Shapes.box(Vector3(12.6, 0.12, 2.0)), Stoff.paint(Color("8d93b8"), "metall", 1.6, 0.7, 0.5), Vector3(0, 0.05, Z))
+	Shapes.add(self, Shapes.box(Vector3(12.6, 0.12, 2.0)), Stoff.paint(Color("87a9be"), "metall", 1.6, 0.7, 0.5), Vector3(0, 0.05, Z))
 	for i in 7:
 		var part := RiddlePart.make(self, Vector3(0, 0.12, Z), Vector3(1.5, 0.4, 1.7), [H, C], 0.36)
 		together(part, pick.bind(i))
@@ -46,7 +46,7 @@ func _build() -> void:
 		spots.append(part)
 	_cloth = Node3D.new()
 	add_child(_cloth)
-	var linen := Stoff.paint(Color("b3445f"), "papier", 1.0, 1.4)
+	var linen := Stoff.paint(Color("b0381f"), "papier", 1.0, 1.4)
 	Shapes.add(_cloth, Shapes.box(Vector3(12.8, 1.9, 1.9)), linen, Vector3(0, 0.95, Z))
 	for i in 9:
 		Shapes.add(_cloth, Shapes.box(Vector3(0.5, 1.92, 1.92)), Stoff.paint(Color("e8d8e0"), "papier", 1.0, 1.4), Vector3((i - 4) * 1.5, 0.95, Z))
@@ -158,7 +158,7 @@ func _work(delta: float) -> void:
 	_text.text = {Phase.WAIT: "", Phase.LOOK: "Merken!  %d" % ceili(look_time() - _time), Phase.HIDE: "...", Phase.ASK: "Was ist anders?"}[phase]
 	for i in 3:
 		_lamps[i].emission_energy_multiplier = 1.6 if i < round_number else 0.05
-		_lamps[i].albedo_color = Color("ffd76a") if i < round_number else Color("3a2d5c")
+		_lamps[i].albedo_color = Color("ffd76a") if i < round_number else Color("582f26")
 
 
 func _after(_delta: float) -> void:
@@ -170,7 +170,7 @@ func _after(_delta: float) -> void:
 static func trinket(kind: int, color: Color) -> Node3D:
 	var thing := Node3D.new()
 	var skin := Stoff.paint(color, "keramik", 0.8, 0.8)
-	var dark := Stoff.paint(Color("5a4080"), "holz", 0.8)
+	var dark := Stoff.paint(Color("7a4536"), "holz", 0.8)
 	match kind:
 		0:  # Tasse
 			Shapes.add(thing, Shapes.tube(0.45, 0.36, 0.8), skin, Vector3(0, 0.4, 0))

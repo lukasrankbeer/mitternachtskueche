@@ -20,7 +20,7 @@ func _ready() -> void:
 	for i in 5:
 		Shapes.add(self, Shapes.ball(0.05), coal, Vector3((i - 2) * 0.13, 1.68 + absf(i - 2) * 0.045, 0.66))
 	Shapes.add(self, Shapes.tube(0.0, 0.1, 0.6), Stoff.paint(Color("e8813a"), "stein", 0.8), Vector3(0, 1.88, 0.9)).rotation.x = PI / 2.0
-	Shapes.add(self, Shapes.ring(0.5, 0.74), Stoff.paint(Color("c9506b"), "papier", 0.8), Vector3(0, 1.36, 0))
+	Shapes.add(self, Shapes.ring(0.5, 0.74), Stoff.paint(Color("c23b2a"), "papier", 0.8), Vector3(0, 1.36, 0))
 	_hat = Node3D.new()
 	_hat.position = Vector3(0, 2.42, 0)
 	add_child(_hat)

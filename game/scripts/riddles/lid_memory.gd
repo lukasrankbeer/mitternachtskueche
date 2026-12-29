@@ -4,7 +4,7 @@ extends Riddle
 ## Unter zwei Deckeln sitzt die Maus. Wer sie weckt, muss aufpassen: Sie vertauscht zwei Deckel.
 
 const SIGNS := ["stern", "herz", "note", "tropfen", "maus"]
-const COLORS := [Color("ffd76a"), Color("ff7f9e"), Color("b79bff"), Color("7fe0c0"), Color("cfc4e4")]
+const COLORS := [Color("ffd76a"), Color("ff7f9e"), Color("b2d4e8"), Color("7fe0c0"), Color("c6d8e2")]
 const MOUSE := 4
 const STAY := 5.0
 const LOOK := 1.3
@@ -41,11 +41,11 @@ func spot(number: int) -> Vector3:
 
 
 func _build() -> void:
-	var metal := Stoff.paint(Color("9aa0c8"), "metall", 1.2, 0.7, 0.6)
+	var metal := Stoff.paint(Color("9ab6c8"), "metall", 1.2, 0.7, 0.6)
 	for i in 10:
 		var lid := RiddlePart.make(self, spot(i), Vector3(1.6, 0.4, 1.6), [H, C])
 		lid.hit.connect(func(power: Reaction.Power) -> void: lift(i, 0 if power == H else 1))
-		Shapes.add(lid, Shapes.tube(0.86, 0.74, 0.08), Stoff.paint(Color("6f7fc0"), "keramik", 1.2), Vector3(0, 0.05, 0))
+		Shapes.add(lid, Shapes.tube(0.86, 0.74, 0.08), Stoff.paint(Color("6fa1c0"), "keramik", 1.2), Vector3(0, 0.05, 0))
 		var dish := Node3D.new()
 		lid.add_child(dish)
 		_dishes.append(dish)
@@ -53,7 +53,7 @@ func _build() -> void:
 		lid.add_child(cover)
 		var dome := Shapes.add(cover, Shapes.ball(0.72), metal, Vector3(0, 0.1, 0))
 		dome.scale.y = 0.55
-		Shapes.add(cover, Shapes.ball(0.13), Stoff.paint(Color("c9506b"), "keramik", 0.8), Vector3(0, 0.56, 0))
+		Shapes.add(cover, Shapes.ball(0.13), Stoff.paint(Color("c23b2a"), "keramik", 0.8), Vector3(0, 0.56, 0))
 		_covers.append(cover)
 		_lift.append(0.0)
 		lids.append(lid)
@@ -96,7 +96,7 @@ func _dress(number: int) -> void:
 
 static func mouse_model() -> Node3D:
 	var mouse := Node3D.new()
-	var fur := Stoff.paint(Color("9a8fb4"), "papier", 0.8)
+	var fur := Stoff.paint(Color("91a6b2"), "papier", 0.8)
 	var pink := Shapes.paint(Color("e79ab0"))
 	Shapes.add(mouse, Shapes.ball(0.34), fur, Vector3(0, 0.27, -0.1)).scale = Vector3(0.95, 0.85, 1.2)
 	Shapes.add(mouse, Shapes.ball(0.24), fur, Vector3(0, 0.36, 0.32))
@@ -193,4 +193,4 @@ func _animate(delta: float) -> void:
 	for i in 5:
 		var found := range(10).any(func(n: int) -> bool: return done[n] and signs[n] == i) or solved
 		_lamps[i].emission_energy_multiplier = 1.6 if found else 0.05
-		_lamps[i].albedo_color = COLORS[i] if found else Color("3a2d5c")
+		_lamps[i].albedo_color = COLORS[i] if found else Color("582f26")

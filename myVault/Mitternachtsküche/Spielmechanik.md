@@ -121,3 +121,11 @@ Kleine Dinge tragen, große schieben oder ziehen. Manche schwere Dinge bewegen s
 - Niemand wartet länger als etwa 10 s untätig.
 - Es kann nicht unlösbar werden: Verbrauchte Teile erscheinen neu.
 - Ein neues Ding wird zuerst an einer ungefährlichen Stelle gezeigt.
+
+## Bewegung und Gewicht
+- **Laufen:** kurzer Anlauf, Bremsweg, Rutschen beim Wenden. Eiswürfel ist schwerer: Er bremst länger und schiebt Funke mehr als umgekehrt.
+- **Springen:** kurz tippen ergibt einen kleinen Sprung, halten einen hohen (1,2). Oben schwebt man einen Moment, abwärts geht es schneller.
+- **Nachsicht:** 0,12 s nach der Kante und 0,12 s vor der Landung zählt der Sprung noch.
+- **Gegeneinander:** Die beiden sind Körper. Wer weiterläuft, gleitet am anderen vorbei, niemand versperrt den Weg.
+- **Lose Dinge:** Erbsen, Bohnen, Zucker, Nüsse und Korken haben eigenes Gewicht, prallen und klackern. Harte Landungen, Türen, Toasts und Schneebälle lassen sie hüpfen.
+- **Rest:** Kisten rutschen träge an und kippeln, Mais schaukelt beim Tragen, Eisschollen tauchen unter Gewicht ein, Ketten und Kellen schwingen mit. Nur zum Anschauen: Rätsel rechnen weiter mit festen Werten.

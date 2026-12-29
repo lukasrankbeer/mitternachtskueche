@@ -40,12 +40,17 @@ func _init() -> void:
 
 func _ready() -> void:
 	_paint.shader = load("res://scripts/ui/blende.gdshader")
+	_paint.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
+	for title: String in ["glut", "reif"]:
+		_paint.set_shader_parameter(title, Stoff.ton(title))
 	_sheet.material = _paint
 	_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_sheet.visible = false
 	add_child(_sheet)
 	_small = Ui.label("", 34, Ui.GOLD)
-	_big = Ui.label("", 96, Palette.MOON, true)
+	_big = Ui.burn(Ui.label("", 96, Palette.MOON, true))
+	# Die Zeile ist so breit wie das Bild, Feuer und Eis sollen sich aber im Wort treffen.
+	_big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_saying = Ui.label("", 30, Color(Palette.MOON, 0.75))
 	_words.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_words.alignment = BoxContainer.ALIGNMENT_CENTER

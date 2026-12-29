@@ -24,11 +24,21 @@ func _init() -> void:
 	_bar.step = 0.001
 	_bar.show_percentage = false
 	_bar.custom_minimum_size.y = 16.0
-	for part: Array in [["background", Color(Palette.NIGHT, 0.85)], ["fill", Color("ffd76a")]]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = part[1]
-		box.set_corner_radius_all(8)
-		_bar.add_theme_stylebox_override(part[0], box)
+	var trough := StyleBoxFlat.new()
+	trough.bg_color = Color(Palette.NIGHT, 0.85)
+	trough.border_color = Color("5a2418")
+	trough.set_border_width_all(2)
+	trough.set_corner_radius_all(8)
+	_bar.add_theme_stylebox_override("background", trough)
+	# Von Glut zu Eis: Beide wachsen gemeinsam.
+	var colors := Gradient.new()
+	colors.offsets = PackedFloat32Array([0.0, 0.45, 0.55, 1.0])
+	colors.colors = PackedColorArray([Color("e0330c"), Color("ffb23a"), Color("bfeeff"), Color("3f9fe0")])
+	var fill := StyleBoxTexture.new()
+	fill.texture = GradientTexture1D.new()
+	fill.texture.gradient = colors
+	fill.set_expand_margin_all(-3.0)
+	_bar.add_theme_stylebox_override("fill", fill)
 	add_child(_bar)
 
 
@@ -45,11 +55,11 @@ func announce(level: int) -> void:
 	if is_instance_valid(_board):
 		_board.queue_free()
 	_board = PanelContainer.new()
-	_board.add_theme_stylebox_override("panel", Ui.panel(Ui.GOLD, 0.94, 26))
+	Ui.frame(_board, Ui.BOTH, 26, 0.94, 0.9, 34.0)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)
 	_board.add_child(list)
-	list.add_child(Ui.label("Stufe %d!" % level, 60, Ui.GOLD, true))
+	list.add_child(Ui.burn(Ui.label("Stufe %d!" % level, 60, Ui.GOLD, true)))
 	for kind: Player.Kind in [Player.Kind.FUNKE, Player.Kind.EIS]:
 		_line(list, "%s ist jetzt %s" % [Tips.NAMES[kind], Growth.NAMES[kind][level - 1]], 34, Palette.HEAT if kind == Player.Kind.FUNKE else Palette.COLD)
 		_line(list, Growth.GIFTS[level - 1][kind], 30, Palette.MOON)

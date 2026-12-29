@@ -14,12 +14,19 @@ static func set_rich(on: bool) -> void:
 
 ## Spiegelungen und Umgebungslicht aus einem gedachten Küchenraum statt aus einer einzigen Farbe.
 static func reflect(env: Environment, cold := false) -> void:
+	# Alle Oberflächen fragen danach: verkohlte, glimmende Kanten oder Reif.
+	RenderingServer.global_shader_parameter_set(&"kaelte", 1.0 if cold else 0.0)
+	env.set_meta(&"kalt", cold)
+	if env.adjustment_enabled:
+		env.adjustment_color_correction = _grade(cold)
 	var sky := Sky.new()
 	var paint := ShaderMaterial.new()
 	paint.shader = load("res://scripts/look/himmel.gdshader")
 	if cold:
-		paint.set_shader_parameter("above", Color(0.36, 0.5, 0.72))
-		paint.set_shader_parameter("below", Color(0.07, 0.12, 0.22))
+		env.background_color = Color("0a1d2b")
+		env.volumetric_fog_emission = Color("0c2636")
+		paint.set_shader_parameter("above", Color(0.32, 0.56, 0.72))
+		paint.set_shader_parameter("below", Color(0.04, 0.13, 0.20))
 		paint.set_shader_parameter("lamp", Color(0.75, 0.9, 1.0))
 	sky.sky_material = paint
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
@@ -30,7 +37,7 @@ static func reflect(env: Environment, cold := false) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	# Unter der Arbeitsplatte liegt dunkler Dunst. So hebt sich der Weg klar vom Raum dahinter ab.
 	env.fog_enabled = true
-	env.fog_light_color = Color("142036") if cold else Color("170f2c")
+	env.fog_light_color = Color("0a2233") if cold else Color("2a100c")
 	env.fog_light_energy = 1.0
 	env.fog_density = 0.0
 	env.fog_sky_affect = 0.0
@@ -38,11 +45,13 @@ static func reflect(env: Environment, cold := false) -> void:
 	env.fog_height_density = 0.16
 
 
-## Schatten kippen leicht ins Blaue, Lichter ins Warme, wie in einem Film.
-static func _grade() -> GradientTexture1D:
+## Schatten kippen in der Küche ins Glutrote, im Kühlschrank ins Eisblaue, wie in einem Film.
+static func _grade(cold: bool) -> GradientTexture1D:
 	var ramp := Gradient.new()
 	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.6, 1.0])
-	ramp.colors = PackedColorArray([Color(0.004, 0.0, 0.03), Color(0.23, 0.225, 0.265), Color(0.615, 0.6, 0.595), Color(1.0, 0.985, 0.94)])
+	ramp.colors = PackedColorArray([Color(0.022, 0.008, 0.006), Color(0.307, 0.173, 0.144), Color(0.615, 0.6, 0.595), Color(1.0, 0.985, 0.94)])
+	if cold:
+		ramp.colors = PackedColorArray([Color(0.0, 0.012, 0.028), Color(0.165, 0.238, 0.288), Color(0.585, 0.612, 0.628), Color(0.965, 0.99, 1.0)])
 	var texture := GradientTexture1D.new()
 	texture.gradient = ramp
 	return texture
@@ -71,12 +80,12 @@ static func light(env: Environment) -> void:
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.06
-	env.adjustment_color_correction = _grade()
+	env.adjustment_color_correction = _grade(env.get_meta(&"kalt", false))
 	env.adjustment_saturation = 1.08
 	env.volumetric_fog_enabled = is_rich()
 	env.volumetric_fog_density = 0.008
-	env.volumetric_fog_albedo = Color("8a86b8")
-	env.volumetric_fog_emission = Color("1d1533")
+	env.volumetric_fog_albedo = Color("88a5b6")
+	env.volumetric_fog_emission = Color("0c2636") if env.get_meta(&"kalt", false) else Color("311611")
 	env.volumetric_fog_emission_energy = 0.12
 	env.volumetric_fog_length = 48.0
 	env.volumetric_fog_ambient_inject = 0.2
@@ -110,7 +119,7 @@ static func vignette(parent: Node) -> void:
 ## Mondlicht, das durch ein Fenster mit Zweigen davor fällt.
 static func window_light(parent: Node3D, from: Vector3, to: Vector3, energy := 26.0) -> SpotLight3D:
 	var spot := SpotLight3D.new()
-	spot.light_color = Color("cfd6ff")
+	spot.light_color = Color("d5ebf9")
 	spot.light_energy = energy
 	spot.light_projector = Stoff.mask("fensterlicht")
 	spot.shadow_enabled = true

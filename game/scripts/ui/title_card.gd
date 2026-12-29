@@ -18,11 +18,11 @@ static func show_on(hud: Node, small: String, big: String) -> TitleCard:
 	top.add_theme_constant_override("outline_size", 12)
 	card.add_child(top)
 	var name_label := Ui.label(big, 92, Palette.MOON, true)
-	name_label.add_theme_color_override("font_outline_color", Palette.NIGHT)
-	name_label.add_theme_constant_override("outline_size", 26)
+	Ui.burn(name_label, Ui.BOTH, 26)
 	card.add_child(name_label)
 	var line := ColorRect.new()
-	line.color = Ui.GOLD
+	line.color = Color.WHITE
+	Ui._shade(line, Ui.SCRIPT, {"cold": Ui.BOTH, "risse": Stoff.ton("reif")})
 	line.custom_minimum_size = Vector2(0, 5)
 	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card.add_child(line)

@@ -8,14 +8,31 @@ enum Kind { FUNKE, EIS }
 const VIEW_YAW := 0.0
 const SPEED := 5.0
 const DANGER_SPEED_FACTOR := 0.25
-const GRAVITY := 22.0
+const GRAVITY := 26.0
 const JUMP_HEIGHT := 1.2
 const LEDGE_HEIGHT := 1.0
 const PULL_UP_TIME := 0.25
-const COYOTE_TIME := 0.1
-const JUMP_BUFFER := 0.1
-const GRIP := 60.0
+const COYOTE_TIME := 0.12
+const JUMP_BUFFER := 0.12
+## Am Scheitel schwebt man kurz, danach geht es schneller hinunter als hinauf.
+const HANG_SPEED := 1.6
+const HANG := 0.5
+const FALL := 1.35
+const FALL_LIMIT := 18.0
+## Losgelassene Sprungtaste: der Sprung endet früher.
+const CUT := 2.6
+## Alles in Metern je Sekunde im Quadrat. Funke ist leicht und wendig, Eiswürfel schwer und rutschig.
+const RUN_UP := 30.0
+const BRAKE: Array[float] = [42.0, 26.0]
+const TURN: Array[float] = [52.0, 36.0]
+## Ein Treffer stößt zurück, wirft aber niemanden über die nächste Kante.
+const STUN_BRAKE := 48.0
+const AIR_GRIP := 24.0
+const AIR_DRAG := 16.0
 const ICE_GRIP := 9.0
+const WEIGHT: Array[float] = [0.7, 1.4]
+## So nah rempeln sich die beiden an.
+const BODY_REACH := 0.72
 const LIFT_SPEED := 5.0
 const RADIUS := 0.35
 
@@ -48,7 +65,15 @@ var guarded := 0.0
 ## So lange lädt der Schild noch.
 var shield_wait := 0.0
 
+## Bremst oder wendet gerade so hart, dass die Füße rutschen.
+var skidding := false
+
 var _air_time := 0.0
+var _own_jump := false
+var _wish := Vector3.ZERO
+## Solange jemand drückt, halten die Füße schlechter.
+var _pushed := 0.0
+var _bumped := 0.0
 var _jump_wish := 1.0
 var _pull_from := Vector3.ZERO
 var _pull_to := Vector3.ZERO
@@ -91,9 +116,15 @@ func place(at: Vector3) -> void:
 ## Wirft die Figur hoch, zum Beispiel wenn unter ihr Mais ploppt.
 func launch(height: float) -> void:
 	_pull_time = -1.0
-	velocity.y = sqrt(2.0 * GRAVITY * height)
+	velocity.y = _lift_off(height)
+	_own_jump = false
 	_air_time = 1.0
 	_jump_wish = 1.0
+
+
+## Anfangstempo für diese Höhe. Rechnet das Schweben am Scheitel mit ein.
+static func _lift_off(height: float) -> float:
+	return sqrt(maxf(2.0 * GRAVITY * height - HANG_SPEED * HANG_SPEED * (1.0 / HANG - 1.0), 1.0))
 
 
 func stun(seconds: float, push: Vector3) -> void:
@@ -185,8 +216,11 @@ func _walk(delta: float) -> void:
 		_jump_wish = 0.0 if jump_pressed else _jump_wish + delta
 
 	anchored = false
-	var grip := ICE_GRIP if on_ice and is_on_floor() else GRIP
-	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(wish, grip * delta)
+	_wish = wish
+	_shove(delta)
+	var flat := Vector3(velocity.x, 0, velocity.z)
+	skidding = is_on_floor() and flat.length() > 2.6 and wish.dot(flat) <= 0.0
+	flat = flat.move_toward(wish, _grip(flat, wish) * delta)
 	velocity.x = flat.x
 	velocity.z = flat.z
 
@@ -194,15 +228,72 @@ func _walk(delta: float) -> void:
 	if not is_nan(lift_to):
 		velocity.y = clampf((lift_to - global_position.y) * 10.0, -LIFT_SPEED, LIFT_SPEED)
 	else:
-		velocity.y -= GRAVITY * delta
+		velocity.y = maxf(velocity.y - _weight_now() * delta, -FALL_LIMIT)
 		if can_act and not in_danger and _jump_wish <= JUMP_BUFFER and _air_time <= COYOTE_TIME:
-			velocity.y = sqrt(2.0 * GRAVITY * JUMP_HEIGHT)
+			velocity.y = _lift_off(JUMP_HEIGHT)
 			Sfx.play("sprung", -8.0)
+			_own_jump = true
 			_jump_wish = 1.0
 			_air_time = 1.0
 	move_and_slide()
 	if can_act and wish.length() > 0.1 and is_on_wall() and get_wall_normal().dot(facing) < -0.5:
 		_try_pull_up()
+
+
+## Wie schnell die Füße das Tempo ändern können: Anlaufen, Bremsen und Wenden fühlen sich verschieden an.
+func _grip(flat: Vector3, wish: Vector3) -> float:
+	if stunned > 0.0:
+		return STUN_BRAKE
+	if not is_on_floor():
+		return AIR_GRIP if wish.length() > 0.1 else AIR_DRAG
+	if on_ice:
+		return ICE_GRIP
+	if wish.length() < 0.1:
+		return BRAKE[kind] * (0.25 if _pushed > 0.0 else 1.0)
+	return lerpf(TURN[kind], RUN_UP, clampf(0.5 + 0.5 * flat.normalized().dot(wish.normalized()), 0.0, 1.0)) if flat.length() > 0.5 else RUN_UP
+
+
+func _weight_now() -> float:
+	if is_on_floor():
+		_own_jump = false
+	if _own_jump and velocity.y > HANG_SPEED and input != null and not input.held(&"jump"):
+		return GRAVITY * CUT
+	if absf(velocity.y) <= HANG_SPEED and not is_on_floor():
+		return GRAVITY * HANG
+	return GRAVITY * (FALL if velocity.y < 0.0 else 1.0)
+
+
+## Die beiden sind Körper, keine Geister: Wer in den anderen läuft, schiebt ihn und wird selbst gebremst.
+## Der schwere Eiswürfel schiebt mehr, als er geschoben wird.
+func _shove(delta: float) -> void:
+	_bumped = maxf(_bumped - delta, 0.0)
+	_pushed = maxf(_pushed - delta, 0.0)
+	for other: Player in get_tree().get_nodes_in_group("players"):
+		if other == self or other.fallen or fallen or is_gliding() or other.is_gliding():
+			continue
+		var way := global_position - other.global_position
+		if absf(way.y) > 0.8:
+			continue
+		way.y = 0.0
+		var deep := BODY_REACH - way.length()
+		if deep <= 0.0:
+			continue
+		var out := way.normalized() if way.length() > 0.02 else Vector3.RIGHT * (1.0 if kind == Kind.EIS else -1.0)
+		var closing := maxf((other.velocity - velocity).slide(Vector3.UP).dot(out), 0.0)
+		if closing < 0.4 and velocity.slide(Vector3.UP).length() < 0.4:
+			continue
+		_pushed = 0.1
+		var share := WEIGHT[other.kind] / (WEIGHT[0] + WEIGHT[1])
+		velocity += out * (closing * share * 14.0 + deep * 60.0 * share) * delta
+		# Wer weiter will, gleitet seitlich vorbei. Beide weichen in dieselbe Drehrichtung aus und versperren sich nie den Weg.
+		if _wish.length() > 0.1 and _wish.dot(out) < 0.0:
+			var turn := 1.0 if way.cross(velocity - other.velocity).y >= 0.0 else -1.0
+			velocity += Vector3.UP.cross(out) * turn * 34.0 * share * delta
+		if closing > 3.0 and _bumped <= 0.0:
+			_bumped = 0.5
+			figure.bump(out * closing)
+			if kind == Kind.EIS:
+				Sfx.play("landen", -16.0)
 
 
 func _try_pull_up() -> void:

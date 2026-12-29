@@ -23,7 +23,7 @@ func _ready() -> void:
 	Shapes.add(_ball, Shapes.ball(0.62), snow)
 	for i in 5:
 		Shapes.add(_ball, Shapes.ball(0.24), snow, Vector3(sin(i * 2.4), cos(i * 1.7), cos(i * 2.4)) * 0.48)
-	_shadow = Shapes.add(self, Shapes.tube(HIT_RADIUS, HIT_RADIUS, 0.02), Shapes.paint(Color(0.79, 0.31, 0.42, 0.55)), Vector3(0, 0.06, 0))
+	_shadow = Shapes.add(self, Shapes.tube(HIT_RADIUS, HIT_RADIUS, 0.02), Shapes.paint(Color(0.78, 0.2, 0.12, 0.55)), Vector3(0, 0.06, 0))
 	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_move(0.0)
 
@@ -53,6 +53,7 @@ func _land() -> void:
 	_ball.hide()
 	Efx.burst(get_parent(), "schneeplatz", global_position + Vector3.UP * 0.2)
 	SharedCamera.shake(self, 0.3)
+	get_tree().call_group("crumbs", "quake", global_position, 3.5, 3.5)
 	for floe in floes:
 		if floe.covers(global_position):
 			floe.freeze()

@@ -7,7 +7,7 @@ content_margin_left = 40.0
 content_margin_top = 22.0
 content_margin_right = 40.0
 content_margin_bottom = 22.0
-bg_color = Color(0.29, 0.227, 0.451, 1)
+bg_color = Color(0.43, 0.241, 0.193, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
@@ -18,7 +18,7 @@ content_margin_left = 40.0
 content_margin_top = 22.0
 content_margin_right = 40.0
 content_margin_bottom = 22.0
-bg_color = Color(0.42, 0.35, 0.62, 1)
+bg_color = Color(0.607, 0.362, 0.286, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
@@ -33,7 +33,7 @@ script = ExtResource("1")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.06, 0.04, 0.13, 0.86)
+color = Color(0.124, 0.045, 0.033, 0.86)
 
 [node name="Center" type="CenterContainer" parent="."]
 anchors_preset = 15

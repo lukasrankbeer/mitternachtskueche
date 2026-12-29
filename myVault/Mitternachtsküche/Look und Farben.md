@@ -15,26 +15,27 @@ Funke und Eiswürfel sind immer die hellsten Punkte im Bild. Leuchtet sonst etwa
 ## Hauptfarben
 | Rolle | Farbe |
 |---|---|
-| Nacht, Hintergrund | `#1D1533` |
-| Küche, Flächen | `#4A3A73` |
+| Nacht, Hintergrund | `#1C0D0C` |
+| Küche, Flächen | `#6B2E22` |
 | Funke, Hitze | `#FF7A1F` |
 | Eiswürfel, Kälte | `#8FE3FF` |
-| Bosse | `#C9506B` |
+| Bosse | `#C23B34` |
 
 ## Weitere Farben
 | Rolle | Farbe |
 |---|---|
-| Wand links, rechts | `#3A2D60`, `#30264F` |
-| Fugen | `#2A2148` |
-| Arbeitsplatte, Holzfugen, Kante | `#574479`, `#49386A`, `#3B2C5C` |
-| Regal, Fensterrahmen | `#5B4384`, `#5D4A8A` |
+| Wand der Küche, Glutplatten | `#4D1F16` |
+| Arbeitsplatte, verkohltes Holz | `#704536` |
+| Wand im Kühlschrank, Reif | `#578CB3` |
+| Glutrand (matt, heißt nicht heiß) | `#B81C04` |
+| Reif am Rand | `#B3E0F7` |
 | Nachthimmel | `#141A45` bis `#33407F` |
 | Mond | `#F4EFCF` |
 | Wasser | `#3F9FD8` |
 | Butter | `#FFCF45` |
 | Zucker | `#F7EFE6` |
-| Tasse, Keramik | `#6F86C9` |
-| Augen, Gesichtslinien | `#2A1430` |
+| Tasse, Keramik | Eisblau, gedämpft |
+| Augen, Gesichtslinien | `#2A1214` |
 
 ## Licht
 - Schwaches, kühles Mondlicht durchs Fenster als Grundlicht.
@@ -62,7 +63,7 @@ Funkenflug, Dampf, Schneesterne, Frost, der sich ausbreitet, Popcorn-Ploppen, Gl
 - **Ton des Spiels:** gemütlich, etwas unheimlich, viel Humor. Niemand stirbt.
 - **Musik:** leise Nachtmusik, bei Bossen kommen Töpfe und Besteck als Schlagzeug dazu.
 - **Geräusche:** Funke knistert, Eiswürfel klirrt. Beide sprechen nicht, sie geben nur Laute von sich.
-- **Anzeigen:** im Spiel sparsam: Hinweiskarten mit Tastenkappen, Stufe, Sternenzucker. Menüs in Nachtviolett mit runder, gut lesbarer Schrift.
+- **Anzeigen:** im Spiel sparsam: Hinweiskarten mit Tastenkappen, Stufe, Sternenzucker. Menüs aus Kohle und Eis mit runder, gut lesbarer Schrift.
 - **Hilfe für Farbsehschwäche:** Heiß flimmert, kalt glitzert. Die Farbe ist nie der einzige Hinweis.
 
 ## Feinschliff vom 29.12.2026
@@ -70,6 +71,17 @@ Funkenflug, Dampf, Schneesterne, Frost, der sich ausbreitet, Popcorn-Ploppen, Gl
 - **Hintergrund:** dunkler und stumpfer als der Weg, mit Bodennebel und unscharfer Ferne. Wer die Augen zusammenkneift, muss Weg und Figuren noch erkennen.
 - **Figuren:** schwebende Hände, große Augen, die zum Partner schauen, Mund und Bäckchen.
 - **Lichterkette:** blasses Gelb, nur in der warmen Küche.
-- **Oberfläche:** Tafeln in Nachtviolett mit weichem Schatten. Gold steht nur für Erfolg und Überschriften.
+- **Oberfläche:** seit dem 30.12. aus Feuer und Eis, siehe unten.
 - **Blende:** Zwischen den Szenen schließt sich ein Kreis um die Figuren.
 - **Große Schläge:** Das Spiel hält 0,06 Sekunden an, dazu wackelt das Bild. Das Wackeln lässt sich abschalten.
+
+## Feuer und Eis vom 30.12.2026
+Ersetzt das frühere Dunkelviolett.
+- **Küche:** verkohltes Holz, Glutplatten als Wand, angesengte Ränder, die matt glimmen. Mondlicht hält mit Eisblau dagegen.
+- **Kühlschrank:** Eisblau, von jeder Kante wächst Reif herein.
+- **Boden:** Er glüht nur, wo es wirklich heiß ist. Der Glutrand bleibt dunkler als jede Gefahr. Unter Eiswürfel wachsen Eisblumen, unter Funke glimmen kurze Risse.
+- **Konturen:** Figuren und alles, was man anfassen oder dem man ausweichen soll, tragen eine dunkle Kontur in fester Bildschirmbreite: Glutbraun, bei Eiswürfel Tiefblau.
+- **Randlicht:** links Mond, rechts Glut, auf allen Oberflächen.
+- **Schrift:** Überschriften brennen links und gefrieren rechts. Fließtext bleibt ruhig und cremefarben, damit man ihn lesen kann.
+- **Tafeln und Knöpfe:** links Kohle mit Flammen am oberen Rand, rechts Eis mit Zapfen am unteren. Der gewählte Knopf brennt.
+- **Blende:** links Flammen, rechts Eiszacken.

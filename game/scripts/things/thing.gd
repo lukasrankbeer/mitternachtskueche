@@ -26,11 +26,11 @@ const SIMMER_RANGE := 26.0
 const GONE := [Reaction.State.STEAM, Reaction.State.POPPED, Reaction.State.BROKEN]
 const COLORS := {
 	Reaction.State.WATER: Color("3f9fd8"), Reaction.State.ICE: Color("8fe3ff"),
-	Reaction.State.STEAM: Color("b9b3c9"), Reaction.State.SOLID: Color("ffcf45"),
+	Reaction.State.STEAM: Color("b4c1c8"), Reaction.State.SOLID: Color("ffcf45"),
 	Reaction.State.MELTED: Color("d9a92e"), Reaction.State.HOT: Color("ff7a1f"),
-	Reaction.State.COOLED: Color("3b2c5c"),
+	Reaction.State.COOLED: Color("582e25"),
 	Reaction.State.RAW: Color("ffcf45"), Reaction.State.POPPED: Color("f7efe6"),
-	Reaction.State.GLASS: Color("c3c6ea"), Reaction.State.WARM: Color("ff9a5a"),
+	Reaction.State.GLASS: Color("c3dbea"), Reaction.State.WARM: Color("ff9a5a"),
 	Reaction.State.CHILLED: Color("8fe3ff"), Reaction.State.BROKEN: Color("9fb4d8"),
 }
 
@@ -69,6 +69,8 @@ var _simmer: Array[Node3D] = []
 var _simmering := false
 var _change := 1.0
 var _shown := {}
+var _float := Feder.new(1.5, 0.3)
+var _rest_y := 0.0
 
 
 func _init() -> void:
@@ -116,6 +118,8 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	reaction.tick(delta)
+	if reaction.state == Reaction.State.ICE:
+		_dip(delta)
 	if reaction.state == Reaction.State.STEAM and reaction.warning() and _steam != null:
 		_steam.call("stop_root")
 	var blink := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.02)
@@ -123,6 +127,20 @@ func _physics_process(delta: float) -> void:
 	if _change < 1.0:
 		_change = minf(_change + delta / CHANGE_TIME, 1.0)
 		_material.set_shader_parameter("change", _change)
+
+
+## Eis schwimmt: Unter Gewicht taucht es ein und kleine Schollen kippen zu der Seite, auf der jemand steht.
+func _dip(delta: float) -> void:
+	var load := Vector3.ZERO
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		if p.is_on_floor() and touches(p.global_position):
+			var way := p.global_position - global_position
+			var heft := Player.WEIGHT[p.kind]
+			load += Vector3(way.x / size.x, -1.0, way.z / size.z) * heft
+	var small := clampf(14.0 / (size.x * size.z), 0.06, 1.0)
+	var now := _float.follow(Vector3(load.x * 0.16, load.y * 0.035, load.z * 0.16) * small, delta)
+	_mesh.position.y = _rest_y + now.y + sin(Time.get_ticks_msec() * 0.0016 + position.x + position.z) * 0.012 * small
+	_mesh.rotation = Vector3(now.z, 0, -now.x)
 
 
 func _process(_delta: float) -> void:
@@ -294,6 +312,8 @@ func _refresh() -> void:
 		drawn_top.y -= 0.2
 	_mesh.mesh = Shapes.round_box(drawn, 0.2 if _stands() and kind != Reaction.Kind.GLASS else 0.03)
 	_mesh.position = drawn_top + Vector3.DOWN * drawn.y / 2.0
+	_rest_y = _mesh.position.y
+	_mesh.rotation = Vector3.ZERO
 	_mesh.visible = state not in GONE
 	var is_cheese := cheese and kind == Reaction.Kind.BUTTER
 	_material.set_shader_parameter("size", drawn)

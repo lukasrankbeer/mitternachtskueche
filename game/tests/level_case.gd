@@ -129,9 +129,7 @@ func force_ahead(kind: int, seconds: float) -> float:
 	var farthest := 0.0
 	for i in int(seconds * 60):
 		steer_to(kind, 0.0 if i % 600 < 300 else 2.0, -200)
-		if i % 45 == 0:
-			button(kind, JOY_BUTTON_A, true)
-			button(kind, JOY_BUTTON_A, false)
+		button(kind, JOY_BUTTON_A, i % 45 < 25)
 		button(kind, JOY_BUTTON_B, i % 40 < 30)
 		await frames(1)
 		if person(kind).is_on_floor() and not person(kind).fallen:
@@ -161,7 +159,7 @@ func tap_button(kind: int, which: JoyButton) -> void:
 func hop_to(kind: int, x: float, z: float, height: float, seconds := 10.0) -> bool:
 	for i in int(seconds * 60):
 		steer_to(kind, x, z)
-		button(kind, JOY_BUTTON_A, i % 50 < 3)
+		button(kind, JOY_BUTTON_A, i % 50 < 25)
 		await frames(1)
 		if person(kind).position.y >= height and person(kind).is_on_floor():
 			button(kind, JOY_BUTTON_A, false)
@@ -464,7 +462,7 @@ func _solve_lens(r: LensNook, z: float) -> void:
 	button(EIS, JOY_BUTTON_B, false)
 	var number := r.cookies.find(r.wanted)
 	var plate := r.plates[number].global_position
-	check(await both_at(plate.x, plate.z + 1.1, func() -> bool: return r.solved, 0.35), "Keks %d" % number)
+	check(await both_at(plate.x, plate.z + 0.9, func() -> bool: return r.solved, 0.35), "Keks %d" % number)
 
 
 func _solve_cups(r: CupNook, z: float) -> void:

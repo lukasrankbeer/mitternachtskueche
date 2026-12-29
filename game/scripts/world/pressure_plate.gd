@@ -4,6 +4,8 @@ extends Node3D
 
 const HALF := 0.9
 
+var _spring := Feder.new(4.0, 0.3, Vector3(0, 0.08, 0))
+
 @onready var _mesh: MeshInstance3D = $Mesh
 
 
@@ -12,7 +14,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_mesh.position.y = move_toward(_mesh.position.y, 0.02 if is_pressed() else 0.08, delta)
+	_mesh.position.y = _spring.follow(Vector3(0, 0.02 if is_pressed() else 0.08, 0), delta).y
 
 
 func is_pressed() -> bool:

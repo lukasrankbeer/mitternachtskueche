@@ -9,12 +9,13 @@ Ein Koop-Spiel für **genau zwei Personen an einem PC**. Nachts, wenn die Riesen
 - **Mehr als zehn Rätselarten** zum Denken, Merken und Absprechen, dazu ein Fluchtraum. Die meisten Lösungen wechseln bei jedem Start.
 - **Hinweise erst nach einer Weile**, in drei Stufen
 - Sechs Stufen mit neuen Fähigkeiten, 110 Sternenzucker, Hüte, Bestzeiten und einige Geheimnisse
+- **Alles hat Gewicht:** Anlauf, Bremsweg, kurze und hohe Sprünge, rollende Erbsen, schaukelnde Lichterketten
 - **Einstellbar:** Hinweise früh bis nie, Schriftgröße, Bildwackeln, Vibration, Grafik und alle Tasten, auch aus der Pause
 
 | | |
 |---|---|
 | ![Windschatten](bilder/tuerfach.jpg) | ![Leuchtdeckel](bilder/leuchtdeckel.jpg) |
-| ![Gleitblock](bilder/gleitblock.jpg) | ![Frostbart](bilder/frostbart.jpg) |
+| ![Butterdose](bilder/butterdose.jpg) | ![Frostbart](bilder/frostbart.jpg) |
 
 ## Starten
 **Fertiges Spiel:** Ordner `fertig/Mitternachtskueche` öffnen und `Mitternachtskueche.exe` starten. Der ganze Ordner lässt sich auf einen anderen Windows-PC kopieren. Installieren muss man nichts.

@@ -18,6 +18,8 @@ func _ready() -> void:
 	MenuPage.add_controls()
 	hide()
 	$Center/List/Heading.add_theme_font_override("font", Ui.headline())
+	$Center/List/Heading.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	Ui.burn($Center/List/Heading)
 	for action in _buttons:
 		MenuPage.style(_buttons[action])
 		_buttons[action].pressed.connect(choose.bind(action))

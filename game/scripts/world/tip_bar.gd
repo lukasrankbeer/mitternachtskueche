@@ -37,17 +37,13 @@ func _add_card(color: Color, title: String) -> void:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_SHRINK_END
-	var box := Ui.panel(color.darkened(0.25), 0.88, 18)
-	box.set_border_width_all(2)
-	box.border_width_left = 9
-	box.content_margin_left = 26
-	box.shadow_size = 10
-	card.add_theme_stylebox_override("panel", box)
+	var cold := Ui.FIRE if color == Palette.HEAT else Ui.ICE
+	Ui.frame(card, cold, 20, 0.88, 0.5, 18.0)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 4)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 22)
-	var name_label := Ui.label(title, 30, color.lightened(0.12), true)
+	var name_label := Ui.burn(Ui.label(title, 32, color, true), cold, 10)
 	top.add_child(name_label)
 	var keys := KeyCaps.new()
 	keys.tint = color.lerp(Palette.MOON, 0.55)

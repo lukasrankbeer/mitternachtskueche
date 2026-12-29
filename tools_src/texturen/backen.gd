@@ -1,13 +1,15 @@
 extends SceneTree
 ## Rechnet alle Texturen neu: tools/godot/Godot_v4.8-stable_win64_console.exe --path game -s ../tools_src/texturen/backen.gd
+## Mit -- name name nur diese.
 ## Danach im Editor oder mit test.sh importieren.
 
 const OBERFLAECHEN := {
 	"holz": 9.0, "fliese": 12.0, "zucker": 7.0, "keramik": 8.0, "metall": 5.0, "toast": 9.0,
 	"stein": 6.0, "papier": 7.0, "kaese": 16.0, "butter": 14.0, "wellen": 26.0, "eis": 8.0,
+	"glut": 14.0, "reif": 9.0, "kohle": 10.0, "leinen": 7.0,
 }
 const MASKEN := ["kaffeerand", "spritzer", "kruemel", "mehl", "risse", "wolke", "glitzer", "punkt", "blatt", "spitze",
-	"fensterlicht", "spinnennetz", "ring", "tapser", "rauschen"]
+	"fensterlicht", "spinnennetz", "ring", "tapser", "rauschen", "flocke", "flammen", "zapfen"]
 
 var _view: SubViewport
 var _paint: ShaderMaterial
@@ -42,6 +44,9 @@ func _run() -> void:
 
 
 func _bake(kind: int, output: int, relief: float, size: int, path: String) -> void:
+	var only := OS.get_cmdline_user_args()
+	if not only.is_empty() and not path.get_file().get_basename().trim_suffix("_n").trim_prefix("maske_") in only:
+		return
 	_paint.set_shader_parameter("art", kind)
 	_paint.set_shader_parameter("ausgabe", output)
 	_paint.set_shader_parameter("relief", relief)

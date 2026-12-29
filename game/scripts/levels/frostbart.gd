@@ -160,7 +160,7 @@ func _build() -> void:
 		var curl := Shapes.add(_model, Figure._rounded_box(Vector3(1.5, 0.42, 0.42), 0.18), frost, Vector3(side * 0.72, 3.2, front + 0.25))
 		curl.rotation.z = side * -0.3
 	# Griff an der Seite, wie bei jedem Gefrierfach
-	Shapes.add(_model, Figure._rounded_box(Vector3(0.3, 2.2, 0.35), 0.12), Stoff.paint(Color("a9a2c4"), "metall", 1.0, 0.7, 0.6), Vector3(BODY.x / 2.0 - 0.35, 2.4, front + 0.3))
+	Shapes.add(_model, Figure._rounded_box(Vector3(0.3, 2.2, 0.35), 0.12), Stoff.paint(Color("a4b7c2"), "metall", 1.0, 0.7, 0.6), Vector3(BODY.x / 2.0 - 0.35, 2.4, front + 0.3))
 	_light = OmniLight3D.new()
 	_light.omni_range = 10.0
 	_light.position = Vector3(0, 3.0, 4.0)

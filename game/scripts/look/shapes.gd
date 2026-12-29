@@ -19,6 +19,15 @@ static func paint(color: Color, roughness := 0.7, glow := 0.0) -> StandardMateri
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if color.a < 1.0:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	elif glow <= 0.0:
+		# Nichts ist ganz glatt: feine Glasur mit Poren, von drei Seiten aufgetragen.
+		material.albedo_color = Color(color.r * 1.35, color.g * 1.35, color.b * 1.35)
+		material.albedo_texture = Stoff.ton("keramik")
+		material.normal_enabled = true
+		material.normal_texture = Stoff.relief("keramik")
+		material.normal_scale = 0.7
+		material.uv1_triplanar = true
+		material.uv1_scale = Vector3.ONE * 0.8
 	if glow > 0.0:
 		material.emission_enabled = true
 		material.emission = color

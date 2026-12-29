@@ -10,6 +10,9 @@ const JUMP_SPEED := 4.0
 
 enum Mood { NORMAL, POWER, HELPLESS }
 
+## Ein Schritt ist so lang. Danach richten sich Füße, Spuren und Geräusch.
+const STRIDE := 0.72
+
 const EFFECTS := { Player.Kind.FUNKE: "funken", Player.Kind.EIS: "frost" }
 
 var mood := Mood.NORMAL
@@ -23,17 +26,16 @@ var _light: OmniLight3D
 var _emitter: Node3D
 var _flame: ShaderMaterial
 var _ice: ShaderMaterial
+var _outline: ShaderMaterial
 var _hands: Array[Node3D] = []
 var _clap := 0.0
 var _walk_time := 0.0
-var _squash := 0.0
 var _idle_time := 9.0
 var _call_left := 0.0
 var _call: Label3D
 var _was_on_floor := true
 var _fall_speed := 0.0
 var _blink := 2.0
-var _lean := Vector3.ZERO
 var _trail: Trail
 var _wake: Node3D
 var _was_wet := false
@@ -43,6 +45,20 @@ var _dream: Node3D
 var asleep := false
 var _wade := 0.0
 var _finery: Finery
+var _legs: Node3D
+var _feet: Array[Node3D] = []
+var _steps := 0
+## Läuft dem Tempo hinterher. Der Abstand zeigt, wie hart gerade angelaufen, gebremst oder gewendet wird.
+var _flow := Vector3.ZERO
+var _tall: Feder
+var _tilt: Feder
+var _spin: Feder
+var _hat_lag: Feder
+var _wind: Feder
+var _hand_lag: Array[Feder] = []
+var _whim := 3.0
+var _glance := 0.0
+var _slip := 0.0
 
 @onready var player: Player = get_parent()
 
@@ -50,7 +66,17 @@ var _finery: Finery
 func _ready() -> void:
 	_body = Node3D.new()
 	add_child(_body)
-	_body.rotation.y = Player.VIEW_YAW + PI
+	_legs = Node3D.new()
+	add_child(_legs)
+	var light := player.kind == Player.Kind.FUNKE
+	# Funke zuckt und schießt über, Eiswürfel kippt träge und kommt satt zum Stehen.
+	_tall = Feder.new(3.6 if light else 4.4, 0.28 if light else 0.36)
+	_tilt = Feder.new(2.6 if light else 1.9, 0.38 if light else 0.42)
+	_spin = Feder.new(3.4 if light else 2.5, 0.62 if light else 0.7, Vector3(0, PI, 0))
+	_hat_lag = Feder.new(2.8, 0.22)
+	_wind = Feder.new(1.7, 0.4)
+	for i in 2:
+		_hand_lag.append(Feder.new(3.6 if light else 2.8, 0.42))
 	if player.kind == Player.Kind.FUNKE:
 		_build_flame()
 	else:
@@ -83,6 +109,7 @@ func _process(delta: float) -> void:
 	if _flame != null:
 		_flame.set_shader_parameter("dim", weak)
 		_flame.set_shader_parameter("strength", 1.0 + power)
+		_outline.set_shader_parameter("strength", 1.0 + power)
 	if _ice != null:
 		_ice.set_shader_parameter("strength", lerpf(0.34, 0.06, weak) + power * 0.4)
 	if _puddle != null:
@@ -139,36 +166,142 @@ func _turn(delta: float) -> void:
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	_idle_time = 0.0 if speed > 0.3 or mood == Mood.POWER else _idle_time + delta
 	var goal := to_camera + (0.0 if _idle_time > 1.2 or mood == Mood.HELPLESS else turn)
-	_body.rotation.y = lerp_angle(_body.rotation.y, goal, minf(14.0 * delta, 1.0))
+	# Immer den kurzen Weg herum
+	_spin.at.y = goal + wrapf(_spin.at.y - goal, -PI, PI)
+	_body.rotation.y = _spin.follow(Vector3(0, goal, 0), delta).y + _glance
+	_legs.rotation.y = _spin.at.y
 	if _emitter != null:
 		_emitter.position = Vector3(0, 0.5, 0) + player.facing * 0.7
 
 
+## Der Körper hängt an Federn: Er neigt sich in jede Tempoänderung, staucht sich beim Landen und schwingt nach.
 func _bounce(delta: float) -> void:
-	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	var flat := player.velocity.slide(Vector3.UP)
+	var speed := flat.length()
+	var pace := minf(speed / Player.SPEED, 1.0)
 	var on_floor := player.is_on_floor()
+	var light := player.kind == Player.Kind.FUNKE
 	if on_floor and not _was_on_floor:
-		_squash = clampf(_fall_speed * 0.045, 0.12, 0.42)
+		_tall.nudge(Vector3.DOWN * clampf(_fall_speed * (0.6 if light else 0.42), 0.8, 7.0))
+		_tilt.nudge(Vector3(randf_range(-0.6, 0.6), 0, randf_range(-1.0, 1.0)) * minf(_fall_speed * 0.12, 1.5))
 		_land()
 	elif not on_floor and _was_on_floor and player.velocity.y > JUMP_SPEED:
+		_tall.nudge(Vector3.UP * (5.5 if light else 3.8))
 		_puff(8)
 	_fall_speed = maxf(-player.velocity.y, 0.0) if not on_floor else 0.0
 	_was_on_floor = on_floor
-	_squash = move_toward(_squash, 0.0, 1.8 * delta)
-	_walk_time += delta * speed * 2.6
-	var hop := absf(sin(_walk_time)) * minf(speed / Player.SPEED, 1.0) if on_floor and not player.on_ice else 0.0
-	var stretch := clampf(player.velocity.y * 0.025, -0.1, 0.18) if not on_floor else 0.0
+
+	_flow = _flow.lerp(flat, 1.0 - exp(-7.0 * delta))
+	var pull := (flat - _flow) / Player.SPEED
+	var turned := Basis(Vector3.UP, _spin.at.y).inverse()
+	var push := turned * pull
+	var ahead := turned * flat / Player.SPEED
+	var gliding := player.on_ice and on_floor
+	_walk_time += delta * speed * PI / STRIDE if on_floor and not gliding else 0.0
+	var gait := pace if on_floor and not gliding else 0.0
+	# Vorwärts ist -z: Beim Anlaufen nach vorn, beim Bremsen stemmt sich der Körper nach hinten.
+	var lean := Vector3(push.z * 0.55 + ahead.z * 0.1, 0, -push.x * 0.6 - ahead.x * 0.08)
+	if not on_floor:
+		lean.x += clampf(player.velocity.y * 0.018, -0.2, 0.14) * pace
+	var tilt := _tilt.follow(lean, delta)
+	_body.rotation.x = clampf(tilt.x, -0.6, 0.6)
+	# Funke wiegt sich leicht, der Würfel watschelt von Kante zu Kante.
+	_body.rotation.z = clampf(tilt.z, -0.6, 0.6) + sin(_walk_time) * (0.05 if light else 0.11) * gait
+
 	var weak := clampf(player.danger.exposure / Danger.LIMIT, 0.0, 1.0)
-	var tall := (1.0 - _squash + stretch) * (1.0 - weak * 0.4) * (1.12 if mood == Mood.POWER else 1.0)
-	var wide := (1.0 + _squash * 0.5 - stretch * 0.5) * (1.0 - weak * 0.12)
-	_body.scale = _body.scale.lerp(Vector3(wide, tall, wide) * _finery.size(), minf(20.0 * delta, 1.0))
-	_body.position.y = hop * 0.12
-	# In die Kurve legen und beim Laufen nach vorn neigen
-	var ahead := player.velocity.slide(Vector3.UP) / Player.SPEED
-	_lean = _lean.lerp(ahead, minf(9.0 * delta, 1.0))
-	var side := _body.basis.orthonormalized().inverse() * _lean
-	_body.rotation.x = side.z * 0.2
-	_body.rotation.z = -side.x * 0.16 + sin(_walk_time) * 0.05 * minf(speed / Player.SPEED, 1.0)
+	var time := Time.get_ticks_msec() / 1000.0
+	var breath := sin(time * (1.3 if asleep else 2.4)) * (0.035 if asleep else 0.018) * (1.0 - pace)
+	var air := clampf(player.velocity.y * 0.022, -0.12, 0.16) if not on_floor else 0.0
+	var stretch := clampf(_tall.follow(Vector3(0, air + breath, 0), delta).y, -0.45, 0.4)
+	if not light:
+		stretch *= 0.62 # Eis ist hart, es gibt weniger nach
+	var tall := (1.0 + stretch) * (1.0 - weak * 0.4) * (1.12 if mood == Mood.POWER else 1.0)
+	# Das Volumen bleibt gleich: Wer flacher wird, wird breiter.
+	var wide := (1.0 / sqrt(1.0 + stretch)) * (1.0 - weak * 0.12)
+	_body.scale = Vector3(wide, tall, wide) * _finery.size()
+	var hop := absf(sin(_walk_time)) * gait
+	_body.position.y = hop * (0.11 if light else 0.08) + 0.05 * gait + absf(_body.rotation.z) * (0.0 if light else 0.16)
+	_move_feet(gait, gliding, on_floor)
+	_skid(delta, flat)
+	if _hat != null:
+		var lag := _hat_lag.follow(Vector3(-push.z, 0, push.x) * 0.9 + Vector3(-stretch * 0.5, 0, 0), delta)
+		_hat.rotation = Vector3(clampf(lag.x, -0.5, 0.5), 0, (0.0 if light else -0.16) + clampf(lag.z, -0.5, 0.5))
+	if _flame != null:
+		# Die Flamme weht hinterher und wird im Sprung lang gezogen.
+		var draft := _wind.follow(Vector3(-push.x * 1.1 - ahead.x * 0.22, -player.velocity.y * 0.02, -push.z * 1.1 - ahead.z * 0.3), delta)
+		_flame.set_shader_parameter("wind", draft.limit_length(0.65))
+		_outline.set_shader_parameter("wind", draft.limit_length(0.65))
+	_fidget(delta, speed)
+
+
+## Echte Schritte: Ein Fuß steht und wandert unter dem Körper nach hinten, der andere schwingt nach vorn.
+func _move_feet(gait: float, gliding: bool, on_floor: bool) -> void:
+	_legs.scale = Vector3.ONE * _finery.size()
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var rest := Vector3(side * (0.14 if player.kind == Player.Kind.FUNKE else 0.18), 0.055, -0.05)
+		var bend := 0.0
+		if gait > 0.05:
+			var part := fposmod(_walk_time / TAU + 0.5 * i, 1.0)
+			var swing := clampf((part - 0.5) * 2.0, 0.0, 1.0)
+			var along := lerpf(-1.0, 1.0, part * 2.0) if part < 0.5 else lerpf(1.0, -1.0, smoothstep(0.0, 1.0, swing))
+			rest.z += along * 0.17 * gait
+			rest.y += sin(swing * PI) * 0.13 * gait
+			bend = sin(swing * PI) * -0.7 * gait
+		elif gliding:
+			rest.z += side * 0.12 * clampf(player.velocity.length() / Player.SPEED, 0.0, 1.0)
+		elif not on_floor:
+			# Beim Aufsteigen baumeln die Füße, beim Fallen strecken sie sich dem Boden entgegen.
+			var up := clampf(player.velocity.y / 6.0, -1.0, 1.0)
+			rest += Vector3(0, 0.03 * up, side * 0.1 + 0.08 * up)
+			bend = 0.5 * up
+		if _slip > 0.0:
+			rest.z = -0.2 + side * 0.05
+			bend = 0.35
+		_feet[i].position = _feet[i].position.lerp(rest, 0.55)
+		_feet[i].rotation.x = lerpf(_feet[i].rotation.x, bend, 0.4)
+	var now := int(_walk_time / PI)
+	if now != _steps:
+		_steps = now
+		if gait > 0.25 and not player.in_danger:
+			_trail.walk(player.global_position, player.facing)
+			Sfx.play("schritt", lerpf(-27.0, -20.0, gait))
+			if gait > 0.7:
+				_puff(2)
+
+
+## Bremst oder wendet jemand aus vollem Lauf, rutschen die Füße: Funke wirft Funken, Eiswürfel Eisspäne.
+func _skid(delta: float, flat: Vector3) -> void:
+	_slip = maxf(_slip - delta, 0.0)
+	if not player.skidding or player.in_water or not player.can_act:
+		return
+	if _slip <= 0.0:
+		var hot := player.kind == Player.Kind.FUNKE
+		Sparkle.burst(player, player.global_position + flat.normalized() * 0.25 + Vector3.UP * 0.06, {
+			"mask": "wolke" if hot else "flocke", "color": Color(1.0, 0.5, 0.2, 0.45) if hot else Color(0.75, 0.94, 1.0, 0.8),
+			"amount": 7, "life": 0.45, "size": 0.4 if hot else 0.16, "speed": 2.4, "spread": 45.0, "drag": 3.5, "area": Vector3(0.15, 0.02, 0.15), "grow": hot})
+		Sfx.play("schritt", -14.0)
+	_slip = 0.14
+
+
+## Rempler vom anderen.
+func bump(push: Vector3) -> void:
+	var way := Basis(Vector3.UP, _spin.at.y).inverse() * push
+	_tilt.nudge(Vector3(way.z, 0, -way.x) * 0.9)
+	_tall.nudge(Vector3.DOWN * 1.5)
+
+
+## Kleine Launen im Stehen: umsehen, wippen, aufflackern, schütteln.
+func _fidget(delta: float, speed: float) -> void:
+	_glance = move_toward(_glance, 0.0, delta * 0.25) if speed < 0.3 else move_toward(_glance, 0.0, delta * 6.0)
+	_whim -= delta
+	if _whim > 0.0 or speed > 0.3 or asleep or mood != Mood.NORMAL:
+		return
+	_whim = randf_range(1.8, 4.5)
+	match randi() % 3:
+		0: _glance = randf_range(-0.5, 0.5)
+		1: _tall.nudge(Vector3.UP * (3.4 if player.kind == Player.Kind.FUNKE else 2.2))
+		2: _tilt.nudge(Vector3(0, 0, randf_range(1.2, 2.2) * (1.0 if randf() < 0.5 else -1.0)))
 
 
 ## Alles, was die Figur lebendig macht: Glut oder Kältehauch, Spuren, Falter.
@@ -221,7 +354,7 @@ func _doze(delta: float) -> void:
 	_rest = 0.0 if busy else _rest + delta
 	if asleep and busy:
 		asleep = false
-		_squash = 0.25
+		_tall.nudge(Vector3.DOWN * 4.0)
 		if _dream != null:
 			_dream.call("stop_root")
 	elif not asleep and _rest >= SLEEP_AFTER:
@@ -259,11 +392,6 @@ func _live(delta: float) -> void:
 			eye.scale.y = 0.1 if _blink < 0.0 or asleep else 1.0
 	_look_around(delta)
 	_move_hands(delta)
-	var speed := player.velocity.slide(Vector3.UP).length()
-	if player.is_on_floor() and speed > 1.0 and not player.on_ice and not player.in_danger:
-		if _trail.walk(player.global_position, player.facing):
-			Sfx.play("schritt", -21.0)
-			_puff(2)
 
 
 ## Die Augen wandern zum Partner, im Sprung staunt der Mund.
@@ -305,7 +433,10 @@ func _move_hands(delta: float) -> void:
 		else:
 			rest.z += sin(_walk_time + i * PI) * 0.24 * pace
 			rest.y += absf(cos(_walk_time + i * PI)) * 0.06 * pace
-		_hands[i].position = _hands[i].position.lerp(rest, minf(18.0 * delta, 1.0))
+		# Tempoänderungen reißen an den Händen, sie kommen erst danach wieder nach.
+		var pull := _body.basis.orthonormalized().inverse() * (player.velocity.slide(Vector3.UP) - _flow)
+		_hand_lag[i].nudge((-pull + Vector3.DOWN * player.velocity.y * 0.25) * 1.6 * delta * TAU)
+		_hands[i].position = _hand_lag[i].follow(rest, delta)
 
 
 func _puff(many: int) -> void:
@@ -314,13 +445,14 @@ func _puff(many: int) -> void:
 	if many > 4:
 		Efx.burst(player, "staub", player.global_position)
 	else:
-		Sparkle.burst(player, player.global_position + Vector3.UP * 0.08, {"mask": "wolke", "color": Color(0.75, 0.68, 0.9, 0.3), "amount": many, "life": 0.55, "size": 0.55, "speed": 1.4, "spread": 80.0, "drag": 3.0, "area": Vector3(0.15, 0.02, 0.15), "grow": true})
+		Sparkle.burst(player, player.global_position + Vector3.UP * 0.08, {"mask": "wolke", "color": Color(0.691, 0.816, 0.889, 0.3), "amount": many, "life": 0.55, "size": 0.55, "speed": 1.4, "spread": 80.0, "drag": 3.0, "area": Vector3(0.15, 0.02, 0.15), "grow": true})
 
 
 func _land() -> void:
 	if _fall_speed < 2.0:
 		return
 	_puff(10)
+	get_tree().call_group("crumbs", "quake", player.global_position, _fall_speed * (0.16 if player.kind == Player.Kind.FUNKE else 0.3))
 	Sfx.play("landen", -12.0)
 	Sparkle.ring(player, player.global_position, Color(Palette.HEAT, 0.5) if player.kind == Player.Kind.FUNKE else Color(Palette.COLD, 0.5), 1.8)
 	if _fall_speed > 9.0:
@@ -333,12 +465,23 @@ func _build_flame() -> void:
 	_flame = ShaderMaterial.new()
 	_flame.shader = load("res://scripts/look/flame.gdshader")
 	_flame.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
+	_outline = ShaderMaterial.new()
+	_outline.shader = load("res://scripts/look/kontur_flamme.gdshader")
+	_flame.next_pass = _outline
 	var profile := PackedVector2Array([
 		Vector2(0.0, 0.04), Vector2(0.17, 0.05), Vector2(0.29, 0.13), Vector2(0.355, 0.27), Vector2(0.345, 0.42),
 		Vector2(0.28, 0.57), Vector2(0.2, 0.7), Vector2(0.13, 0.83), Vector2(0.075, 0.96), Vector2(0.03, 1.07), Vector2(0.0, 1.15)])
 	_add(_body, _lathe(_smooth(profile)), _flame, Vector3.ZERO)
+	_build_feet(Color("5a2620"), "glut")
+
+
+func _build_feet(color: Color, stuff: String) -> void:
 	for side: float in [-1.0, 1.0]:
-		_add(_body, _ball(Vector3(0.11, 0.07, 0.14)), _plain(Color("5a2620")), Vector3(side * 0.14, 0.05, -0.04))
+		var foot := Node3D.new()
+		foot.position = Vector3(side * 0.16, 0.055, -0.05)
+		_legs.add_child(foot)
+		_add(foot, _ball(Vector3(0.12, 0.075, 0.16)), Stoff.paint(color, stuff, 0.5, 0.8), Vector3(0, 0, -0.02))
+		_feet.append(foot)
 
 
 func _build_cube() -> void:
@@ -346,9 +489,13 @@ func _build_cube() -> void:
 	_ice.shader = load("res://scripts/look/eiswuerfel.gdshader")
 	_ice.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
 	_ice.set_shader_parameter("relief", Stoff.relief("eis"))
+	_outline = ShaderMaterial.new()
+	_outline.shader = Stoff.OUTLINE
+	_outline.set_shader_parameter("color", Color("0b3a63"))
+	_outline.set_shader_parameter("pixels", 3.5)
+	_ice.next_pass = _outline
 	_add(_body, _rounded_box(Vector3(0.66, 0.66, 0.6), 0.1), _ice, Vector3(0, 0.43, 0))
-	for side: float in [-1.0, 1.0]:
-		_add(_body, _ball(Vector3(0.11, 0.07, 0.14)), _plain(Color("2d76a8")), Vector3(side * 0.17, 0.05, -0.04))
+	_build_feet(Color("2d76a8"), "eis")
 	var disc := CylinderMesh.new()
 	disc.top_radius = 0.6
 	disc.bottom_radius = 0.65

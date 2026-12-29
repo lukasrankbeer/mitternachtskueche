@@ -13,15 +13,15 @@ var _out := 0.0
 ## Der Ursprung liegt am Boden vor der Wand, die Maus schaut nach +x.
 func _ready() -> void:
 	add_to_group("ears")
-	var night := Shapes.paint(Color("0b0616"), 1.0)
+	var night := Shapes.paint(Color("140705"), 1.0)
 	var hole := Shapes.add(self, Shapes.tube(0.42, 0.42, 0.03), night, Vector3(0.02, 0.42, 0))
 	hole.rotation.z = PI / 2.0
 	Shapes.add(self, Shapes.box(Vector3(0.03, 0.42, 0.84)), night, Vector3(0.02, 0.21, 0))
-	var trim := Shapes.add(self, Shapes.ring(0.42, 0.5), Stoff.paint(Color("8a6aa8"), "holz", 0.8), Vector3(0.02, 0.42, 0))
+	var trim := Shapes.add(self, Shapes.ring(0.42, 0.5), Stoff.paint(Color("ab6751"), "holz", 0.8), Vector3(0.02, 0.42, 0))
 	trim.rotation.z = PI / 2.0
 	_mouse = Node3D.new()
 	add_child(_mouse)
-	var fur := Stoff.paint(Color("9a8fb4"), "papier", 0.8)
+	var fur := Stoff.paint(Color("91a6b2"), "papier", 0.8)
 	var pink := Shapes.paint(Color("e79ab0"))
 	Shapes.add(_mouse, Shapes.ball(0.26), fur, Vector3(0, 0.27, 0)).scale = Vector3(1.3, 0.95, 0.9)
 	_nose = Node3D.new()

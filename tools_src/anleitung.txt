@@ -15,6 +15,7 @@ TASTEN              Person 1      Person 2      Controller
   Rufen             R             M             obere Taste
   Pause             Esc           Esc           Plus oder Minus
 
+  Springen kurz tippen: kleiner Sprung. Gedrückt halten: hoher Sprung.
   Alles lässt sich in den Einstellungen ändern.
 
 WEITERGEBEN

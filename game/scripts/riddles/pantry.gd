@@ -73,7 +73,7 @@ func true_hour() -> int:
 
 func _build() -> void:
 	add_to_group("ears")
-	var plum := Color(0.30, 0.22, 0.46)
+	var plum := Color(0.44, 0.237, 0.186)
 	for side: float in [-1.0, 1.0]:
 		var wall := Block.make(Vector3(4.9, WALL_HEIGHT, 0.5), Vector3(side * 4.55, WALL_HEIGHT, 0))
 		wall.color = plum
@@ -123,19 +123,19 @@ func _build_clock() -> void:
 	add_child(_clock_face)
 	Shapes.add(_clock_face, Shapes.box(Vector3(2.7, 2.7, 0.36)), wood, Vector3(0, 0.1, 0.1))
 	for side: float in [-1.0, 1.0]:
-		Shapes.add(_clock_face, Shapes.box(Vector3(2.0, 0.24, 0.8)), Stoff.paint(Color("6b3f5c"), "holz", 0.9), Vector3(side * 0.8, 1.55, 0.25)).rotation.z = -side * 0.5
+		Shapes.add(_clock_face, Shapes.box(Vector3(2.0, 0.24, 0.8)), Stoff.paint(Color("6a3d32"), "holz", 0.9), Vector3(side * 0.8, 1.55, 0.25)).rotation.z = -side * 0.5
 		Shapes.add(_clock_face, Shapes.ball(0.16), Stoff.paint(Color("4f9a5c"), "keramik", 0.6), Vector3(side * 1.4, -1.1, 0.35)).scale = Vector3(1.6, 0.6, 0.6)
 	Shapes.add(_clock_face, Shapes.tube(1.08, 1.08, 0.1), Stoff.paint(Color("efe6cf"), "papier", 1.0), Vector3(0, -0.1, 0.32)).rotation.x = PI / 2.0
 	Shapes.add(_clock_face, Shapes.ring(1.02, 1.16), gold, Vector3(0, -0.1, 0.36)).rotation.x = PI / 2.0
 	for i in range(1, 13):
 		var turn := -i * TAU / 12.0
-		var number := sign_text(_clock_face, str(i), Vector3(-sin(turn) * 0.84, cos(turn) * 0.84 - 0.1, 0.4), 0.32, Color("3a1f4a"))
+		var number := sign_text(_clock_face, str(i), Vector3(-sin(turn) * 0.84, cos(turn) * 0.84 - 0.1, 0.4), 0.32, Color("47211a"))
 		number.outline_size = 0
 	_hand = hand_model()
 	_hand.position = Vector3(0, -0.1, 0.45)
 	_clock_face.add_child(_hand)
 	Shapes.add(_clock_face, Shapes.ball(0.1), gold, Vector3(0, -0.1, 0.46))
-	Shapes.add(_clock_face, Shapes.box(Vector3(0.7, 0.62, 0.04)), Shapes.paint(Color("1d1024"), 1.0), Vector3(0, 1.36, 0.3))
+	Shapes.add(_clock_face, Shapes.box(Vector3(0.7, 0.62, 0.04)), Shapes.paint(Color("22100d"), 1.0), Vector3(0, 1.36, 0.3))
 	_bird = CupNook.bird_model()
 	_bird.position = Vector3(0, 1.02, 0.1)
 	_bird.scale = Vector3.ONE * 0.85
@@ -160,7 +160,7 @@ func _build_clock() -> void:
 
 static func hand_model() -> Node3D:
 	var model := Node3D.new()
-	var iron := Shapes.paint(Color("7a2350"), 0.4, 0.15)
+	var iron := Shapes.paint(Color("722f1e"), 0.4, 0.15)
 	Shapes.add(model, Shapes.box(Vector3(0.1, 0.62, 0.04)), iron, Vector3(0, 0.3, 0))
 	Shapes.add(model, Shapes.slab(Shapes.heart(0.16), 0.05), iron, Vector3(0, 0.62, -0.02)).rotation = Vector3(PI / 2.0, 0, PI)
 	return model

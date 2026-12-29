@@ -22,7 +22,7 @@ func hear(p: Player) -> void:
 
 func _ready() -> void:
 	add_to_group("ears")
-	var fur := Stoff.paint(Color("2b2140"), "papier", 1.4)
+	var fur := Stoff.paint(Color("3d221c"), "papier", 1.4)
 	var glow := Shapes.paint(Color("ffd35a"), 0.4, 1.6)
 	Shapes.add(self, Shapes.ball(1.0), fur, Vector3(0, 0.85, 0)).scale = Vector3(0.95, 1.05, 0.8)
 	for side: float in [-1.0, 1.0]:
@@ -36,7 +36,7 @@ func _ready() -> void:
 		ear.rotation.z = side * -0.25
 		var eye := Shapes.add(_head, Shapes.ball(0.16), glow, Vector3(side * 0.28, 0.08, 0.55))
 		eye.scale = Vector3(1.0, 1.0, 0.4)
-		Shapes.add(eye, Shapes.ball(0.09), Shapes.paint(Color("160d20")), Vector3(0, 0, 0.14)).scale = Vector3(0.45, 1.5, 0.5)
+		Shapes.add(eye, Shapes.ball(0.09), Shapes.paint(Color("1f0d0b")), Vector3(0, 0, 0.14)).scale = Vector3(0.45, 1.5, 0.5)
 		_eyes.append(eye)
 	Shapes.add(_head, Shapes.ball(0.07), Shapes.paint(Color("d98a9a")), Vector3(0, -0.12, 0.62))
 	var from: Node3D = self

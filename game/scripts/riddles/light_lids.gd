@@ -44,13 +44,13 @@ func _build() -> void:
 		var lid := RiddlePart.make(self, spot(i / COLUMNS, i % COLUMNS), Vector3(1.9, 0.4, 1.7), [H, C])
 		lid.hit.connect(func(power: Reaction.Power) -> void: press(0 if power == H else 1, i))
 		Shapes.add(lid, Shapes.tube(0.92, 0.98, 0.05), Stoff.paint(Color("7d8fb8"), "metall", 1.2, 0.7, 0.5), Vector3(0, 0.02, 0))
-		var paint := Shapes.paint(Color("2b3558"), 0.3, 0.05)
+		var paint := Shapes.paint(Color("2b4758"), 0.3, 0.05)
 		Shapes.add(lid, Shapes.tube(0.74, 0.74, 0.03), paint, Vector3(0, 0.055, 0))
 		_glow.append(paint)
 		lids.append(lid)
-	Shapes.add(front, Shapes.box(Vector3(COLUMNS * SIGN_GAP + 0.7, 2.5, 0.08)), Shapes.paint(Color("141c44"), 0.4), Vector3(0, 0.1, 0.05))
+	Shapes.add(front, Shapes.box(Vector3(COLUMNS * SIGN_GAP + 0.7, 2.5, 0.08)), Shapes.paint(Color("143244"), 0.4), Vector3(0, 0.1, 0.05))
 	for i in ROWS * COLUMNS:
-		var paint := Shapes.paint(Color("2b3558"), 0.3, 0.05)
+		var paint := Shapes.paint(Color("2b4758"), 0.3, 0.05)
 		var bulb := Shapes.add(front, Shapes.tube(0.26, 0.26, 0.06), paint, Vector3((i % COLUMNS - (COLUMNS - 1) / 2.0) * SIGN_GAP, 0.1 + (1 - i / COLUMNS) * 0.72, 0.12))
 		bulb.rotation.x = PI / 2.0
 		_signs.append(paint)
@@ -139,6 +139,6 @@ func _paint() -> void:
 
 
 static func _light(paint: StandardMaterial3D, on: bool) -> void:
-	paint.albedo_color = Color("ffd76a") if on else Color("2b3558")
+	paint.albedo_color = Color("ffd76a") if on else Color("2b4758")
 	paint.emission = paint.albedo_color
 	paint.emission_energy_multiplier = 1.5 if on else 0.08

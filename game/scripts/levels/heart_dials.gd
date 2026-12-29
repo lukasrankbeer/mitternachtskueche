@@ -23,7 +23,7 @@ func _ready() -> void:
 		var dial := RiddlePart.make(self, Vector3(_side(kind) * SIDE, 0.02, 0), Vector3(2.4, 0.4, 2.0), [Reaction.Power.HEAT if kind == 0 else Reaction.Power.COLD], 0.7)
 		Shapes.add(dial, Shapes.tube(0.75, 0.9, 0.5), Stoff.paint(Color("6a7ea8"), "metall", 1.4, 0.7, 0.6), Vector3(0, 0.25, 0))
 		Shapes.add(dial, Shapes.tube(0.55, 0.62, 0.3), Shapes.paint(color, 0.3, 0.9), Vector3(0, 0.62, 0))
-		var back := Shapes.add(dial, Shapes.box(Vector3(2.4, 0.5, 0.1)), Shapes.paint(Color("141c44"), 0.5), Vector3(0, 1.7, -0.4))
+		var back := Shapes.add(dial, Shapes.box(Vector3(2.4, 0.5, 0.1)), Shapes.paint(Color("143244"), 0.5), Vector3(0, 1.7, -0.4))
 		back.rotation.x = -0.4
 		var bar := Node3D.new()
 		bar.position = Vector3(-1.1, 1.72, -0.32)

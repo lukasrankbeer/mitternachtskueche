@@ -12,12 +12,12 @@ var _label: Label3D
 
 func _ready() -> void:
 	var wood := Stoff.paint(Color("e2c08a"), "holz", 0.8)
-	var head := Stoff.paint(Color("c9405b"), "zucker", 0.5)
+	var head := Stoff.paint(Color("cf3a22"), "zucker", 0.5)
 	for side: float in [-1.0, 1.0]:
 		Shapes.add(self, Shapes.box(Vector3(0.1, 1.0, 0.1)), wood, Vector3(side * WIDE / 2.0, 0.5, 0))
 		Shapes.add(self, Shapes.ball(0.1), head, Vector3(side * WIDE / 2.0, 1.04, 0))
 	Shapes.add(self, Shapes.box(Vector3(WIDE, 0.08, 0.08)), wood, Vector3(0, 0.92, 0))
-	var net := Shapes.add(self, Prop._curtain_mesh(Vector2(WIDE, 0.95)), Dressing._cutout("spinnennetz", Color(0.9, 0.9, 1.0, 0.5)), Vector3(0, 0.45, -0.45))
+	var net := Shapes.add(self, Prop._curtain_mesh(Vector2(WIDE, 0.95)), Dressing._cutout("spinnennetz", Color(0.923, 0.957, 0.977, 0.5)), Vector3(0, 0.45, -0.45))
 	net.rotation.x = 0.35
 	_label = Label3D.new()
 	_label.font_size = 110

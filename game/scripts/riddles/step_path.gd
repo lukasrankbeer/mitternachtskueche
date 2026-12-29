@@ -9,7 +9,7 @@ const FIRST := 1.9
 const WIDE := 2.05
 const LIGHT := 0.55
 const SETTLE := 0.22
-const DARK := Color("4a5c96")
+const DARK := Color("4a7996")
 
 ## Je Seite die richtige Spalte in jeder Reihe. Reihe 0 liegt vorn beim Start.
 var paths: Array = [[], []]

@@ -9,7 +9,7 @@ const PIP := 54.0
 static func make(stars: Array[bool], time: float, best: float, record: bool, duck: bool) -> ResultBoard:
 	var board := ResultBoard.new()
 	board.name = "Ergebnis"
-	board.add_theme_stylebox_override("panel", Ui.panel(Ui.GOLD, 0.94, 34))
+	Ui.frame(board, Ui.BOTH, 34, 0.94, 0.9, 34.0)
 	board.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	board.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	board.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -17,7 +17,7 @@ static func make(stars: Array[bool], time: float, best: float, record: bool, duc
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 12)
 	board.add_child(list)
-	list.add_child(Ui.label("Geschafft!", 84, Palette.MOON, true))
+	list.add_child(Ui.burn(Ui.label("Geschafft!", 84, Palette.MOON, true)))
 	if not stars.is_empty():
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -67,7 +67,7 @@ class StarPip extends Control:
 			queue_redraw(), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	func _draw() -> void:
-		draw_colored_polygon(_star(21.0), Color("3a2c5e"))
+		draw_colored_polygon(_star(21.0), Color("5a2f25"))
 		if _grow > 0.0:
 			draw_colored_polygon(_star(24.0 * _grow), Color("ffb93f"))
 			draw_colored_polygon(_star(17.0 * _grow), Color("ffe07a"))

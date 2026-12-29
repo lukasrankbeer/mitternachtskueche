@@ -23,7 +23,7 @@ void fragment() {
 		float veins = 1.0 - smoothstep(0.0, 0.09, abs(texture(rauschen, at * 0.42 + 0.3).g - 0.5));
 		float pulse = 0.6 + 0.4 * sin(TIME * 2.6 + n * 14.0);
 		float fresh = smoothstep(0.55, 0.0, UV.y);
-		vec3 c = mix(vec3(0.05, 0.015, 0.03), vec3(1.0, 0.24, 0.03), clamp(veins * pulse + fresh * (0.35 + n * 0.8), 0.0, 1.0));
+		vec3 c = mix(vec3(0.047, 0.017, 0.013), vec3(1.0, 0.24, 0.03), clamp(veins * pulse + fresh * (0.35 + n * 0.8), 0.0, 1.0));
 		ALBEDO = c;
 		ALPHA = smoothstep(1.0, 0.75, UV.y) * mix(0.9, 0.72, fresh);
 	}

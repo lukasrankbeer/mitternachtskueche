@@ -39,9 +39,9 @@ func hints() -> Array:
 func _build() -> void:
 	middle = Vector3(0, 0, 3.4)
 	reach = 4.2
-	Shapes.add(self, Shapes.box(Vector3(4.7, 3.3, 0.06)), Stoff.paint(Color("3a2d5c"), "stein", 1.6, 1.6), Vector3(0, 3.0, 0.29))
+	Shapes.add(self, Shapes.box(Vector3(4.7, 3.3, 0.06)), Stoff.paint(Color("582f26"), "stein", 1.6, 1.6), Vector3(0, 3.0, 0.29))
 	for y: float in [1.3, 4.7]:
-		Shapes.add(self, Shapes.box(Vector3(4.9, 0.14, 0.2)), Stoff.paint(Color("7a5aa0"), "holz", 0.8), Vector3(0, y, 0.33))
+		Shapes.add(self, Shapes.box(Vector3(4.9, 0.14, 0.2)), Stoff.paint(Color("9c5d4a"), "holz", 0.8), Vector3(0, y, 0.33))
 	sign_text(self, "Nur EIN Zettel ist wahr", Vector3(0, 4.22, 0.4), 0.42, Color("ffd76a"))
 	for i in 3:
 		var y := 3.42 - i * 0.78
@@ -96,7 +96,7 @@ func _restart() -> void:
 
 func _light_up() -> void:
 	for i in NEEDED:
-		_lamps[i].albedo_color = Color("ffd76a") if i < found else Color("3a2d5c")
+		_lamps[i].albedo_color = Color("ffd76a") if i < found else Color("582f26")
 		_lamps[i].emission_energy_multiplier = 1.6 if i < found else 0.05
 
 

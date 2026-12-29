@@ -5,9 +5,9 @@ extends Node3D
 
 const FLOOR_Y := -13.0
 const STAINS := [
-	["kaffeerand", Color(0.16, 0.07, 0.05, 0.75), 2.4], ["spritzer", Color(0.12, 0.05, 0.16, 0.6), 2.0],
-	["mehl", Color(0.95, 0.92, 1.0, 0.55), 3.4], ["kruemel", Color(0.85, 0.62, 0.36, 1.0), 2.2],
-	["risse", Color(0.06, 0.03, 0.12, 0.7), 2.4], ["kruemel", Color(0.95, 0.93, 1.0, 1.0), 1.8],
+	["kaffeerand", Color(0.16, 0.07, 0.05, 0.75), 2.4], ["spritzer", Color(0.153, 0.057, 0.041, 0.6), 2.0],
+	["mehl", Color(0.938, 0.966, 0.982, 0.55), 3.4], ["kruemel", Color(0.85, 0.62, 0.36, 1.0), 2.2],
+	["risse", Color(0.109, 0.04, 0.029, 0.7), 2.4], ["kruemel", Color(0.95, 0.93, 1.0, 1.0), 1.8],
 ]
 ## Im Kühlschrank liegen Reif und Eisrisse statt Krümeln und Kaffee.
 const FROST := [
@@ -58,7 +58,7 @@ func _ready() -> void:
 		goal.crumbs = crumbs
 		goal.position = spot.position
 		add_child(goal)
-	_motes = Sparkle.steady(self, Vector3.ZERO, {"mask": "punkt", "color": Color(0.9, 0.85, 1.3, 0.55), "amount": 90, "life": 9.0, "size": 0.075, "speed": 0.25, "spread": 180.0, "area": Vector3(10, 4, 9), "drift": 0.6, "fade_in": 0.3, "add": true})
+	_motes = Sparkle.steady(self, Vector3.ZERO, {"mask": "punkt", "color": Color(0.953, 1.107, 1.196, 0.55), "amount": 90, "life": 9.0, "size": 0.075, "speed": 0.25, "spread": 180.0, "area": Vector3(10, 4, 9), "drift": 0.6, "fade_in": 0.3, "add": true})
 
 
 func _process(_delta: float) -> void:
@@ -104,7 +104,7 @@ func _dirty(block: Block) -> void:
 	for i in int(area / 16.0):
 		var at := block.position + Vector3(_random.randf_range(-0.45, 0.45) * block.size.x, 0, _random.randf_range(-0.4, 0.4) * block.size.z)
 		if _is_free(at, 0.5) and not (_room.cold and _in_riddle(at)):
-			crumbs.add(at, _random.randi() % 3)
+			crumbs.add(at, [0, 1, 2, 0, 1, 2, 3, 4][_random.randi() % 8])
 
 
 ## Schmückt die Wand links: Kräutertöpfe oben, Kellen und Tücher davor, Spinnweben.
@@ -140,7 +140,7 @@ func _hang_on(wall: Block) -> void:
 		_icicles(front, top, from, wall.size.z)
 		return
 	add_child(FairyLights.make(Vector3(front + 0.1, top - 0.12, wall.position.z), wall.size.z))
-	var web := Shapes.add(self, _quad(1.5), _cutout("spinnennetz", Color(0.85, 0.85, 1.0, 0.55)), Vector3(front + 0.02, top - 0.78, from - 0.78))
+	var web := Shapes.add(self, _quad(1.5), _cutout("spinnennetz", Color(0.885, 0.936, 0.966, 0.55)), Vector3(front + 0.02, top - 0.78, from - 0.78))
 	web.rotation.y = PI / 2.0
 	web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -212,7 +212,7 @@ func _candle(at: Vector3) -> void:
 func _groceries(at: Vector3) -> void:
 	var item := Prop.new()
 	item.shape = [Prop.Shape.MILK, Prop.Shape.BOTTLE, Prop.Shape.EGGS, Prop.Shape.BOTTLE][_random.randi() % 4]
-	item.color = [Color("5fae6e"), Color("c9803a"), Color("7a6fd0")][_random.randi() % 3]
+	item.color = [Color("5fae6e"), Color("c9803a"), Color("74abcb")][_random.randi() % 3]
 	item.size = 0.5 if item.shape == Prop.Shape.EGGS else 0.62
 	item.position = at
 	item.rotation.y = PI / 2.0 + _random.randf_range(-0.2, 0.2) if item.shape == Prop.Shape.EGGS else _random.randf() * TAU
@@ -242,7 +242,7 @@ func _herbs(at: Vector3) -> void:
 	add_child(pot)
 	Shapes.add(pot, Shapes.tube(0.46, 0.34, 0.62), Stoff.paint(Color("b5654a"), "stein", 1.6, 1.6), Vector3(0, 0.31, 0))
 	Shapes.add(pot, Shapes.ring(0.4, 0.52), Stoff.paint(Color("c47658"), "stein", 1.6, 1.6), Vector3(0, 0.6, 0))
-	Shapes.add(pot, Shapes.tube(0.42, 0.42, 0.04), Stoff.paint(Color("3a2430"), "zucker", 0.8), Vector3(0, 0.56, 0))
+	Shapes.add(pot, Shapes.tube(0.42, 0.42, 0.04), Stoff.paint(Color("3b211c"), "zucker", 0.8), Vector3(0, 0.56, 0))
 	var leaf := PlaneMesh.new()
 	leaf.orientation = PlaneMesh.FACE_Z
 	leaf.size = Vector2(0.42, 0.62)
@@ -271,7 +271,7 @@ func _herbs(at: Vector3) -> void:
 
 
 func _ladle(at: Vector3) -> void:
-	var metal := Stoff.paint(Color("b9b2d2"), "metall", 1.0, 0.7, 0.6)
+	var metal := Stoff.paint(Color("b4c6d0"), "metall", 1.0, 0.7, 0.6)
 	Shapes.add(self, Shapes.ball(0.07), metal, at)
 	var swing := Swing.new()
 	swing.position = at
@@ -282,9 +282,9 @@ func _ladle(at: Vector3) -> void:
 
 
 func _towel(at: Vector3) -> void:
-	var cloth := Shapes.add(self, Prop._curtain_mesh(Vector2(1.3, 1.6)), Prop._curtain([Color("b3445f"), Color("4b6fb8"), Color("c98a3a")][_random.randi() % 3]), at + Vector3.DOWN * 0.8)
+	var cloth := Shapes.add(self, Prop._curtain_mesh(Vector2(1.3, 1.6)), Prop._curtain([Color("b0381f"), Color("4b6fb8"), Color("c98a3a")][_random.randi() % 3]), at + Vector3.DOWN * 0.8)
 	cloth.rotation.y = PI / 2.0
-	var rod := Shapes.add(self, Shapes.tube(0.05, 0.05, 1.7), Stoff.paint(Color("b9b2d2"), "metall", 1.0, 0.7, 0.6), at)
+	var rod := Shapes.add(self, Shapes.tube(0.05, 0.05, 1.7), Stoff.paint(Color("b4c6d0"), "metall", 1.0, 0.7, 0.6), at)
 	rod.rotation.x = PI / 2.0
 
 
@@ -293,7 +293,7 @@ func _kitchen(low: float, high: float, width: float) -> void:
 	var long := high - low
 	var middle := (high + low) / 2.0
 	var ground := Block.make(Vector3(110, 1, long + 70.0), Vector3(20, FLOOR_Y, middle))
-	ground.color = Color("3f5478") if _room.cold else Color("463c63")
+	ground.color = Color("3f5478") if _room.cold else Color("63392f")
 	ground.pattern = 1
 	add_child(ground)
 	ground.collision_layer = 0
@@ -306,7 +306,7 @@ func _kitchen(low: float, high: float, width: float) -> void:
 		for i in parts:
 			var middle_z := block.position.z + block.size.z / 2.0 - deep * (i + 0.5)
 			var door := Block.make(Vector3(width - 1.2, under - FLOOR_Y, deep - 0.15), Vector3(0, under, middle_z))
-			door.color = Color("33466c") if _room.cold else Color("352a56")
+			door.color = Color("33466c") if _room.cold else Color("522c24")
 			add_child(door)
 			door.collision_layer = 0
 			Shapes.add(self, Shapes.ball(0.28), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.7, 0.6), Vector3(width / 2.0 - 0.5, under - 2.0, middle_z))
@@ -336,7 +336,7 @@ func _shelf_below(at: Vector3) -> void:
 
 
 func _chair(at: Vector3) -> void:
-	var wood := Stoff.paint(Color("7a5590"), "holz", 5.0)
+	var wood := Stoff.paint(Color("8f5543"), "holz", 5.0)
 	var turned := Node3D.new()
 	turned.position = Vector3(at.x, FLOOR_Y, at.z)
 	turned.rotation.y = _random.randf_range(-0.6, 0.6)

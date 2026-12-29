@@ -44,6 +44,11 @@ texture={
 
 [shader_globals]
 
+kaelte={
+"type": "float",
+"value": 0.0
+}
+
 funke_ort={
 "type": "vec3",
 "value": Vector3(0, -100, 0)

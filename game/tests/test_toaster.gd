@@ -41,6 +41,7 @@ func solve_stairs() -> void:
 		check(await reach({kind: Vector2(2.4, -3.8)}), "vor die Treppe")
 		for part: Array in [[-6.8, 1.4], [-9.6, 2.9], [-12.4, 4.4], [-15.2, 5.9]]:
 			check(await hop_to(kind, 2.6 if part[1] < 5.0 else 0.0, part[0], part[1]), "Stufe %s" % [part])
+		check(await reach({kind: Vector2(-1.4 - kind, -15.8)}), "weg von der Kante")
 
 
 func pull(handle: Handle) -> void:

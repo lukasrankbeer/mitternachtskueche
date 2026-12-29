@@ -26,6 +26,7 @@ func _ready() -> void:
 	for side: float in [-1.0, 1.0]:
 		Shapes.add(_model, Shapes.ball(0.2), skin, Vector3(side * 0.29, 0.32, -0.05)).scale = Vector3(0.35, 0.65, 1.1)
 		Shapes.add(_model, Shapes.ball(0.045), dark, Vector3(side * 0.11, 0.73, 0.34))
+	Stoff.outline(_model, Color("5a2410"), 2.5)
 
 
 func _process(delta: float) -> void:

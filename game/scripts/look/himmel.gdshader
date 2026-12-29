@@ -1,8 +1,8 @@
 shader_type sky;
 // Wird nie direkt gezeigt. Aus diesem Bild der Küche kommen Umgebungslicht und Spiegelungen auf Eis, Metall und Glas.
-uniform vec3 above : source_color = vec3(0.30, 0.27, 0.52);
-uniform vec3 below : source_color = vec3(0.13, 0.08, 0.17);
-uniform vec3 moon : source_color = vec3(0.81, 0.84, 1.0);
+uniform vec3 above : source_color = vec3(0.496, 0.288, 0.231);
+uniform vec3 below : source_color = vec3(0.163, 0.081, 0.067);
+uniform vec3 moon : source_color = vec3(0.834, 0.922, 0.976);
 uniform vec3 lamp : source_color = vec3(1.0, 0.72, 0.42);
 
 float pane(vec2 at, vec2 half_size) {

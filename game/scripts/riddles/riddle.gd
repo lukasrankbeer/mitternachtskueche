@@ -35,7 +35,7 @@ func _ready() -> void:
 	if _has_door():
 		door = Door.new()
 		door.size = DOOR
-		door.color = Color(0.357, 0.263, 0.518)
+		door.color = Color(0.494, 0.282, 0.224)
 		door.pattern = 0
 		door.position = Vector3(0, DOOR.y, 0)
 		add_child(door)

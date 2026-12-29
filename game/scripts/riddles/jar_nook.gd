@@ -39,7 +39,7 @@ func _build() -> void:
 	reach = 4.0
 	RiddlePart.wall(self, 0.95)
 	Shapes.add(self, Shapes.tube(1.0, 0.92, TALL), Shapes.paint(Color(0.75, 0.85, 1.0, 0.16), 0.05, 0.05), Vector3(0, TALL / 2.0, 0))
-	Shapes.add(self, Shapes.ring(0.96, 1.08), Shapes.paint(Color("dfe4ff"), 0.1, 0.4), Vector3(0, TALL, 0)).scale.y = 0.6
+	Shapes.add(self, Shapes.ring(0.96, 1.08), Shapes.paint(Color("e3f2fb"), 0.1, 0.4), Vector3(0, TALL, 0)).scale.y = 0.6
 	_water = Shapes.add(self, Shapes.tube(0.93, 0.9, 1.0), Shapes.paint(Color(0.3, 0.65, 0.95, 0.5), 0.05, 0.25))
 	_cork = Node3D.new()
 	add_child(_cork)
@@ -49,7 +49,7 @@ func _build() -> void:
 	brass.rotation = Vector3(-0.9, 0.4, 0)
 	brass.scale = Vector3.ONE * 0.7
 	_cork.add_child(brass)
-	var metal := Stoff.paint(Color("a9a2c4"), "metall", 1.2, 0.8, 0.5)
+	var metal := Stoff.paint(Color("a4b7c2"), "metall", 1.2, 0.8, 0.5)
 	Shapes.add(self, Shapes.tube(0.14, 0.18, 3.5), metal, Vector3(1.9, 1.75, -0.6))
 	Shapes.add(self, Shapes.tube(0.13, 0.13, 1.7), metal, Vector3(1.15, 3.4, -0.35)).rotation = Vector3(0, -0.35, PI / 2.0)
 	Shapes.add(self, Shapes.tube(0.17, 0.13, 0.4), metal, Vector3(0.38, 3.25, -0.08))
@@ -70,7 +70,7 @@ func _build() -> void:
 				Sfx.play("frieren", -6.0)
 			frozen[i] = FREEZE_TIME)
 		var hole: Vector3 = side * 0.97 + Vector3.UP * (HOLES[i] * TALL)
-		Shapes.add(self, Shapes.ball(0.15), Shapes.paint(Color("1d1533"), 0.8), hole).scale = Vector3(0.4, 1, 1) if i == 0 else Vector3(1, 1, 0.4)
+		Shapes.add(self, Shapes.ball(0.15), Shapes.paint(Color("311611"), 0.8), hole).scale = Vector3(0.4, 1, 1) if i == 0 else Vector3(1, 1, 0.4)
 		_plugs.append(Shapes.add(self, Shapes.ball(0.3), Shapes.paint(Color(0.75, 0.95, 1.0, 0.85), 0.1, 0.5), hole))
 		_jets.append(Sparkle.steady(self, hole + side * 0.1, {"mask": "punkt", "color": Color(0.55, 0.85, 1.2, 0.9), "amount": 26, "life": 0.6, "size": 0.22, "speed": 2.6, "spread": 7.0, "dir": side + Vector3.UP * 0.2, "gravity": -7.0, "area": Vector3.ONE * 0.03}))
 		leaks.append(leak)

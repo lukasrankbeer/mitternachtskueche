@@ -22,7 +22,9 @@ func hits(point: Vector3, _kind: Player.Kind, later := 0.0, margin := 0.0) -> bo
 
 ## Wo sie quer zum Weg gerade ist.
 func place(later := 0.0) -> float:
-	return (absf(age(later) / every * 4.0 - 2.0) - 1.0) * REACH
+	var way := absf(age(later) / every * 4.0 - 2.0) - 1.0
+	# Am Rand läuft sie aus und kehrt um, statt auf der Stelle zu wenden.
+	return lerpf(way, sin(way * PI / 2.0), 0.55) * REACH
 
 
 func tip(_kind: Player.Kind) -> String:
@@ -30,7 +32,7 @@ func tip(_kind: Player.Kind) -> String:
 
 
 func _build() -> void:
-	var lane := Shapes.add(self, PlaneMesh.new(), Dressing._cutout("punkt", Color(0.03, 0.01, 0.08, 0.55)), Vector3(0, 0.03, 0))
+	var lane := Shapes.add(self, PlaneMesh.new(), Dressing._cutout("punkt", Color(0.065, 0.024, 0.017, 0.55)), Vector3(0, 0.03, 0))
 	(lane.mesh as PlaneMesh).size = Vector2(REACH * 2.9, 1.1)
 	lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ball = Node3D.new()
@@ -46,10 +48,11 @@ func _build() -> void:
 			var leaf := Shapes.add(_ball, Shapes.box(Vector3(0.12, 0.04, 0.42)), Shapes.paint(Color("4f9a5c")), Vector3(sin(i * TAU / 5.0) * 0.2, RADIUS - 0.02, cos(i * TAU / 5.0) * 0.2))
 			leaf.rotation.y = i * TAU / 5.0
 	else:
-		Shapes.add(_ball, Shapes.ball(RADIUS), Stoff.paint(Color("6a7fd8"), "keramik", 1.2, 0.35))
+		Shapes.add(_ball, Shapes.ball(RADIUS), Stoff.paint(Color("6aaed8"), "keramik", 1.2, 0.35))
 		for i in 3:
-			var band := Shapes.add(_ball, Shapes.ring(RADIUS - 0.05, RADIUS + 0.015), Shapes.paint([Color("f2ead8"), Color("c9506b"), Color("e0a860")][i], 0.15))
+			var band := Shapes.add(_ball, Shapes.ring(RADIUS - 0.05, RADIUS + 0.015), Shapes.paint([Color("f2ead8"), Color("c23b2a"), Color("e0a860")][i], 0.15))
 			band.rotation = Vector3(0.5 + i * 0.5, i * 0.7, 0.2)
+	Stoff.outline(_ball, Color("3a0a0a"), 3.0)
 
 
 func _show() -> void:

@@ -7,8 +7,8 @@ var _hands: Array[Node3D] = []
 
 func _ready() -> void:
 	Shapes.add(self, Shapes.tube(0.62, 0.62, 0.12), Stoff.paint(Color("b8b0a4"), "keramik", 1.2)).rotation.x = PI / 2.0
-	Shapes.add(self, Shapes.ring(0.58, 0.72), Stoff.paint(Color("c9506b"), "keramik", 1.2)).rotation.x = PI / 2.0
-	var dark := Shapes.paint(Color("2a1a40"))
+	Shapes.add(self, Shapes.ring(0.58, 0.72), Stoff.paint(Color("c23b2a"), "keramik", 1.2)).rotation.x = PI / 2.0
+	var dark := Shapes.paint(Color("3e1c15"))
 	for i in 12:
 		var turn := i * TAU / 12.0
 		var mark := Shapes.add(self, Shapes.box(Vector3(0.035, 0.12 if i % 3 == 0 else 0.06, 0.02)), dark, Vector3(sin(turn), cos(turn), 0) * 0.48 + Vector3(0, 0, 0.07))

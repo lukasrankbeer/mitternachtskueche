@@ -21,7 +21,7 @@ func _ready() -> void:
 	_slab = slab(self)
 	if randi() % 5 == 0:
 		_burn_a_smile()
-	_shadow = Shapes.add(self, Shapes.tube(HIT_RADIUS, HIT_RADIUS, 0.02), Shapes.paint(Color(0.79, 0.31, 0.42, 0.55)), Vector3(0, 0.05, 0))
+	_shadow = Shapes.add(self, Shapes.tube(HIT_RADIUS, HIT_RADIUS, 0.02), Shapes.paint(Color(0.78, 0.2, 0.12, 0.55)), Vector3(0, 0.05, 0))
 	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_move(0.0)
 
@@ -56,6 +56,12 @@ func _burn_a_smile() -> void:
 
 
 func _move(part: float) -> void:
+	if part >= 1.0:
+		# Prallt noch zweimal ab und kippelt aus.
+		var after := _age - FALL_TIME
+		_slab.position.y = 0.25 + absf(sin(after * 11.0)) * 0.55 * exp(-after * 5.0)
+		_slab.rotation = Vector3(sin(after * 22.0), 0, cos(after * 17.0) - 1.0) * 0.16 * exp(-after * 5.0)
+		return
 	_slab.position.y = 0.25 + 13.0 * (1.0 - part * part)
 	_slab.rotation = Vector3(0.6, 0.3, 0.4) * (1.0 - part) * 5.0
 	_shadow.scale = Vector3(0.25 + 0.75 * part, 1, 0.25 + 0.75 * part)
@@ -69,6 +75,7 @@ func _land() -> void:
 			return
 	Sfx.play("toast")
 	SharedCamera.shake(self, 0.4)
+	get_tree().call_group("crumbs", "quake", global_position, 4.5, 4.0)
 	Efx.burst(get_parent(), "aufschlag", global_position)
 	for p: Player in get_tree().get_nodes_in_group("players"):
 		var way := p.global_position - global_position

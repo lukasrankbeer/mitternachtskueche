@@ -36,7 +36,7 @@ func _draw() -> void:
 	var from := maxf((size.x - _wide) / 2.0, 0.0) if centered else 0.0
 	var x := from
 	if _input.device >= 0:
-		draw_circle(Vector2(x + 18, 20), 17, Color("34265a"), true, -1.0, true)
+		draw_circle(Vector2(x + 18, 20), 17, Color("56291f"), true, -1.0, true)
 		draw_circle(Vector2(x + 18, 20), 10, tint, true, -1.0, true)
 		x += 44
 	else:
@@ -85,5 +85,5 @@ func _button(which: JoyButton, x: float) -> float:
 		return _cap(names.get(which, "?"), x) + 6.0
 	for button: JoyButton in ways:
 		var at: Vector2 = Vector2(x + 20, 20) + ways[button] * 12.0
-		draw_circle(at, 7.5 if button == which else 5.0, tint if button == which else Color("54437f"), true, -1.0, true)
+		draw_circle(at, 7.5 if button == which else 5.0, tint if button == which else Color("794739"), true, -1.0, true)
 	return x + 44.0

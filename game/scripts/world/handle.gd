@@ -56,11 +56,11 @@ func _process(_delta: float) -> void:
 
 
 func _build() -> void:
-	var metal := Stoff.paint(Color("a9a2c4"), "metall", 1.2, 0.8, 0.5)
+	var metal := Stoff.paint(Color("a4b7c2"), "metall", 1.2, 0.8, 0.5)
 	_knob = Shapes.paint(Palette.BOSS, 0.4, 0.3)
 	_arm = Node3D.new()
 	if plug:
-		Shapes.add(self, Shapes.box(Vector3(2.6, 2.6, 0.3)), Shapes.paint(Color("d8d2ea")), Vector3(0, 1.4, -1.0))
+		Shapes.add(self, Shapes.box(Vector3(2.6, 2.6, 0.3)), Shapes.paint(Color("d3e1e9")), Vector3(0, 1.4, -1.0))
 		Shapes.add(_arm, Shapes.tube(0.65, 0.8, 0.9), _knob, Vector3(0, 1.4, -0.4)).rotation.x = PI / 2.0
 		Shapes.add(_arm, Shapes.tube(0.14, 0.14, 2.4), _knob, Vector3(0, 0.6, 0.35)).rotation.x = 0.9
 	else:

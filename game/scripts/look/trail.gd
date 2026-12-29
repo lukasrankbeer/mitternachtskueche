@@ -3,7 +3,7 @@ extends Node3D
 ## Spuren einer Figur: Eiswürfel hinterlässt nasse Tapser, Funke Ruß. Sie lösen sich nach kurzer Zeit auf.
 
 const COUNT := 22
-const STRIDE := 0.55
+const STRIDE := 0.3
 const LIFE := 3.5
 
 var _prints: Array[MeshInstance3D] = []
@@ -20,7 +20,7 @@ static func make(player: Player) -> Trail:
 	paint.shader = load("res://scripts/look/spur.gdshader")
 	paint.set_shader_parameter("maske", Stoff.mask("tapser"))
 	paint.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
-	paint.set_shader_parameter("color", Color(0.04, 0.015, 0.03, 0.5) if player.kind == Player.Kind.FUNKE else Color(0.5, 0.8, 1.0, 0.42))
+	paint.set_shader_parameter("color", Color(0.039, 0.015, 0.012, 0.5) if player.kind == Player.Kind.FUNKE else Color(0.5, 0.8, 1.0, 0.42))
 	for i in COUNT:
 		var mark := Shapes.add(trail, PlaneMesh.new(), paint)
 		(mark.mesh as PlaneMesh).size = Vector2(0.3, 0.38)

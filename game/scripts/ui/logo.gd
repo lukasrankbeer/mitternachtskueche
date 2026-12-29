@@ -7,6 +7,8 @@ const SIZES := [112, 176]
 const DEPTH := 9
 
 var _time := 0.0
+var _flames: Texture2D
+var _cones: Texture2D
 
 
 func _init() -> void:
@@ -14,7 +16,11 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var paint := ShaderMaterial.new()
 	paint.shader = load("res://scripts/ui/logo.gdshader")
+	paint.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
+	paint.set_shader_parameter("risse", Stoff.ton("reif"))
 	material = paint
+	_flames = Stoff.mask("flammen")
+	_cones = Stoff.mask("zapfen")
 
 
 func _process(delta: float) -> void:
@@ -38,7 +44,8 @@ func _draw() -> void:
 			var shift := sin(_time * 1.6 + i * 0.7 + row * 2.0) * 3.0
 			var turn := sin(i * 2.3 + row) * 0.035 + sin(_time * 1.1 + i) * 0.008
 			draw_set_transform(Vector2(x + step / 2.0, y + shift), turn)
-			_letter(font, letter, Vector2(-step / 2.0, 0), font_size)
+			_halo(step, font_size, row == 1, i)
+			_letter(font, letter, Vector2(-step / 2.0, 0), font_size, row == 1)
 			if letter == "ı":
 				_moon(Vector2(0, -font_size * 0.76), font_size * 0.115)
 			elif letter == "u":
@@ -49,13 +56,26 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## Hinter jedem Feuerbuchstaben lodert es, unter jedem Eisbuchstaben hängen Zapfen.
+func _halo(step: float, font_size: int, ice: bool, i: int) -> void:
+	if ice:
+		var part := Rect2(fmod(i * 0.23, 0.7) * _cones.get_width(), 0, _cones.get_width() * 0.3, _cones.get_height())
+		draw_texture_rect_region(_cones, Rect2(-step * 0.42, -4, step * 0.84, font_size * 0.36), part, Color(0.62, 0.88, 0.99, 0.95))
+		return
+	for layer in 2:
+		var slide := fmod(i * 0.31 + layer * 0.17 + _time * (0.035 + layer * 0.02), 0.7)
+		var part := Rect2(slide * _flames.get_width(), 0, _flames.get_width() * 0.3, _flames.get_height())
+		var tall := font_size * (1.18 - layer * 0.2 + 0.07 * sin(_time * (5.0 + layer) + i * 1.9))
+		draw_texture_rect_region(_flames, Rect2(-step * 0.62, -tall, step * 1.24, tall + 6.0), part, [Color(1, 0, 0, 0.8), Color(1, 1, 0, 0.8)][layer])
+
+
 ## Dunkler Umriss, dicke Kante nach unten, helle Vorderseite. Den Farbverlauf malt der Shader auf alles Weiße.
-func _letter(font: Font, letter: String, at: Vector2, font_size: int) -> void:
-	draw_string_outline(font, at + Vector2(0, DEPTH + 5), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 30, Color(0.05, 0.02, 0.12, 0.55))
-	draw_string_outline(font, at + Vector2(0, DEPTH * 0.6), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 24, Palette.NIGHT)
+func _letter(font: Font, letter: String, at: Vector2, font_size: int, ice: bool) -> void:
+	draw_string_outline(font, at + Vector2(0, DEPTH + 5), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 30, Color(0.102, 0.037, 0.027, 0.55))
+	draw_string_outline(font, at + Vector2(0, DEPTH * 0.6), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 24, Color("04182c") if ice else Color("2b0503"))
 	for i in range(DEPTH, 0, -1):
-		draw_string(font, at + Vector2(0, i), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("8a5a4a").lerp(Color("b98a52"), 1.0 - float(i) / DEPTH))
-	draw_string(font, at, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+		draw_string(font, at + Vector2(0, i), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, (Color("0f4f86").lerp(Color("2f8fcf"), 1.0 - float(i) / DEPTH) if ice else Color("6e1006").lerp(Color("b52a0a"), 1.0 - float(i) / DEPTH)))
+	draw_string(font, at, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 1, 1) if ice else Color.WHITE)
 
 
 func _moon(at: Vector2, radius: float) -> void:

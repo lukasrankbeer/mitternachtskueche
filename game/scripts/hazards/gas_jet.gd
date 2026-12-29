@@ -24,7 +24,7 @@ func tip(kind: Player.Kind) -> String:
 
 func _build() -> void:
 	_glow = Shapes.paint(Color("ff7a1f"), 0.4, 0.3)
-	Shapes.add(self, Shapes.tube(0.85, 0.95, 0.08), Stoff.paint(Color("4a4460"), "metall", 1.4, 0.7, 0.6), Vector3(0, 0.03, 0))
+	Shapes.add(self, Shapes.tube(0.85, 0.95, 0.08), Stoff.paint(Color("673b30"), "metall", 1.4, 0.7, 0.6), Vector3(0, 0.03, 0))
 	var ring := Shapes.add(self, Shapes.ring(0.5, 0.66), _glow, Vector3(0, 0.07, 0))
 	ring.scale.y = 0.5
 	_light = OmniLight3D.new()

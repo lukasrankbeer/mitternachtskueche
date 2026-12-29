@@ -49,3 +49,5 @@ tags: [spiel, entscheidungen]
 - Neues Spiel fragt nach, bevor Sternenzucker und Stufen verloren gehen
 - Einstellungen für Hinweise, Schriftgröße, Bildwackeln, Vibration, Vollbild und Bildrate
 - Ergebnistafel am Ziel: sechs Sekunden, mit Springen geht es früher weiter
+- 30.12.2026, von dir entschieden: Feuerrot und Eisblau statt Violett
+- Dazu von mir: Sprunghöhe hängt vom Halten der Taste ab, Eiswürfel ist schwerer als Funke, die Figuren schieben sich

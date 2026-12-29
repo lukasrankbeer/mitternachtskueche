@@ -52,8 +52,8 @@ func _build() -> void:
 		var model := Node3D.new()
 		glass.add_child(model)
 		var color := Color("ff9a4a") if hot else Color("6fcfff")
-		Shapes.add(model, Shapes.tube(0.58, 0.46, 1.5), Shapes.paint(Color(0.8, 0.85, 1.0, 0.16), 0.05, 0.05), Vector3(0, 0.77, 0))
-		Shapes.add(model, Shapes.ring(0.55, 0.61), Shapes.paint(Color("dfe4ff"), 0.1, 0.3), Vector3(0, 1.52, 0)).scale.y = 0.5
+		Shapes.add(model, Shapes.tube(0.58, 0.46, 1.5), Shapes.paint(Color(0.825, 0.917, 0.975, 0.16), 0.05, 0.05), Vector3(0, 0.77, 0))
+		Shapes.add(model, Shapes.ring(0.55, 0.61), Shapes.paint(Color("e3f2fb"), 0.1, 0.3), Vector3(0, 1.52, 0)).scale.y = 0.5
 		var tall := 1.3 - i * 0.22
 		var water := Shapes.paint(color, 0.15, 0.35)
 		Shapes.add(model, Shapes.tube(0.46 + tall * 0.07, 0.44, tall), water, Vector3(0, tall / 2.0 + 0.04, 0))
@@ -64,8 +64,8 @@ func _build() -> void:
 		var lamp := Shapes.paint(Color("ffd76a"), 0.3, 0.05)
 		Shapes.add(front, Shapes.ball(0.2), lamp, Vector3((i - 2) * 0.7, 0.4, 0.1))
 		_lamps.append(lamp)
-	picture(front, "note", Vector3(-2.6, 0.4, 0.12), 0.9, Color("b79bff"))
-	picture(front, "note", Vector3(2.6, 0.4, 0.12), 0.9, Color("b79bff"))
+	picture(front, "note", Vector3(-2.6, 0.4, 0.12), 0.9, Color("b2d4e8"))
+	picture(front, "note", Vector3(2.6, 0.4, 0.12), 0.9, Color("b2d4e8"))
 
 
 func _restart() -> void:
@@ -128,7 +128,7 @@ func _shine(delta: float) -> void:
 		_water[i].emission_energy_multiplier = 0.35 + _glow[i] * 2.6
 		_models[i].scale = Vector3.ONE * (1.0 + 0.16 * _glow[i] * absf(sin(_glow[i] * 9.0)))
 		_lamps[i].emission_energy_multiplier = 1.6 if i < played or solved else 0.05
-		_lamps[i].albedo_color = Color("ffd76a") if i < played or solved else Color("8a7a50") if i < song.size() else Color("3a2d5c")
+		_lamps[i].albedo_color = Color("ffd76a") if i < played or solved else Color("8a7a50") if i < song.size() else Color("582f26")
 
 
 func _ring(number: int) -> void:

@@ -42,9 +42,9 @@
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
-background_color = Color(0.114, 0.082, 0.2, 1)
+background_color = Color(0.192, 0.086, 0.067, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.52, 0.68, 0.96, 1)
+ambient_light_color = Color(0.50, 0.76, 0.96, 1)
 ambient_light_energy = 0.55
 tonemap_mode = 2
 tonemap_white = 4.0
@@ -85,8 +85,8 @@ pattern = 1
 position = Vector3(-7.5, 2.5, -9.0)
 script = ExtResource("block")
 size = Vector3(1, 4, 22)
-color = Color(0.4, 0.5, 0.68, 1)
-pattern = 1
+color = Color(0.34, 0.55, 0.70, 1)
+pattern = 10
 
 [node name="Mais" type="Node3D" parent="World"]
 unique_name_in_owner = true
@@ -166,8 +166,8 @@ pattern = 1
 position = Vector3(-7.5, 5.7, -33.5)
 script = ExtResource("block")
 size = Vector3(1, 7.2, 27)
-color = Color(0.4, 0.5, 0.68, 1)
-pattern = 1
+color = Color(0.34, 0.55, 0.70, 1)
+pattern = 10
 
 [node name="Gleitblock" type="Node3D" parent="World"]
 unique_name_in_owner = true
@@ -189,8 +189,8 @@ remelt_time = 4.0
 position = Vector3(-7.5, 5.7, -52.0)
 script = ExtResource("block")
 size = Vector3(1, 7.2, 10)
-color = Color(0.4, 0.5, 0.68, 1)
-pattern = 1
+color = Color(0.34, 0.55, 0.70, 1)
+pattern = 10
 
 [node name="Boden4" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 3.2, -69.5)
@@ -203,8 +203,8 @@ pattern = 1
 position = Vector3(-7.5, 5.7, -69.5)
 script = ExtResource("block")
 size = Vector3(1, 7.2, 25)
-color = Color(0.4, 0.5, 0.68, 1)
-pattern = 1
+color = Color(0.34, 0.55, 0.70, 1)
+pattern = 10
 
 [node name="Roller11" type="Node3D" parent="World"]
 position = Vector3(0, 3.2, -63)
@@ -247,7 +247,7 @@ rotation_degrees = Vector3(0, 0, 0)
 script = ExtResource("prop")
 shape = 11
 size = 2.6
-color = Color(0.48, 0.44, 0.82, 1)
+color = Color(0.459, 0.676, 0.801, 1)
 
 [node name="Moehre3" type="Node3D" parent="World"]
 position = Vector3(9.8, -1, -34)
@@ -295,7 +295,7 @@ pattern = 4
 position = Vector3(-5, 0.5, -1)
 script = ExtResource("block")
 size = Vector3(2.6, 0.5, 2.6)
-color = Color(0.42, 0.52, 0.78, 1)
+color = Color(0.42, 0.642, 0.78, 1)
 pattern = 3
 
 [node name="Schachtel4" type="StaticBody3D" parent="World/Blocks"]
@@ -329,36 +329,36 @@ script = ExtResource("duck")
 position = Vector3(-7.5, 30, -40.0)
 script = ExtResource("block")
 size = Vector3(1, 40, 88)
-color = Color(0.40, 0.285, 0.43, 1)
+color = Color(0.44, 0.27, 0.21, 1)
 invisible = true
 
 [node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(7.5, 30, -40.0)
 script = ExtResource("block")
 size = Vector3(1, 40, 88)
-color = Color(0.40, 0.285, 0.43, 1)
+color = Color(0.44, 0.27, 0.21, 1)
 invisible = true
 
 [node name="GrenzeVorn" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 30, 2.5)
 script = ExtResource("block")
 size = Vector3(16, 40, 1)
-color = Color(0.40, 0.285, 0.43, 1)
+color = Color(0.44, 0.27, 0.21, 1)
 invisible = true
 
 [node name="GrenzeHinten" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 30, -82.5)
 script = ExtResource("block")
 size = Vector3(16, 40, 1)
-color = Color(0.40, 0.285, 0.43, 1)
+color = Color(0.44, 0.27, 0.21, 1)
 invisible = true
 
 [node name="WandEnde" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 5.7, -82.5)
 script = ExtResource("block")
 size = Vector3(16, 7.2, 1)
-color = Color(0.4, 0.5, 0.68, 1)
-pattern = 1
+color = Color(0.34, 0.55, 0.70, 1)
+pattern = 10
 
 [node name="Stars" type="Node3D" parent="World"]
 unique_name_in_owner = true
@@ -479,7 +479,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_font_sizes/font_size = 130
 theme_override_colors/font_color = Color(0.957, 0.937, 0.812, 1)
-theme_override_colors/font_outline_color = Color(0.114, 0.082, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.192, 0.086, 0.067, 1)
 theme_override_constants/outline_size = 30
 text = "Geschafft!"
 horizontal_alignment = 1

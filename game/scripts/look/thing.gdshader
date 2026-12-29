@@ -114,7 +114,7 @@ Skin skin(int which, vec3 tint, float see, vec2 at) {
 			s.c = mix(tint * 0.5, tint * 1.5, coil) * mix(0.7, 1.2, noise.g);
 			s.glow = vec3(1.0, 0.2, 0.01) * coil * cracks * 0.6;
 			// Asche und letzte Glutpunkte
-			s.c = mix(s.c, vec3(0.42, 0.38, 0.5), smoothstep(0.58, 0.8, texture(rauschen, at / 1.4).g) * 0.35);
+			s.c = mix(s.c, vec3(0.551, 0.325, 0.259), smoothstep(0.58, 0.8, texture(rauschen, at / 1.4).g) * 0.35);
 			s.glow += vec3(1.0, 0.22, 0.02) * step(0.985, hash(floor(at * 7.0))) * (0.5 + 0.5 * sin(TIME * 2.0 + at.x * 9.0)) * 0.6;
 			s.rough = 0.35;
 		}

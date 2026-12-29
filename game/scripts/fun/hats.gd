@@ -42,13 +42,13 @@ static func build(kind: Kind) -> Node3D:
 	var hat := Node3D.new()
 	match kind:
 		Kind.COOK:
-			var linen := Stoff.paint(Color("8d8996"), "papier", 0.8, 1.2)
+			var linen := Stoff.paint(Color("b06f58"), "papier", 0.8, 1.2)
 			Shapes.add(hat, Shapes.tube(0.2, 0.18, 0.2), linen, Vector3(0, 0.1, 0))
 			Shapes.add(hat, Shapes.ball(0.17), linen, Vector3(0, 0.28, 0))
 			for i in 5:
 				Shapes.add(hat, Shapes.ball(0.13), linen, Vector3(cos(i * TAU / 5.0) * 0.15, 0.25, sin(i * TAU / 5.0) * 0.15))
 		Kind.PARTY:
-			Shapes.add(hat, Shapes.tube(0.0, 0.2, 0.46), Stoff.paint(Color("c9506b"), "papier", 0.8, 0.9), Vector3(0, 0.23, 0))
+			Shapes.add(hat, Shapes.tube(0.0, 0.2, 0.46), Stoff.paint(Color("c23b2a"), "papier", 0.8, 0.9), Vector3(0, 0.23, 0))
 			for i in 2:
 				Shapes.add(hat, Shapes.ring(0.13 - i * 0.055, 0.165 - i * 0.055), Shapes.paint(Color("ffe08a")), Vector3(0, 0.12 + i * 0.13, 0)).scale.y = 0.6
 			Shapes.add(hat, Shapes.ball(0.07), Shapes.paint(Color("ffe08a"), 0.5, 0.4), Vector3(0, 0.47, 0))
@@ -59,5 +59,5 @@ static func build(kind: Kind) -> Node3D:
 			for i in 6:
 				var at := Vector3(cos(i * TAU / 6.0) * 0.18, 0.2, sin(i * TAU / 6.0) * 0.18)
 				Shapes.add(hat, Shapes.tube(0.0, 0.075, 0.18), gold, at)
-				Shapes.add(hat, Shapes.ball(0.035), Shapes.paint([Color("c9506b"), Color("8fe3ff")][i % 2], 0.1, 0.5), at + Vector3.UP * 0.1)
+				Shapes.add(hat, Shapes.ball(0.035), Shapes.paint([Color("c23b2a"), Color("8fe3ff")][i % 2], 0.1, 0.5), at + Vector3.UP * 0.1)
 	return hat

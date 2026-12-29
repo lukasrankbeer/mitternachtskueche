@@ -59,7 +59,7 @@ func _build() -> void:
 		weights[i] = weights[other]
 		weights[other] = kept
 	wanted = _random.randi_range(4, 6)
-	var tray := Stoff.paint(Color("8d93b8"), "metall", 1.6, 0.7, 0.5)
+	var tray := Stoff.paint(Color("87a9be"), "metall", 1.6, 0.7, 0.5)
 	Shapes.add(self, Shapes.box(Vector3(11.6, 0.12, 2.4)), tray, Vector3(0, 0.05, 5.0))
 	for i in 4:
 		var sponge := RiddlePart.make(self, Vector3(PLACES[i], 0.12, 5.0), Vector3(1.9, 0.4, 1.7), [H, C], 0.75)
@@ -69,14 +69,16 @@ func _build() -> void:
 		var paint := Shapes.paint(Color("e0a83c"), 0.9)
 		paint.albedo_texture = Stoff.ton("kaese")
 		paint.uv1_triplanar = true
+		paint.emission_enabled = true
+		paint.emission = Color("3fa8e0")
 		paint.uv1_scale = Vector3.ONE * 0.8
 		Shapes.add(model, Shapes.box(Vector3(1.7, 0.85, 1.4)), paint, Vector3(0, 0.45, 0))
 		for dot: int in weights[i]:
 			var many := weights[i]
 			var at := Vector3((dot - (many - 1) / 2.0) * 0.36, 0.89, 0.2)
-			var mark := Shapes.add(model, Shapes.ball(0.13), Shapes.paint(Color("4a1f5c"), 0.5), at)
+			var mark := Shapes.add(model, Shapes.ball(0.13), Shapes.paint(Color("592418"), 0.5), at)
 			mark.scale.y = 0.3
-			Shapes.add(model, Shapes.ball(0.13), Shapes.paint(Color("4a1f5c"), 0.5), Vector3(at.x, 0.5, 0.71)).scale.z = 0.3
+			Shapes.add(model, Shapes.ball(0.13), Shapes.paint(Color("592418"), 0.5), Vector3(at.x, 0.5, 0.71)).scale.z = 0.3
 		_models.append(model)
 		_paints.append(paint)
 		sponges.append(sponge)
@@ -89,13 +91,13 @@ func _build() -> void:
 		var turn := _angle(i)
 		var good := i == wanted
 		var mark := Shapes.add(dial, Shapes.box(Vector3(0.34 if good else 0.07, 0.5 if good else 0.26, 0.03)),
-			Shapes.paint(Color("57c97a") if good else Color("3a2a55"), 0.5, 0.9 if good else 0.0), Vector3(-sin(turn), cos(turn), 0) * 1.6 + Vector3(0, 0, 0.07))
+			Shapes.paint(Color("57c97a") if good else Color("512c24"), 0.5, 0.9 if good else 0.0), Vector3(-sin(turn), cos(turn), 0) * 1.6 + Vector3(0, 0, 0.07))
 		mark.rotation.z = turn
 	_hand = Node3D.new()
 	_hand.position.z = 0.13
 	dial.add_child(_hand)
-	Shapes.add(_hand, Shapes.box(Vector3(0.1, 1.5, 0.04)), Shapes.paint(Color("c9405b"), 0.4, 0.3), Vector3(0, 0.7, 0))
-	Shapes.add(_hand, Shapes.ball(0.15), Shapes.paint(Color("3a2a55")))
+	Shapes.add(_hand, Shapes.box(Vector3(0.1, 1.5, 0.04)), Shapes.paint(Color("cf3a22"), 0.4, 0.3), Vector3(0, 0.7, 0))
+	Shapes.add(_hand, Shapes.ball(0.15), Shapes.paint(Color("512c24")))
 	_text = sign_text(dial, "", Vector3(0, 0.62, 0.2), 0.5, Palette.MOON)
 
 
@@ -118,9 +120,8 @@ func change(number: int, next: Sponge) -> void:
 	var look: Array = {Sponge.WET: [Color("d09a3a"), 0.35, 1.0], Sponge.DRY: [Color("f2d79a"), 0.95, 0.72], Sponge.FROZEN: [Color("8fdcff"), 0.1, 1.08]}[next]
 	_paints[number].albedo_color = look[0]
 	_paints[number].roughness = look[1]
-	_paints[number].emission_enabled = next == Sponge.FROZEN
-	_paints[number].emission = Color("3fa8e0")
-	_paints[number].emission_energy_multiplier = 0.4
+	# Nur die Stärke ändern: An- und Ausschalten baut mitten im Spiel einen neuen Shader.
+	_paints[number].emission_energy_multiplier = 0.4 if next == Sponge.FROZEN else 0.0
 	_models[number].scale = Vector3.ONE * look[2]
 	if next == Sponge.WET:
 		return

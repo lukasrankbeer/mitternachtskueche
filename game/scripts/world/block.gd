@@ -6,20 +6,21 @@ extends StaticBody3D
 const WORLD_LAYER := 1
 const INVISIBLE_LAYER := 4
 ## Textur und wie viele Meter eine Kachel deckt.
-const SURFACES := [["holz", 4.0], ["fliese", 4.0], ["zucker", 2.6], ["keramik", 3.0], ["metall", 3.5], ["toast", 2.2], ["stein", 4.0], ["papier", 2.4]]
+const SURFACES := [["holz", 4.0], ["fliese", 4.0], ["zucker", 2.6], ["keramik", 3.0], ["metall", 3.5], ["toast", 2.2], ["stein", 4.0], ["papier", 2.4],
+	["kohle", 4.0], ["glut", 3.2], ["reif", 3.4]]
 ## Wie rund die Kanten je Oberfläche sind.
-const EDGES := [0.1, 0.08, 0.17, 0.15, 0.09, 0.2, 0.08, 0.05]
+const EDGES := [0.1, 0.08, 0.17, 0.15, 0.09, 0.2, 0.08, 0.05, 0.1, 0.1, 0.12]
 const SURFACE := preload("res://scripts/look/block.gdshader")
 
 @export var size := Vector3.ONE:
 	set(value):
 		size = value
 		_build()
-@export var color := Color("574479"):
+@export var color := Color("764538"):
 	set(value):
 		color = value
 		_build()
-@export_enum("Holz", "Fliesen", "Zucker", "Keramik", "Metall", "Toast", "Stein", "Papier") var pattern := 0:
+@export_enum("Holz", "Fliesen", "Zucker", "Keramik", "Metall", "Toast", "Stein", "Papier", "Kohle", "Glut", "Reif") var pattern := 0:
 	set(value):
 		pattern = value
 		_build()
@@ -71,5 +72,7 @@ func _build() -> void:
 	material.set_shader_parameter("ton", Stoff.ton(SURFACES[pattern][0]))
 	material.set_shader_parameter("relief", Stoff.relief(SURFACES[pattern][0]))
 	material.set_shader_parameter("tile", SURFACES[pattern][1])
+	material.set_shader_parameter("ember", 0.9 if SURFACES[pattern][0] == "glut" else 0.0)
+	material.set_shader_parameter("reif", Stoff.ton("reif"))
 	material.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
 	mesh_instance.material_override = material

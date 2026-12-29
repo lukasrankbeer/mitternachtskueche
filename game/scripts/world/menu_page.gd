@@ -29,6 +29,9 @@ func add_text(text: String, font_size := 32) -> Label:
 	var label := Ui.label(text, font_size, Palette.MOON, font_size >= 50)
 	label.add_theme_color_override("font_outline_color", Palette.NIGHT)
 	label.add_theme_constant_override("outline_size", 12)
+	if font_size >= 50:
+		Ui.burn(label)
+		label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(label)
 	return label
 
@@ -71,7 +74,7 @@ func add_slider(text: String, amount: float, changed: Callable) -> HSlider:
 	slider.custom_minimum_size = Vector2(380, 56)
 	for part: String in ["slider", "grabber_area", "grabber_area_highlight"]:
 		var bar := StyleBoxFlat.new()
-		bar.bg_color = Palette.KITCHEN if part == "slider" else Palette.MOON
+		bar.bg_color = Color("3a1812") if part == "slider" else Color("ff8a2c") if part == "grabber_area" else Color("8fe3ff")
 		bar.set_corner_radius_all(10)
 		bar.content_margin_top = 10
 		bar.content_margin_bottom = 10
@@ -108,29 +111,26 @@ func focus_first() -> void:
 static func style(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", 36)
 	button.custom_minimum_size.x = 640
+	# Links Kohle mit Glut, rechts Eis mit Reif. Der gewählte Knopf brennt und klirrt am Rand.
+	Ui._shade(button, Ui.BOARD, {"cold": Ui.BOTH, "tooth": 20.0, "round": 16.0})
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var active := state in ["hover", "pressed", "focus"]
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color("7a62b8") if active else Color("41316b")
-		box.border_color = Palette.MOON if state == "focus" else Color("a58fe0") if active else Color("5d4a8f")
-		box.set_border_width_all(4 if state == "focus" else 2)
-		# Dicke Unterkante: Der Knopf wirkt wie ein Stein, den man eindrückt.
-		box.border_width_bottom = 3 if state == "pressed" else 8
-		if state == "disabled":
-			box.bg_color = Color("2a2048", 0.75)
-			box.border_color = Color("3a2d60")
-		box.set_corner_radius_all(22)
-		box.set_content_margin_all(13)
-		box.anti_aliasing_size = 1.5
-		button.add_theme_stylebox_override(state, box)
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new() if state == "focus" else Ui.board(15.0, 20.0))
+	_light(button, 0.0)
 	for part: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 		button.add_theme_color_override(part, Palette.MOON if part == "font_color" else Color("fffbe8"))
 	button.add_theme_color_override("font_disabled_color", Color(Palette.MOON, 0.4))
 	button.focus_entered.connect(_swell.bind(button, 1.035))
+	button.focus_entered.connect(_light.bind(button, 1.0))
 	button.focus_exited.connect(_swell.bind(button, 1.0))
+	button.focus_exited.connect(_light.bind(button, 0.0))
 	button.mouse_entered.connect(func() -> void:
 		if not button.disabled and button.focus_mode != Control.FOCUS_NONE:
 			button.grab_focus())
+
+
+static func _light(button: Button, heat: float) -> void:
+	(button.material as ShaderMaterial).set_shader_parameter("heat", heat)
+	(button.material as ShaderMaterial).set_shader_parameter("opacity", 0.95 if heat > 0.0 else 0.82)
 
 
 ## Der gewählte Knopf wächst ein wenig und tickt leise.

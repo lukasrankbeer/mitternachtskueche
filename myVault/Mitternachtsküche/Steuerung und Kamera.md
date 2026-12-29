@@ -8,7 +8,7 @@ Ausgelegt auf **einen quer gehaltenen Joy-Con pro Person**. Damit passt sie auch
 | Aktion | Joy-Con quer | Tastatur Person 1 | Tastatur Person 2 |
 |---|---|---|---|
 | Laufen | Stick | W A S D | Pfeiltasten |
-| Springen | untere Taste | Leertaste | `-` |
+| Springen (halten: höher) | untere Taste | Leertaste | `-` |
 | Kraft (halten) | rechte Taste | F | `.` |
 | Greifen | linke Taste | G | `,` |
 | Rufen, „Hier!“ | obere Taste | R | `M` |

@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ui/logo.gd" id="logo"]
 
 [sub_resource type="Gradient" id="g"]
-colors = PackedColorArray(0.075, 0.05, 0.15, 0.93, 0.075, 0.05, 0.15, 0)
+colors = PackedColorArray(0.07, 0.022, 0.018, 0.94, 0.07, 0.022, 0.018, 0)
 offsets = PackedFloat32Array(0.3, 1)
 
 [sub_resource type="GradientTexture2D" id="fade"]
@@ -38,7 +38,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.075, 0.05, 0.15, 0.78)
+color = Color(0.145, 0.054, 0.039, 0.78)
 
 [node name="Column" type="VBoxContainer" parent="."]
 layout_mode = 1

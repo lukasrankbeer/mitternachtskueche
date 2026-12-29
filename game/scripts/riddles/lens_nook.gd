@@ -38,8 +38,8 @@ func hints() -> Array:
 func _build() -> void:
 	middle = Vector3(0, 0, 6.0)
 	reach = 5.6
-	var wood := Stoff.paint(Color("7a5aa0"), "holz", 0.8)
-	Shapes.add(self, Shapes.box(Vector3(4.5, 3.3, 0.04)), Stoff.paint(Color("a9a3c4"), "papier", 1.4, 1.4), Vector3(0, 3.0, 0.29))
+	var wood := Stoff.paint(Color("9c5d4a"), "holz", 0.8)
+	Shapes.add(self, Shapes.box(Vector3(4.5, 3.3, 0.04)), Stoff.paint(Color("a5b7c2"), "papier", 1.4, 1.4), Vector3(0, 3.0, 0.29))
 	Shapes.add(self, Shapes.tube(0.08, 0.08, 4.9), wood, Vector3(0, 4.7, 0.36)).rotation.z = PI / 2.0
 	_glow = picture(self, "punkt", Vector3(0, 2.9, 0.34), 2.6, Color(1.0, 0.7, 0.4, 0.0))
 	for i in 3:
@@ -56,7 +56,7 @@ func _build() -> void:
 	_ice.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var disc := Shapes.add(lens, Shapes.ball(0.64), _ice, Vector3(0, 1.5, 0))
 	disc.scale.z = 0.28
-	Shapes.add(self, Shapes.box(Vector3(6.2, 0.1, 3.7)), Stoff.paint(Color("5f6590"), "metall", 1.6, 0.7, 0.5), Vector3(0.35, 0.02, 8.8))
+	Shapes.add(self, Shapes.box(Vector3(6.2, 0.1, 3.7)), Stoff.paint(Color("54809b"), "metall", 1.6, 0.7, 0.5), Vector3(0.35, 0.02, 8.8))
 	for i in 8:
 		var plate := RiddlePart.make(self, COOKIES[i], Vector3(1.3, 0.4, 1.6), [H, C])
 		together(plate, pick.bind(i))
@@ -118,7 +118,7 @@ static func cookie(number: int) -> Node3D:
 	Shapes.add(model, Shapes.slab(_outline(number, 0.78), 0.16), Stoff.paint(Color("b97a42"), "toast", 0.8))
 	Shapes.add(model, Shapes.slab(_outline(number, 0.62), 0.06), Stoff.paint(GLAZE[number >> 1 & 1], "keramik", 0.8, 0.6), Vector3(0, 0.15, 0))
 	for at in _sprinkles(DOTS[number >> 2 & 1], 0.27):
-		Shapes.add(model, Shapes.ball(0.085), Shapes.paint(Color("5a2150"), 0.5), Vector3(at.x, 0.23, at.y - 0.02))
+		Shapes.add(model, Shapes.ball(0.085), Shapes.paint(Color("57251a"), 0.5), Vector3(at.x, 0.23, at.y - 0.02))
 	return model
 
 

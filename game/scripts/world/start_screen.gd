@@ -10,7 +10,7 @@ var _stick_rested: Dictionary[PlayerInput, bool] = {}
 
 var _devices: Array[Label] = []
 var _keys: Array[KeyCaps] = []
-var _boxes: Array[StyleBoxFlat] = []
+var _boxes: Array[ShaderMaterial] = []
 ## Wer eben eine Figur bekommen hat, dessen Figur freut sich.
 var _taken: Array[PlayerInput] = [null, null]
 
@@ -44,6 +44,9 @@ func _dress() -> void:
 		label.add_theme_color_override("font_color", Palette.MOON)
 		label.add_theme_color_override("font_outline_color", Palette.NIGHT)
 		label.add_theme_constant_override("outline_size", 18)
+	%Heading.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
+	%Heading.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	Ui.burn(%Heading)
 	for kind in 2:
 		_add_card(kind)
 
@@ -52,13 +55,12 @@ func _add_card(kind: int) -> void:
 	var color := Palette.HEAT if kind == 0 else Palette.COLD
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var box := Ui.panel(color, 0.9, 22)
-	card.add_theme_stylebox_override("panel", box)
+	Ui.frame(card, kind, 24, 0.9, 0.0, 32.0)
 	var list := VBoxContainer.new()
 	list.alignment = BoxContainer.ALIGNMENT_CENTER
 	list.add_theme_constant_override("separation", 6)
 	card.add_child(list)
-	list.add_child(Ui.label(Tips.NAMES[kind], 54, color.lightened(0.15), true))
+	list.add_child(Ui.burn(Ui.label(Tips.NAMES[kind], 58, color, true), kind))
 	list.add_child(Ui.label(["Macht heiß: schmelzen, dampfen, ploppen", "Macht kalt: gefrieren, kühlen, festmachen"][kind], 28, Color(Palette.MOON, 0.85)))
 	var device := Ui.label("", 32)
 	list.add_child(device)
@@ -69,7 +71,7 @@ func _add_card(kind: int) -> void:
 	%Cards.add_child(card)
 	_devices.append(device)
 	_keys.append(keys)
-	_boxes.append(box)
+	_boxes.append(card.material as ShaderMaterial)
 
 
 func _input(event: InputEvent) -> void:
@@ -107,8 +109,8 @@ func _show() -> void:
 		_devices[kind].text = _device_name(input)
 		_devices[kind].add_theme_color_override("font_color", Color(Palette.MOON, 0.5) if input == null else Palette.MOON)
 		_keys[kind].show_for(input)
-		_boxes[kind].set_border_width_all(2 if input == null else 6)
-		_boxes[kind].border_color.a = 0.35 if input == null else 1.0
+		# Wer mitmacht, dessen Karte brennt oder gefriert erst richtig.
+		_boxes[kind].set_shader_parameter("heat", 0.0 if input == null else 1.0)
 		if input != null and _taken[kind] != input:
 			_figures[kind].launch(0.8)
 			Sfx.play("ruf_funke" if kind == 0 else "ruf_eis", -4.0)

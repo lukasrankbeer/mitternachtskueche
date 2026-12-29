@@ -149,8 +149,8 @@ func show_levels() -> void:
 		Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)], 28)
 	_page.start_grid(2)
 	# Links die Arbeitsplatte, rechts der Kühlschrank
-	for area: String in ["Die Arbeitsplatte", "Der Kühlschrank"]:
-		_page._grid.add_child(Ui.label(area, 36, Ui.GOLD, true))
+	for area: Array in [["Die Arbeitsplatte", Ui.FIRE], ["Der Kühlschrank", Ui.ICE]]:
+		_page._grid.add_child(Ui.burn(Ui.label(area[0], 38, Ui.GOLD, true), area[1]))
 	for row in Game.TOASTER + 1:
 		for i: int in [row, Game.TOASTER + 1 + row]:
 			if i < Game.LEVELS.size():
@@ -166,6 +166,7 @@ func _add_level(i: int) -> void:
 	var best := "   ·   " + Game.clock(Game.best_time(i)) if Game.best_time(i) > 0.0 else ""
 	var button := _page.add_button("%d   %s   ·   %d / %d%s" % [i + 1, Game.TITLES[i], Game.stars_in(i), Game.STARS, best], Game.choose_figures.bind(i))
 	button.custom_minimum_size.x = 740
+	(button.material as ShaderMaterial).set_shader_parameter("cold", Ui.FIRE if i <= Game.TOASTER else Ui.ICE)
 	button.disabled = i > Game.unlocked()
 	if Game.stars_in(i) == Game.STARS:
 		button.add_theme_color_override("font_color", Ui.GOLD)

@@ -24,7 +24,7 @@ func tip(kind: Player.Kind) -> String:
 
 
 func _build() -> void:
-	_shadow = Shapes.add(self, Dressing._quad(RADIUS * 2.3), Dressing._cutout("punkt", Color(0.02, 0.05, 0.2, 0.85)), Vector3(0, 0.035, 0))
+	_shadow = Shapes.add(self, Dressing._quad(RADIUS * 2.3), Dressing._cutout("punkt", Color(0.027, 0.129, 0.193, 0.85)), Vector3(0, 0.035, 0))
 	_shadow.rotation.x = -PI / 2.0
 	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ring := Shapes.add(self, Shapes.ring(RADIUS - 0.07, RADIUS), Shapes.paint(Color(0.45, 0.8, 1.0, 0.5), 0.2, 0.4), Vector3(0, 0.02, 0))

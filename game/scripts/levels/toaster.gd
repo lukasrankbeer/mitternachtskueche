@@ -89,7 +89,7 @@ func hop_to(z: float) -> void:
 func _stomp() -> void:
 	Sfx.play("toaster_huepft")
 	SharedCamera.shake(self, 0.45)
-	Sparkle.burst(get_parent(), global_position, {"mask": "wolke", "color": Color(0.7, 0.6, 0.85, 0.5), "amount": 24, "life": 0.9, "size": 2.2, "speed": 5.0, "spread": 85.0, "area": Vector3(1.6, 0.1, 2.8), "drag": 4.0, "grow": true})
+	Sparkle.burst(get_parent(), global_position, {"mask": "wolke", "color": Color(0.613, 0.755, 0.837, 0.5), "amount": 24, "life": 0.9, "size": 2.2, "speed": 5.0, "spread": 85.0, "area": Vector3(1.6, 0.1, 2.8), "drag": 4.0, "grow": true})
 
 
 func fall_asleep() -> void:
@@ -126,7 +126,7 @@ func _build() -> void:
 	_model = Node3D.new()
 	add_child(_model)
 	var skin := Stoff.paint(Palette.BOSS, "keramik", 3.0, 1.1)
-	var chrome := Stoff.paint(Color("a9a2c4"), "metall", 2.0, 0.7, 0.6)
+	var chrome := Stoff.paint(Color("a4b7c2"), "metall", 2.0, 0.7, 0.6)
 	var dark := Shapes.paint(Palette.FACE)
 	Shapes.add(_model, Figure._rounded_box(BODY, 0.7), skin, Vector3(0, 0.4 + BODY.y / 2.0, 0))
 	Shapes.add(_model, Shapes.box(Vector3(BODY.x + 0.1, 0.5, BODY.z - 0.8)), chrome, Vector3(0, 0.6, 0))

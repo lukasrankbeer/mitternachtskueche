@@ -9,6 +9,9 @@ const COLORS := [Color("ffd27a"), Color("ffc465"), Color("ffe09a")]
 const SIGHT := 30.0
 
 var length := 10.0
+var _angle := 0.0
+var _speed := 0.0
+var _phase := randf() * TAU
 var _paint: ShaderMaterial
 
 
@@ -59,10 +62,21 @@ func _ready() -> void:
 	row.material_override = _paint
 	var line := MultiMeshInstance3D.new()
 	line.multimesh = cable
-	line.material_override = Shapes.paint(Color("251a38"), 0.8)
+	line.material_override = Shapes.paint(Color("361b16"), 0.8)
 	for part: MultiMeshInstance3D in [row, line]:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(part)
+
+
+## Die ganze Kette pendelt um ihre Haken. Wer unten vorbeirennt oder hart landet, bringt sie in Schwung.
+func _process(delta: float) -> void:
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		var way := p.global_position - global_position
+		if not p.fallen and way.x < 2.2 and absf(way.z) < length / 2.0:
+			_speed += clampf(p.velocity.x + p.velocity.y * 0.4, -6.0, 6.0) * 0.5 * delta
+	_speed += (-_angle * 16.0 - _speed * 0.9 + sin(Time.get_ticks_msec() * 0.0011 + _phase) * 0.35) * delta
+	_angle = clampf(_angle + _speed * delta, -0.12, 0.6)
+	rotation.z = _angle
 
 
 ## Zwischen zwei Haken hängt das Kabel durch.

@@ -3,7 +3,7 @@ extends Riddle
 ## Fensterbotschaft: Eiswürfels Frost zeigt eine Zeichnung auf dem Fenster. In dieser Reihenfolge zündet Funke die Kerzen an.
 
 const SIGNS := ["stern", "herz", "note", "tropfen"]
-const COLORS := [Color("ffd76a"), Color("ff7f9e"), Color("b79bff"), Color("7fe0c0")]
+const COLORS := [Color("ffd76a"), Color("ff7f9e"), Color("b2d4e8"), Color("7fe0c0")]
 const FROST_TIME := 7.0
 const PLACES := [-4.5, -1.5, 1.5, 4.5]
 
@@ -32,8 +32,8 @@ func hints() -> Array:
 
 
 func _build() -> void:
-	var wood := Stoff.paint(Color("7a5aa0"), "holz", 0.8)
-	Shapes.add(front, Shapes.box(Vector3(7.4, 2.5, 0.08)), Shapes.paint(Color("141c44"), 0.1, 0.15), Vector3(0, 0, 0.05))
+	var wood := Stoff.paint(Color("9c5d4a"), "holz", 0.8)
+	Shapes.add(front, Shapes.box(Vector3(7.4, 2.5, 0.08)), Shapes.paint(Color("143244"), 0.1, 0.15), Vector3(0, 0, 0.05))
 	for y: float in [-1.25, 1.25]:
 		Shapes.add(front, Shapes.box(Vector3(7.8, 0.2, 0.26)), wood, Vector3(0, y, 0.1))
 	for i in 5:

@@ -69,7 +69,7 @@ func _warm_up_effects() -> void:
 	var cover := CanvasLayer.new()
 	cover.layer = 100
 	var night := ColorRect.new()
-	night.color = Color("1d1533")
+	night.color = Color("311611")
 	night.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cover.add_child(night)
 	add_child(cover)
@@ -89,7 +89,8 @@ func _warm_up_effects() -> void:
 	# Diese Sachen bleiben danach unsichtbar liegen. Wären sie weg, vergäße Godot auch, wie man sie zeichnet.
 	var kept := Node3D.new()
 	scout.add_child(kept)
-	for look: Dictionary in [{"mask": "ring", "flat": true, "grow": true}, {"mask": "wolke", "drag": 1.0, "grow": true}, {"mask": "glitzer", "add": true, "gravity": -4.0}]:
+	for look: Dictionary in [{"mask": "ring", "flat": true, "grow": true}, {"mask": "wolke", "drag": 1.0, "grow": true}, {"mask": "glitzer", "add": true, "gravity": -4.0},
+			{"mask": "punkt", "add": true, "gravity": -7.0}, {"mask": "flocke", "gravity": -7.0}, {"mask": "wolke", "drag": 4.0, "grow": true}]:
 		var dust := Sparkle.steady(kept, Vector3(0, 0, -8), look.merged({"amount": 2, "size": 0.01, "life": 0.1, "speed": 0.1}))
 		dust.name = "Staub"
 	# Der Schmuck der nächsten Stufen erscheint sonst mitten im Spiel zum ersten Mal.
@@ -98,10 +99,18 @@ func _warm_up_effects() -> void:
 			var next := Finery.make(p.kind, mini(Growth.level() + ahead, Growth.TOP), p.figure._flame if p.kind == Player.Kind.FUNKE else p.figure._ice)
 			kept.add_child(next)
 			next.position = Vector3(p.kind * 2.0 - 1.0, 0, -8)
+	# Verstecktes kurz mitzeichnen, nur auf der Grafikkarte. Sonst stockt es, wenn ein Rätsel es zum ersten Mal zeigt.
+	var hidden := get_parent().find_children("*", "GeometryInstance3D", true, false).filter(
+		func(part: GeometryInstance3D) -> bool: return not part.is_visible_in_tree())
+	for part: GeometryInstance3D in hidden:
+		RenderingServer.instance_set_visible(part.get_instance(), true)
 	while scout.global_position.z > last + 4.0:
 		await get_tree().process_frame
 		scout.global_position.z -= SCOUT_STEP
 	await get_tree().process_frame
+	for part: Variant in hidden:
+		if is_instance_valid(part):
+			RenderingServer.instance_set_visible(part.get_instance(), part.is_visible_in_tree())
 	camera.make_current()
 	kept.hide()
 	kept.reparent(self)

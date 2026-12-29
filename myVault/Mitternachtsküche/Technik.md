@@ -72,3 +72,11 @@ Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß m
 Alles liegt in `game/scripts/ui/`. `ui.gd` hält Schrift, Farben und Tafeln, `options.gd` alle Einstellungen für Hauptmenü und Pause. `curtain.gd` ist der Autoload „Blende“: Szenen nur über `Game` oder `Curtain.change` wechseln. In Tests ohne Bildschirm wechselt die Szene sofort.
 
 Nach dem Feinschliff gemessen: 98 bis 115 Bilder je Sekunde in fünf Abschnitten, in 15 bis 20 Sekunden höchstens zwei Bilder zu spät.
+
+## Feuer, Eis und Physik vom 30.12.2026
+- `look/feder.gd` ist die gedämpfte Feder für alles, was nachschwingt. `player.gd` trägt die Laufwerte oben als Konstanten.
+- Die Shader-Variable `kaelte` (0 Küche, 1 Kühlschrank) setzt `Mood.reflect`. `block.gdshader` und `stoff.gdshader` richten Ränder und Randlicht danach.
+- `Stoff.outline` legt die Kontur als zweiten Durchgang (`kontur.gdshader`). Funke hat eine eigene, weil sich die Flamme im Shader verformt.
+- `Ui.burn` macht aus einer Beschriftung Feuer- und Eisschrift, `Ui.frame` aus einer Tafel Kohle und Eis. Schwarz ist dort die Fläche, die der Shader ausmalt.
+- **Kein Umschalten von `emission_enabled` und Ähnlichem im Spiel:** Das baut einen neuen Shader und stockt. Nur Werte ändern. Beim Vorwärmen zeichnet `pace.gd` auch versteckte Teile einmal mit.
+- Gemessen bei 1920 × 1200: 98 bis 108 Bilder je Sekunde in vier Abschnitten.

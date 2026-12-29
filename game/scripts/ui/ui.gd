@@ -3,8 +3,11 @@ extends RefCounted
 ## Schrift, Tafeln und Bewegungen der Oberfläche an einer Stelle, damit alles wie aus einem Guss wirkt.
 
 const GOLD := Color("ffd76a")
-const PANEL := Color("1a1230")
-const EDGE := Color("6a58a0")
+const FIRE := 0
+const ICE := 1
+const BOTH := 2
+const SCRIPT := preload("res://scripts/ui/schrift.gdshader")
+const BOARD := preload("res://scripts/ui/brett.gdshader")
 ## Vergrößerung der Hinweise: normal, groß, sehr groß.
 const TEXT_SIZES := [1.0, 1.2, 1.4]
 const TEXT_NAMES := ["normal", "groß", "sehr groß"]
@@ -49,18 +52,49 @@ static func label(text: String, font_size: int, color := Palette.MOON, bold := f
 	return made
 
 
-static func panel(edge := EDGE, opacity := 0.92, padding := 28) -> StyleBoxFlat:
+
+## Schrift aus Feuer (0), Eis (1) oder beidem (2): brennende und gefrorene Buchstaben mit passendem Umriss.
+static func burn(text: Label, cold := BOTH, outline := 0) -> Label:
+	var font_size := text.get_theme_font_size("font_size")
+	text.add_theme_color_override("font_color", Color.WHITE)
+	text.add_theme_color_override("font_outline_color", Color.BLACK)
+	text.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	text.add_theme_constant_override("outline_size", outline if outline > 0 else maxi(font_size / 5, 8))
+	_shade(text, SCRIPT, {"cold": cold, "lively": 0.0 if cold == ICE else 1.0, "risse": Stoff.ton("reif")})
+	return text
+
+
+## Rahmen aus Kohle mit Glut (0), aus Eis mit Reif (1) oder beidem (2). heat: wie kräftig der Rand leuchtet.
+static func frame(node: Control, cold := BOTH, padding := 28, opacity := 0.92, heat := 0.55, tooth := 16.0) -> void:
+	_shade(node, BOARD, {"cold": cold, "heat": heat, "opacity": opacity, "tooth": tooth})
+	node.add_theme_stylebox_override("panel", board(padding, tooth))
+
+
+## Schwarze Fläche, die der Shader ausmalt. Sie ragt über den Rand, damit Flammen und Zapfen Platz haben.
+static func board(padding: float, tooth: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(PANEL, opacity)
-	box.border_color = edge
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(26)
+	box.bg_color = Color.BLACK
+	box.anti_aliasing = false
 	box.set_content_margin_all(padding)
-	box.shadow_color = Color(0.02, 0.0, 0.06, 0.45)
-	box.shadow_size = 18
-	box.shadow_offset = Vector2(0, 8)
-	box.anti_aliasing_size = 1.5
+	box.set_expand_margin_all(tooth + 4.0)
 	return box
+
+
+static func _shade(node: Control, shader: Shader, values: Dictionary) -> void:
+	var paint := ShaderMaterial.new()
+	paint.shader = shader
+	paint.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
+	if shader == BOARD:
+		for title: String in ["flammen", "zapfen"]:
+			paint.set_shader_parameter(title, Stoff.mask(title))
+		for title: String in ["kohle", "reif"]:
+			paint.set_shader_parameter(title, Stoff.ton(title))
+	for key: String in values:
+		paint.set_shader_parameter(key, values[key])
+	node.material = paint
+	var fit := func() -> void: paint.set_shader_parameter("size", node.size)
+	node.resized.connect(fit)
+	fit.call()
 
 
 static func text_scale() -> float:

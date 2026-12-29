@@ -67,7 +67,7 @@ func _build() -> void:
 	var mouth := Node3D.new()
 	mouth.position = spot(hole)
 	add_child(mouth)
-	Shapes.add(mouth, Shapes.tube(0.62, 0.62, 0.02), Shapes.paint(Color("0c0818"), 0.9), Vector3(0, 0.03, 0))
+	Shapes.add(mouth, Shapes.tube(0.62, 0.62, 0.02), Shapes.paint(Color("170806"), 0.9), Vector3(0, 0.03, 0))
 	var rim := Shapes.add(mouth, Shapes.ring(0.6, 0.76), Shapes.paint(Color("ffd76a"), 0.3, 1.0), Vector3(0, 0.03, 0))
 	rim.scale.y = 0.3
 	block = RiddlePart.make(self, spot(start), Vector3(1.5, 0.4, 1.5), [H, C], 0.58)
@@ -81,7 +81,7 @@ func _build() -> void:
 	Shapes.add(_model, Shapes.box(Vector3(0.08, 0.2, 0.08)), gold, Vector3(0.34, 0.42, 0))
 	for way: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
 		# Flach auf dem Boden rund um den Block, dunkel unterlegt. Die Farbe sagt, wer ihn so schieben kann.
-		for part: Array in [[1.0, 0.01, Color("0c1030"), 0.0], [0.72, 0.03, Color("2f8dff") if way.x != 0 else Palette.HEAT, 1.3]]:
+		for part: Array in [[1.0, 0.01, Color("0c2230"), 0.0], [0.72, 0.03, Color("2f8dff") if way.x != 0 else Palette.HEAT, 1.3]]:
 			var arrow := Shapes.add(_model, PrismMesh.new(), Shapes.paint(part[2], 0.4, part[3]), Vector3(way.x * 0.98, 0.03 + part[1], way.y * 0.98))
 			(arrow.mesh as PrismMesh).size = Vector3(0.8, 0.5, 0.03) * Vector3(part[0], part[0], 1.0)
 			arrow.basis = Basis(Vector3(-way.y, 0, way.x), Vector3(way.x, 0, way.y), Vector3.UP)

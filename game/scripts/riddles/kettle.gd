@@ -50,7 +50,7 @@ func in_zone() -> bool:
 
 func _build() -> void:
 	pot = RiddlePart.make(self, Vector3(pot_x, 0.02, 4.6), Vector3(4.4, 0.4, 4.4), [H, C], 1.5)
-	var metal := Stoff.paint(Color("8a5a78") if not boiling else Color("6a6f92"), "metall", 1.6, 0.6, 0.5)
+	var metal := Stoff.paint(Color("8f5443") if not boiling else Color("5887a4"), "metall", 1.6, 0.6, 0.5)
 	Shapes.add(pot, Shapes.tube(1.55, 1.35, 1.1), metal, Vector3(0, 0.55, 0))
 	Shapes.add(pot, Shapes.ring(1.45, 1.68), metal, Vector3(0, 1.12, 0)).scale.y = 0.6
 	for side: float in [-1.0, 1.0]:
@@ -66,8 +66,8 @@ func _build() -> void:
 	_needle = Node3D.new()
 	_needle.position = Vector3(0, 0.3, 0.24)
 	front.add_child(_needle)
-	Shapes.add(_needle, Shapes.box(Vector3(0.12, 1.15, 0.05)), Shapes.paint(Color("2a1430"), 0.4))
-	Shapes.add(_needle, Shapes.ball(0.18), Shapes.paint(Color("c9405b"), 0.3, 0.8), Vector3(0, 0.62, 0))
+	Shapes.add(_needle, Shapes.box(Vector3(0.12, 1.15, 0.05)), Shapes.paint(Color("2e1510"), 0.4))
+	Shapes.add(_needle, Shapes.ball(0.18), Shapes.paint(Color("cf3a22"), 0.3, 0.8), Vector3(0, 0.62, 0))
 	for i in steps.size():
 		var lamp := Shapes.paint(Color("ffd76a"), 0.3, 0.05)
 		Shapes.add(front, Shapes.ball(0.19), lamp, Vector3((i - (steps.size() - 1) / 2.0) * 0.8, -0.85, 0.12))

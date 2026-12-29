@@ -2,6 +2,7 @@ shader_type spatial;
 // Funkes Körper: weißgelbe Glut unten, darüber Zungen, die nach oben wandern. Die Spitze flackert.
 uniform float strength = 1.0;
 uniform float dim = 0.0;
+uniform vec3 wind = vec3(0.0); // wohin die Spitze weht, y: gestreckt oder gestaucht
 uniform sampler2D rauschen : repeat_enable, filter_linear_mipmap;
 varying float height;
 varying vec3 at;
@@ -12,6 +13,8 @@ void vertex() {
 	float sway = height * height;
 	VERTEX.x += sin(TIME * 7.0 + VERTEX.y * 5.0) * 0.09 * sway * strength;
 	VERTEX.z += cos(TIME * 5.3 + VERTEX.y * 4.0) * 0.06 * sway * strength;
+	VERTEX.xz += wind.xz * sway * 0.9;
+	VERTEX.y += (wind.y * -0.8 - dot(wind.xz, wind.xz) * 0.35) * sway;
 	// Beulen, die am Körper hochlaufen
 	VERTEX += NORMAL * sin(VERTEX.y * 13.0 - TIME * 9.0 + atan(VERTEX.x, VERTEX.z) * 2.0) * 0.016 * smoothstep(0.15, 0.6, height) * strength;
 }

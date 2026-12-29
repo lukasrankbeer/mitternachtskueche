@@ -95,10 +95,39 @@ Mat eis(vec2 uv) {
 	float riss = max(r1, r2 * smoothstep(0.4, 0.6, w));
 	Mat m; m.ton = vec3(0.7 + (w - 0.5) * 0.5 + riss * 0.4 + blase * 0.25); m.hoch = 0.6 - riss * 0.3 + (w - 0.5) * 0.1; m.rau = 0.08 + smoothstep(0.45, 0.75, w) * 0.4; return m;
 }
+Mat glut(vec2 uv) { // Verkohlte Schollen. In den Fugen (geringe Höhe) glimmt es, das Leuchten macht der Shader.
+	vec2 v = uv + (fbm(uv, vec2(6), 4) - 0.5) * 0.09; vec4 a = cells(v, vec2(5), 0.95); vec4 b = cells(v + 0.3, vec2(13), 1.0); float w = fbm(uv, vec2(9), 5);
+	float r1 = smoothstep(0.13, 0.0, a.y); float r2 = smoothstep(0.1, 0.0, b.y) * smoothstep(0.35, 0.6, fbm(uv + 0.5, vec2(4), 3)) * 0.7; float riss = max(r1, r2);
+	float asche = smoothstep(0.58, 0.72, fbm(uv + 0.2, vec2(8), 5));
+	Mat m; m.ton = vec3(0.5 + a.z * 0.22 + (w - 0.5) * 0.4 + asche * 0.3) * mix(1.0, 0.35, riss); m.hoch = 0.85 - riss * 0.8 + (w - 0.5) * 0.14; m.rau = 0.7 + w * 0.25; return m;
+}
+Mat reif(vec2 uv) { // Eisblumen: Federn aus vielen Richtungen, dazwischen klares Eis
+	float hell = 0.0; float w = fbm(uv, vec2(5), 5);
+	for (int i = 0; i < 3; i++) {
+		vec4 z = cells(uv + float(i) * 0.29 + (w - 0.5) * 0.05, vec2(3.0 + float(i) * 2.0), 0.9); float winkel = z.z * 6.2832; vec2 d = vec2(cos(winkel), sin(winkel));
+		vec2 k = vec2(floor(d.x * 5.0 + 0.5), floor(d.y * 5.0 + 0.5)); float laengs = dot(uv, k) ; float quer = dot(uv, vec2(-k.y, k.x));
+		float stiel = abs(fract(quer * 2.0) - 0.5); float fieder = abs(fract((laengs + stiel * 0.6) * 9.0) - 0.5);
+		hell += (smoothstep(0.05, 0.0, stiel) + smoothstep(0.17, 0.04, fieder) * smoothstep(0.5, 0.1, stiel)) * smoothstep(0.0, 0.22, z.y) * (0.7 - 0.18 * float(i));
+	}
+	hell = clamp(hell * smoothstep(0.32, 0.62, w), 0.0, 1.0);
+	Mat m; m.ton = vec3(0.68 + (w - 0.5) * 0.3 + hell * 0.5); m.hoch = 0.45 + hell * 0.4 + (w - 0.5) * 0.12; m.rau = 0.12 + hell * 0.6; return m;
+}
+Mat kohle(vec2 uv) { // Angekohlte Bretter: Maserung, darüber das rissige Schuppenmuster von verbranntem Holz
+	Mat h = holz(uv); float w = fbm(uv + 0.1, vec2(4), 5); float brand = smoothstep(0.42, 0.62, w);
+	vec4 z = cells(uv + (fbm(uv, vec2(9), 3) - 0.5) * 0.03, vec2(28, 11), 0.55); float fuge = smoothstep(0.16, 0.02, z.y);
+	Mat m; m.ton = mix(h.ton, vec3(0.42 + z.z * 0.14) * mix(1.0, 0.45, fuge) * mix(1.0, h.ton.r, 0.4), brand * 0.85);
+	m.hoch = h.hoch - brand * fuge * 0.28; m.rau = mix(h.rau, 0.55 + z.w * 0.3, brand); return m;
+}
+Mat leinen(vec2 uv) { // Gewebe: Fäden über und unter
+	vec2 g = uv * 72.0; vec2 id = floor(g); vec2 f = fract(g) - 0.5; float oben = mod(id.x + id.y, 2.0); float w = fbm(uv, vec2(5), 4);
+	float faden = oben > 0.5 ? cos(f.x * 3.1416) * (0.7 + 0.3 * cos(f.y * 3.1416)) : cos(f.y * 3.1416) * (0.7 + 0.3 * cos(f.x * 3.1416)); float dick = h1(vec2(oben > 0.5 ? id.x : id.y, 7.0 + oben));
+	Mat m; m.ton = vec3((0.62 + faden * 0.35) * (0.88 + dick * 0.16) + (w - 0.5) * 0.2); m.hoch = faden * 0.8; m.rau = 0.9; return m;
+}
 Mat mat(vec2 uv) {
 	switch (art) {
 		case 0: return holz(uv); case 1: return fliese(uv); case 2: return zucker(uv); case 3: return keramik(uv); case 4: return metall(uv); case 5: return toast(uv);
 		case 6: return stein(uv); case 7: return papier(uv); case 8: return kaese(uv); case 9: return butter(uv); case 10: return wellen(uv);
+		case 12: return glut(uv); case 13: return reif(uv); case 14: return kohle(uv); case 15: return leinen(uv);
 	}
 	return eis(uv);
 }
@@ -144,6 +173,17 @@ vec4 maske(vec2 uv) {
 		a = smoothstep(0.16, 0.0, abs(r - 0.8 + (n - 0.5) * 0.08)) ;
 	} else if (art == 13) { // Nasser Tapser
 		a = smoothstep(0.75, 0.6, length(p * vec2(1.25, 0.95)) + (n - 0.5) * 0.35);
+	} else if (art == 15) { // Schneeflocke
+		float t = abs(mod(w + 0.5236, 1.0472) - 0.5236); vec2 q = r * vec2(cos(t), sin(t)); a = smoothstep(0.045, 0.02, q.y) * step(q.x, 0.86);
+		for (int i = 0; i < 3; i++) { float s = 0.32 + 0.2 * float(i); vec2 d = q - vec2(s, 0.0); float l = 0.27 - 0.06 * float(i); a = max(a, smoothstep(0.035, 0.012, strecke(d, vec2(0.0), vec2(0.5, 0.866) * l))); }
+	} else if (art == 16) { // Flammenkamm, kachelt waagerecht, unten voll
+		float x = uv.x * 5.0; float hoehe = 0.0;
+		for (int i = -1; i <= 1; i++) { float z = floor(x) + float(i); float zr = h1(vec2(mod(z, 5.0), 4.0)); float d = x - z - 0.5 - (zr - 0.5) * 0.4 - (uv.y - 0.5) * 0.35 * sin(zr * 20.0); hoehe = max(hoehe, (0.5 + zr * 0.45) * pow(max(1.0 - abs(d) * 1.15, 0.0), 0.8)); }
+		float d = hoehe - (1.0 - uv.y) + (fbm(uv, vec2(10), 3) - 0.5) * 0.12; return vec4(vec3(clamp(d * 2.2, 0.0, 1.0)), smoothstep(0.0, 0.03, d));
+	} else if (art == 17) { // Eiszapfen, kachelt waagerecht, hängen von oben
+		float x = uv.x * 8.0; float tief = 0.1;
+		for (int i = -1; i <= 1; i++) { float z = floor(x) + float(i); float zr = h1(vec2(mod(z, 8.0), 6.0)); float d = abs(x - z - 0.5 - (zr - 0.5) * 0.3); tief = max(tief, (0.3 + zr * 0.65) * pow(max(1.0 - d * 1.7, 0.0), 0.75)); }
+		float d = tief - uv.y; return vec4(vec3(clamp(0.55 + 0.45 * sin(d * 9.0) + n * 0.2, 0.0, 1.0)), smoothstep(0.0, 0.02, d));
 	} else { // Rauschen, kachelt: R grob, G fein, B Flecken, A Kratzer
 		return vec4(fbm(uv, vec2(4), 5), fbm(uv + 0.3, vec2(24), 4), smoothstep(0.5, 0.68, fbm(uv + (fbm(uv, vec2(5), 3) - 0.5) * 0.2, vec2(5), 5)), smoothstep(0.02, 0.0, cells(uv + (noise(uv * 3.0, vec2(3)) - 0.5) * 0.1, vec2(5, 7), 1.0).y) * smoothstep(0.45, 0.6, fbm(uv + 0.6, vec2(6), 3)));
 	}

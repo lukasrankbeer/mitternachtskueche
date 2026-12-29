@@ -6,12 +6,15 @@ extends Thing
 
 const TAKE_RANGE := 1.4
 const POP_RADIUS := 2.0
-const POP_HEIGHT := 4.6
+const POP_HEIGHT := 5.3
 const FALL_DEPTH := -5.0
 
 var carrier: Player
 var _home := Vector3.ZERO
 var _kernel: MeshInstance3D
+var _swing := Feder.new(2.4, 0.25)
+var _drop := Feder.new(3.0, 0.18)
+var _drag := Vector3.ZERO
 
 
 func _init() -> void:
@@ -32,16 +35,31 @@ func _ready() -> void:
 	_kernel.scale = Vector3(0.85, 1.0, 0.65)
 	_kernel.position.y = 0.38
 	add_child(_kernel)
+	Stoff.outline(self, Color("5a2410"), 3.0)
 	_refresh()
 
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if not Engine.is_editor_hint():
+		_sway(delta)
 	if Engine.is_editor_hint() or carrier == null:
 		return
 	global_position = carrier.global_position + Vector3.UP * 1.15
 	if reaction.state != Reaction.State.RAW:
 		_let_go()
+
+
+## Getragen schaukelt das Korn gegen jede Tempoänderung, abgelegt hüpft es nach.
+func _sway(delta: float) -> void:
+	var pull := Vector3.ZERO
+	if carrier != null:
+		_drag = _drag.lerp(carrier.velocity, 1.0 - exp(-6.0 * delta))
+		pull = (_drag - carrier.velocity) * 0.09
+	var tilt := _swing.follow(pull, delta)
+	var up := _drop.follow(Vector3.ZERO, delta).y
+	_kernel.position.y = 0.38 + absf(up)
+	_kernel.rotation = Vector3(tilt.z, 0, -tilt.x).limit_length(0.9)
 
 
 func reset() -> void:
@@ -72,6 +90,9 @@ func put_down() -> void:
 		position = _home
 	else:
 		global_position = hit.position
+		_drop.at.y = 0.75
+		_drop.speed = Vector3.ZERO
+		_swing.nudge(Vector3(randf_range(-3.0, 3.0), 0, randf_range(-3.0, 3.0)))
 	Sfx.play("ablegen")
 
 
