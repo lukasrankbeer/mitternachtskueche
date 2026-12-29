@@ -13,6 +13,8 @@ func _ready() -> void:
 	MenuPage.add_controls()
 	Sfx.music("titel")
 	%Toaster.fall_asleep()
+	var total := Game.STARS * Game.LEVELS.size()
+	_text.text += "\nSternenzucker: %d von %d%s" % [Game.all_stars(), total, "  Alle!" if Game.all_stars() == total else ""]
 	for p: Player in [%Funke, %Eis]:
 		p.input = PlayerInput.keyboard(1)
 		p.input.release_all()

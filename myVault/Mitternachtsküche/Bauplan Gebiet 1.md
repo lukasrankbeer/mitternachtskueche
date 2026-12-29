@@ -1,7 +1,7 @@
 ---
 tags: [spiel, bauplan]
 status: gebaut, Probespiel offen
-stand: 2026-12-27
+stand: 2026-12-29
 ---
 # Bauplan Gebiet 1
 
@@ -26,15 +26,15 @@ stand: 2026-12-27
 - [ ] Zwei Menschen haben es durchgespielt
 - [ ] Mit echten Joy-Cons getestet
 
-## Bildrate (1920 × 1080)
+## Bildrate (1920 × 1080, Grafik „schön“, 29.12.2026)
 | Abschnitt | Schnitt | langsamstes Prozent |
 |---|---|---|
-| Zuckerdose | 232 | 163 |
-| Übergelaufenes Glas | 231 | 168 |
-| Butterdose | 258 | 180 |
-| Popcornschüssel | 244 | 173 |
-| Herdkante | 247 | 160 |
-| Toaster | 215 | 122 |
+| Zuckerdose | 82 | 68 |
+| Übergelaufenes Glas | 88 | 76 |
+| Butterdose | 90 | 79 |
+| Popcornschüssel | 87 | 75 |
+| Herdkante | 77 | 56 |
+| Toaster | 89 | 63 |
 
 ## Beim Bauen festgelegt
 - Trennen könnt ihr euch höchstens 14 Einheiten. Wasser und heiße Flächen sind mindestens 9 lang, sonst käme man allein hindurch.
