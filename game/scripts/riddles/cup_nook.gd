@@ -61,7 +61,7 @@ func _build() -> void:
 		cups.append(cup)
 	for i in NEEDED:
 		var lamp := Shapes.paint(Color("ffd76a"), 0.3, 0.05)
-		Shapes.add(self, Shapes.ball(0.15), lamp, Vector3(1.55 + i * 0.42, 1.62, 0.4))
+		Shapes.add(self, Shapes.ball(0.12), lamp, Vector3(1.72 + i * 0.36, 1.5, 0.4))
 		_lamps.append(lamp)
 	_bird = bird_model()
 	add_child(_bird)

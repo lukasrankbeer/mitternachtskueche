@@ -67,3 +67,8 @@ Eigene Lieder: Datei nach `game/sound/musik/` legen, Namen und Prompts in [[Musi
 Musik und Geräusche: `python tools_src/klang.py` erzeugt alles neu in `game/sound/`.
 
 Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß macht, prüft ihr zu zweit.
+
+## Oberfläche
+Alles liegt in `game/scripts/ui/`. `ui.gd` hält Schrift, Farben und Tafeln, `options.gd` alle Einstellungen für Hauptmenü und Pause. `curtain.gd` ist der Autoload „Blende“: Szenen nur über `Game` oder `Curtain.change` wechseln. In Tests ohne Bildschirm wechselt die Szene sofort.
+
+Nach dem Feinschliff gemessen: 98 bis 115 Bilder je Sekunde in fünf Abschnitten, in 15 bis 20 Sekunden höchstens zwei Bilder zu spät.

@@ -26,10 +26,68 @@ static func paint(color: Color, roughness := 0.7, glow := 0.0) -> StandardMateri
 	return material
 
 
-static func box(size: Vector3) -> BoxMesh:
-	var mesh := BoxMesh.new()
-	mesh.size = size
+## Kein Ding hat messerscharfe Kanten. In der Rundung fängt sich das Licht, erst das macht die Form sichtbar.
+static func box(size: Vector3) -> ArrayMesh:
+	return round_box(size, 0.06)
+
+
+const _BEVEL := 3
+static var _boxes: Dictionary[Array, ArrayMesh] = {}
+
+
+static func let_go() -> void:
+	_boxes.clear()
+
+
+## Quader mit runden Kanten. Die Flächen bleiben eben, nur der Rand ist feiner unterteilt.
+static func round_box(size: Vector3, radius: float) -> ArrayMesh:
+	var r := minf(radius, minf(size.x, minf(size.y, size.z)) * 0.3)
+	var key := [size, r]
+	if _boxes.has(key):
+		return _boxes[key]
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var order := PackedInt32Array()
+	var half := size / 2.0
+	var core := half - Vector3.ONE * r
+	var many := 2 * (_BEVEL + 1)
+	for axis in 3:
+		var u := (axis + 1) % 3
+		var v := (axis + 2) % 3
+		for side: float in [-1.0, 1.0]:
+			var first := points.size()
+			for i in many:
+				for j in many:
+					var at := Vector3.ZERO
+					at[axis] = side * half[axis]
+					at[u] = _bevel_step(i, core[u], r)
+					at[v] = _bevel_step(j, core[v], r)
+					var inside := at.clamp(-core, core)
+					var out := (at - inside).normalized()
+					points.append(inside + out * r)
+					normals.append(out)
+			for i in many - 1:
+				for j in many - 1:
+					var a := first + i * many + j
+					var corners := [a, a + many, a + 1, a + 1, a + many, a + many + 1]
+					if side > 0.0:
+						corners.reverse()
+					order.append_array(PackedInt32Array(corners))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = order
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_boxes[key] = mesh
 	return mesh
+
+
+## Gleichmäßige Winkel in der Rundung, dazwischen die ebene Fläche.
+static func _bevel_step(i: int, core: float, r: float) -> float:
+	var out := i - _BEVEL - 1 if i > _BEVEL else _BEVEL - i
+	return (1.0 if i > _BEVEL else -1.0) * (core + r * tan(PI / 4.0 * out / _BEVEL))
 
 
 static func tube(top: float, bottom: float, height: float) -> CylinderMesh:

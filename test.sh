@@ -5,6 +5,8 @@ cd "$(dirname "$0")"
 mkdir -p .superpowers/tests
 tools/godot/Godot_v4.8-stable_win64_console.exe --headless --path game --import > .superpowers/import.log 2>&1 || echo "Import fehlgeschlagen"
 [ $# -gt 0 ] || set -- $(ls game/tests/test_*.gd | sed 's#.*/test_##; s#\.gd##' | grep -v '^case$')
+# Die langsamsten zuerst, damit am Ende keiner allein nachläuft.
+set -- $(for n in durchspielen vorratsschrank room raetsel; do printf '%s\n' "$@" | grep -x "$n"; done; printf '%s\n' "$@" | grep -vxE 'durchspielen|vorratsschrank|room|raetsel')
 printf '%s\n' "$@" | xargs -P 6 -I{} sh -c 'tools/godot/Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd -- {} > .superpowers/tests/{}.log 2>&1'
 result=$?
 sum=0

@@ -62,5 +62,14 @@ Funkenflug, Dampf, Schneesterne, Frost, der sich ausbreitet, Popcorn-Ploppen, Gl
 - **Ton des Spiels:** gemütlich, etwas unheimlich, viel Humor. Niemand stirbt.
 - **Musik:** leise Nachtmusik, bei Bossen kommen Töpfe und Besteck als Schlagzeug dazu.
 - **Geräusche:** Funke knistert, Eiswürfel klirrt. Beide sprechen nicht, sie geben nur Laute von sich.
-- **Anzeigen:** im Spiel so gut wie keine. Menüs in Nachtviolett mit runder, gut lesbarer Schrift.
+- **Anzeigen:** im Spiel sparsam: Hinweiskarten mit Tastenkappen, Stufe, Sternenzucker. Menüs in Nachtviolett mit runder, gut lesbarer Schrift.
 - **Hilfe für Farbsehschwäche:** Heiß flimmert, kalt glitzert. Die Farbe ist nie der einzige Hinweis.
+
+## Feinschliff vom 29.12.2026
+- **Kanten:** Alle Klötze haben runde Kanten, die Licht fangen. Scharfe Kanten sehen nach Baukasten aus.
+- **Hintergrund:** dunkler und stumpfer als der Weg, mit Bodennebel und unscharfer Ferne. Wer die Augen zusammenkneift, muss Weg und Figuren noch erkennen.
+- **Figuren:** schwebende Hände, große Augen, die zum Partner schauen, Mund und Bäckchen.
+- **Lichterkette:** blasses Gelb, nur in der warmen Küche.
+- **Oberfläche:** Tafeln in Nachtviolett mit weichem Schatten. Gold steht nur für Erfolg und Überschriften.
+- **Blende:** Zwischen den Szenen schließt sich ein Kreis um die Figuren.
+- **Große Schläge:** Das Spiel hält 0,06 Sekunden an, dazu wackelt das Bild. Das Wackeln lässt sich abschalten.

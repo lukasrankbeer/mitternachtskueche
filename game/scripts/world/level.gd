@@ -5,7 +5,9 @@ extends Node3D
 
 signal finished
 
-const DONE_TIME := 3.0
+const DONE_TIME := 6.0
+## Danach geht es mit "Springen" sofort weiter.
+const DONE_READ := 1.6
 ## So weit vor der Markierung gilt ein Kontrollpunkt schon als erreicht.
 const CHECKPOINT_AHEAD := 1.5
 const S := Reaction.State
@@ -30,6 +32,7 @@ var _done_age := -1.0
 var stars: Array[Node] = []
 var _star_count: StarCount
 var _growth_bar: GrowthBar
+var _board: ResultBoard
 ## Wann wer zuletzt gerufen hat, für das Einschlagen.
 var _called: Array[float] = [-9.0, -9.0]
 var _effects: Array[Resource] = []
@@ -39,7 +42,6 @@ var _effects: Array[Resource] = []
 @onready var pause_menu: PauseMenu = %PauseMenu
 @onready var _spots: Array[Node] = %Checkpoints.get_children()
 @onready var _goal: Node3D = %Goal
-@onready var _done_label: Label = %Done
 
 
 func _ready() -> void:
@@ -68,6 +70,10 @@ func _ready() -> void:
 	_timed = not _is_current() or Game.start_point == 0
 	go_to_checkpoint(mini(Game.start_point, _spots.size() - 1) if _is_current() else 0)
 	_show_title()
+	if _is_current():
+		help_after *= Options.help_factor()
+		if DisplayServer.get_name() != "headless":
+			camera.arrive()
 
 
 func _input(event: InputEvent) -> void:
@@ -108,28 +114,38 @@ func _physics_process(delta: float) -> void:
 		_on_checkpoint()
 	if _done_age >= 0.0:
 		_done_age += delta
-		if _done_age >= DONE_TIME:
+		if _done_age >= DONE_TIME or _done_age >= DONE_READ and _wants_on():
 			_leave()
 	elif _is_solved():
 		_done_age = 0.0
-		_done_label.text = "Geschafft!"
-		if not stars.is_empty():
-			_done_label.text += "\nSternenzucker %d von %d" % [stars_taken(), stars.size()]
-		_done_label.text += _time_text()
-		# Darüber bleibt Platz für die Tafel beim Stufenaufstieg.
-		_done_label.offset_top = 190.0
-		_done_label.show()
+		_show_result()
 		earn("abschnitt", Growth.LEVEL)
 		Sfx.play("geschafft")
 		_celebrate()
 		finished.emit()
 
 
-func _time_text() -> String:
-	if not _timed:
-		return ""
-	var best := _is_current() and Game.store_time(Game.current, play_time)
-	return "\nZeit %s%s" % [Game.clock(play_time), "  ·  Bestzeit!" if best else ""]
+func _show_result() -> void:
+	var known := _is_current() and Game.current != Game.PRACTICE
+	var before := Game.best_time(Game.current) if known else 0.0
+	var record := known and _timed and Game.store_time(Game.current, play_time)
+	var found: Array[bool] = []
+	for star: Star in stars:
+		found.append(star.taken)
+	found.sort_custom(func(a: bool, b: bool) -> bool: return a and not b)
+	_drop_board()
+	_board = ResultBoard.make(found, play_time if _timed else 0.0, before, record, known and Game.has_duck(Game.current))
+	$Hud.add_child(_board)
+	Ui.pop(_board)
+
+
+func _drop_board() -> void:
+	if is_instance_valid(_board):
+		_board.queue_free()
+
+
+func _wants_on() -> bool:
+	return session.players.any(func(p: Player) -> bool: return p.input.held(&"jump"))
 
 
 ## Kommen beide zusammen voran, brauchen sie keine Hilfe. Gegebene Hilfe bleibt ein Stück lang stehen.
@@ -178,7 +194,7 @@ func _celebrate() -> void:
 func go_to_checkpoint(number: int) -> void:
 	checkpoint = number
 	_done_age = -1.0
-	_done_label.hide()
+	_drop_board()
 	session.set_checkpoint(_spots[number].global_position)
 	session.restart()
 	_forget_help()
@@ -261,7 +277,9 @@ func stars_taken() -> int:
 
 
 func _make_pretty() -> void:
-	Mood.light((get_node("World/Night") as WorldEnvironment).environment)
+	var night := (get_node("World/Night") as WorldEnvironment).environment
+	Mood.light(night)
+	Mood.reflect(night, cold)
 	Mood.vignette(self)
 	Dressing.furnish(self)
 	Pace.keep(self)
@@ -368,18 +386,9 @@ func hear(p: Player) -> void:
 func _show_title() -> void:
 	if title == "":
 		return
-	var label := _done_label.duplicate() as Label
-	label.unique_name_in_owner = false
-	label.text = ("Gebiet 2: Der Kühlschrank\n" if scene_file_path.ends_with("tuerfach.tscn") else "") + title
-	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	label.add_theme_font_size_override("font_size", 90)
-	label.offset_top = 60.0
-	_done_label.get_parent().add_child(label)
-	label.show()
-	var fade := label.create_tween()
-	fade.tween_interval(2.0)
-	fade.tween_property(label, "modulate:a", 0.0, 0.8)
-	fade.tween_callback(label.queue_free)
+	var parts := title.split("  ", false)
+	var number := Game.LEVELS.find(scene_file_path.get_file().get_basename())
+	TitleCard.show_on($Hud, "Abschnitt %d" % (number + 1) if number >= 0 else "Übung", parts[-1])
 
 
 func _release_inputs() -> void:

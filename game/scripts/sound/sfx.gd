@@ -64,6 +64,18 @@ static func warm_up() -> void:
 			node._kept[FOLDER + file] = load(FOLDER + file)
 
 
+## In der Pause klingt die Musik wie aus dem Nebenzimmer.
+static func muffle(on: bool) -> void:
+	var bus := AudioServer.get_bus_index("Musik")
+	if bus < 0:
+		return
+	if AudioServer.get_bus_effect_count(bus) == 0:
+		var dull := AudioEffectLowPassFilter.new()
+		dull.cutoff_hz = 650.0
+		AudioServer.add_bus_effect(bus, dull)
+	AudioServer.set_bus_effect_enabled(bus, 0, on)
+
+
 ## Genau in der Tonhöhe, für Melodien.
 static func tune(title: String, volume_db := 0.0) -> void:
 	play(title, volume_db)

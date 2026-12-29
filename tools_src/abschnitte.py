@@ -3,8 +3,8 @@
 import sys
 from pathlib import Path
 src=Path('game/scenes/test_room.tscn').read_text(encoding='utf-8')
-FLOOR='0.341, 0.267, 0.475'; HOLZ,FLIESE,ZUCKER,KERAMIK,METALL,TOAST,STEIN,PAPIER=range(8)
-DEEP='0.231, 0.173, 0.361'; WALL='0.227, 0.176, 0.376'; SUGAR='0.85, 0.82, 0.74'
+FLOOR='0.40, 0.285, 0.43'; HOLZ,FLIESE,ZUCKER,KERAMIK,METALL,TOAST,STEIN,PAPIER=range(8)
+DEEP='0.231, 0.173, 0.361'; WALL='0.19, 0.17, 0.36'; SUGAR='0.85, 0.82, 0.74'
 def n3(*v): return 'Vector3('+', '.join(str(round(x,3)) for x in v)+')'
 class L:
     def __init__(s,name,title,song='nacht',width=14,wall=True,ambient='0.66, 0.54, 0.82',moon='0.84, 0.8, 0.98'):

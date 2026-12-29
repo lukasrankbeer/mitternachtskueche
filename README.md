@@ -9,6 +9,7 @@ Ein Koop-Spiel für **genau zwei Personen an einem PC**. Nachts, wenn die Riesen
 - **Mehr als zehn Rätselarten** zum Denken, Merken und Absprechen, dazu ein Fluchtraum. Die meisten Lösungen wechseln bei jedem Start.
 - **Hinweise erst nach einer Weile**, in drei Stufen
 - Sechs Stufen mit neuen Fähigkeiten, 110 Sternenzucker, Hüte, Bestzeiten und einige Geheimnisse
+- **Einstellbar:** Hinweise früh bis nie, Schriftgröße, Bildwackeln, Vibration, Grafik und alle Tasten, auch aus der Pause
 
 | | |
 |---|---|
@@ -52,6 +53,6 @@ Der Ordner `tools/` mit den Programmen gehört nicht zum Projektarchiv.
 Einen Abschnitt direkt starten: `Mitternachtskueche.exe -- abschnitt=8`
 
 ## Fremde Teile
-- [Godot Engine](https://godotengine.org), MIT-Lizenz
+- [Godot Engine](https://godotengine.org) mit [Jolt Physics](https://github.com/jrouwe/JoltPhysics), beide MIT-Lizenz. `bauen.sh` legt die Texte neben die exe.
 - [Effekseer](https://effekseer.github.io), MIT-Lizenz, Text in `game/addons/effekseer/LICENSE`
 - Die Lieder in `game/sound/musik/` stammen aus einer Musik-KI. **Vor einer Veröffentlichung prüfen, ob der genutzte Tarif das erlaubt.**

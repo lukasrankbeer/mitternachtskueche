@@ -23,6 +23,10 @@ func _ready() -> void:
 	boss.stand_at(boss.position.z)
 	boss.fall_asleep()
 	var total := Game.STARS * Game.LEVELS.size()
+	%Tafel.add_theme_stylebox_override("panel", Ui.panel(Ui.GOLD, 0.88, 30))
+	var heading := Ui.label("Guten Morgen!", 88, Ui.GOLD, true)
+	%List.add_child(heading)
+	%List.move_child(heading, 0)
 	_text.text += "\nSternenzucker: %d von %d%s" % [Game.all_stars(), total, "  Alle!" if Game.all_stars() == total else ""]
 	_text.text += "\nStufe %d:  %s und %s" % [Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)]
 	for p: Player in [%Funke, %Eis]:

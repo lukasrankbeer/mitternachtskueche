@@ -27,13 +27,13 @@ script = ExtResource("s")
 [node name="Platte" type="StaticBody3D" parent="."]
 script = ExtResource("block")
 size = Vector3(40, 1, 14)
-color = Color(0.341, 0.267, 0.475, 1)
+color = Color(0.4, 0.285, 0.43, 1)
 
 [node name="Wand" type="StaticBody3D" parent="."]
 position = Vector3(0, 16, -7.5)
 script = ExtResource("block")
 size = Vector3(40, 17, 1)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Fenster" type="Node3D" parent="."]
@@ -96,18 +96,22 @@ shadow_enabled = true
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Text" type="Label" parent="Hud"]
+[node name="Tafel" type="PanelContainer" parent="Hud"]
 unique_name_in_owner = true
 offset_left = 60.0
-offset_right = 1300.0
-offset_top = 70.0
-theme_override_font_sizes/font_size = 54
+offset_top = 50.0
+
+[node name="List" type="VBoxContainer" parent="Hud/Tafel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Hud/Tafel/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.957, 0.937, 0.812, 1)
-theme_override_colors/font_outline_color = Color(0.114, 0.082, 0.2, 1)
-theme_override_constants/outline_size = 24
 horizontal_alignment = 1
-text = "Guten Morgen!
-Zusammen habt ihr es nach Hause geschafft."
+text = "Zusammen habt ihr es nach Hause geschafft."
 
 [node name="Hint" type="Label" parent="Hud"]
 unique_name_in_owner = true

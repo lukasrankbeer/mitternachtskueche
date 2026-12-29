@@ -22,6 +22,9 @@ static var sharpness := 0.8
 static var _peak := 0.0
 static var _measured := 0
 
+## Solange der Abschnitt unter der Blende aufgebaut wird.
+static var warming := false
+
 var _skip := SETTLE
 var _time := 0.0
 var _sum := 0.0
@@ -52,6 +55,7 @@ func _ready() -> void:
 	get_viewport().scaling_3d_scale = sharpness
 	Sfx.warm_up()
 	if get_parent() is Level:
+		warming = DisplayServer.get_name() != "headless"
 		_warm_up_effects.call_deferred()
 
 
@@ -60,6 +64,7 @@ func _ready() -> void:
 func _warm_up_effects() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or DisplayServer.get_name() == "headless":
+		warming = false
 		return
 	var cover := CanvasLayer.new()
 	cover.layer = 100
@@ -103,6 +108,7 @@ func _warm_up_effects() -> void:
 	kept.process_mode = Node.PROCESS_MODE_DISABLED
 	scout.queue_free()
 	_skip = SETTLE
+	warming = false
 	var fade := night.create_tween()
 	fade.tween_property(night, "modulate:a", 0.0, 0.3)
 	fade.tween_callback(cover.queue_free)

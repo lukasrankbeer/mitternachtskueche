@@ -122,10 +122,10 @@ Skin skin(int which, vec3 tint, float see, vec2 at) {
 		vec2 uv = at / 2.6 + (which == 8 ? texture(wellen_n, at / 4.0 + TIME * 0.03).rg * 0.12 : vec2(0.0));
 		vec4 t = texture(stoff, uv);
 		vec4 r = texture(stoff_n, uv);
-		s.c = tint * t.rgb * 1.2;
+		s.c = tint * t.rgb * 0.8;
 		s.n = (r.rg - 0.5) * (which == 8 ? 0.8 : 1.8);
 		s.rough = which == 8 ? 0.06 : r.b;
-		s.glow = tint * 0.05;
+		s.glow = tint * 0.02;
 	} else if (which == 7) {
 		float streak = smoothstep(0.47, 0.5, fract((at.x + local.y) * 0.22)) * smoothstep(0.58, 0.55, fract((at.x + local.y) * 0.22));
 		s.c = mix(tint, vec3(1.0), streak * 0.5);
@@ -144,7 +144,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 side = abs(face);
+	vec3 lean = abs(face);
+	vec3 side = lean.y >= max(lean.x, lean.z) - 0.001 ? vec3(0.0, 1.0, 0.0) : lean.x > lean.z ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
 	vec3 along = side.x > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
 	vec3 up = side.y > 0.5 ? vec3(0.0, 0.0, -1.0) : vec3(0.0, 1.0, 0.0);
 	vec2 at = side.y > 0.5 ? world.xz : vec2(dot(world, along), -world.y);

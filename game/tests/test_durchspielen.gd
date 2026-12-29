@@ -21,7 +21,7 @@ func test_whole_game_in_one_go() -> void:
 		check(bots.room != null and bots.failures.is_empty(), "%s: %s" % [title, bots.failures])
 		if not bots.failures.is_empty() or bots.room == null:
 			return
-		await frames(200)
+		await frames(int(Level.DONE_TIME * 60) + 40)
 	check_eq(get_tree().current_scene.scene_file_path, "res://scenes/ending.tscn", "Abspann")
 	check(Settings.value("spiel", "geschafft", false), "gespeichert")
 	check(_longest_silence < 30, "immer ein Hinweis für beide, sonst still bei %s" % _silent_at)

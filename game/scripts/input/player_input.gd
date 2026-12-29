@@ -79,7 +79,7 @@ func move() -> Vector2:
 
 ## Der Controller brummt. Tastaturen merken davon nichts.
 func rumble(strength: float, seconds: float) -> void:
-	if device >= 0 and not lost:
+	if device >= 0 and not lost and Options.rumbles():
 		Input.start_joy_vibration(device, strength, strength * 0.6, seconds)
 
 
@@ -178,6 +178,16 @@ func key_name(action: StringName) -> String:
 	var code: Key = _keys.find_key(action)
 	return { KEY_SPACE: "die Leertaste", KEY_SLASH: "die Minus-Taste", KEY_PERIOD: "die Punkt-Taste", KEY_COMMA: "die Komma-Taste" }.get(
 		code, "Taste " + key_label(code))
+
+
+## Kurze Beschriftung für die Tastenkappen im Bild.
+func label_of(action: StringName) -> String:
+	var code: Key = _keys.find_key(action)
+	return { KEY_SPACE: "Leer", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→" }.get(code, key_label(code))
+
+
+func button_of(action: StringName) -> JoyButton:
+	return _buttons.find_key(action)
 
 
 func short_name() -> String:

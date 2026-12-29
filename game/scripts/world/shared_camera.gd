@@ -11,6 +11,13 @@ const PITCH := deg_to_rad(-40.0)
 ## Unterer Teil des Bildes, in dem die Hinweise stehen.
 const TIP_SHARE := 0.18
 const COVER_TRANSPARENCY := 0.7
+## Ab dieser Wucht hält das Spiel kurz den Atem an.
+const HOLD_FROM := 0.45
+const HOLD_TIME := 0.06
+const ARRIVE_TIME := 1.7
+const ARRIVE_FROM := 7.0
+## So weit schaut die Kamera voraus, wenn beide in eine Richtung laufen.
+const LOOK_AHEAD := 0.2
 
 ## Zusätzlicher Abstand, wenn am Rand etwas Großes steht.
 @export var extra_distance := 0.0
@@ -19,13 +26,32 @@ var players: Array[Player] = []
 var focus := Vector3.ZERO
 var _distance := NEAR_DISTANCE
 var _shaking := 0.0
+var _arriving := 0.0
+var _ahead := Vector3.ZERO
 var _covers: Dictionary[MeshInstance3D, float] = {}
 
 
 ## Kurzes Wackeln bei Wucht. Stärke 0 bis 1.
 static func shake(from: Node, strength: float) -> void:
 	for camera: SharedCamera in from.get_tree().get_nodes_in_group("shared_camera"):
-		camera._shaking = maxf(camera._shaking, strength)
+		camera._shaking = maxf(camera._shaking, strength * Options.shake())
+		if strength >= HOLD_FROM:
+			camera._hold_breath()
+
+
+## Ein Wimpernschlag Stillstand, damit Wucht ankommt.
+func _hold_breath() -> void:
+	if DisplayServer.get_name() == "headless" or Engine.time_scale < 1.0:
+		return
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(HOLD_TIME, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+## Zu Beginn fährt die Kamera aus der Ferne heran.
+func arrive() -> void:
+	_arriving = 1.0
+	_apply()
 
 
 static func distance_for(gap: float) -> float:
@@ -42,9 +68,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var smooth := 1.0 - exp(-6.0 * delta)
 	var frame := _frame()
-	focus = focus.lerp(frame.at, smooth)
+	_ahead = _ahead.lerp(_common_way() if frame.get("free", false) else Vector3.ZERO, 1.0 - exp(-2.5 * delta))
+	focus = focus.lerp(frame.at + _ahead, smooth)
 	_distance = lerpf(_distance, frame.distance, smooth)
 	_shaking = move_toward(_shaking, 0.0, 1.6 * delta)
+	_arriving = move_toward(_arriving, 0.0, delta / ARRIVE_TIME)
 	_apply()
 	Mood.lens(self, _distance + extra_distance + 9.0)
 	_fade_covers(delta)
@@ -64,7 +92,7 @@ func snap() -> void:
 func _frame() -> Dictionary:
 	var shown := Riddle.points_to_show(self)
 	if shown.is_empty():
-		return {"at": _middle(), "distance": distance_for(_gap())}
+		return {"at": _middle(), "distance": distance_for(_gap()), "free": true}
 	for p in _standing():
 		shown.append_array([p.global_position, p.global_position + Vector3.UP])
 	var sides := shown.map(func(point: Vector3) -> float: return point.x)
@@ -122,8 +150,17 @@ func _gap() -> float:
 	return standing[0].global_position.distance_to(standing[1].global_position) if standing.size() == 2 else 0.0
 
 
+## Gemeinsame Laufrichtung. Laufen beide auseinander, bleibt die Mitte in der Mitte.
+func _common_way() -> Vector3:
+	var standing := _standing()
+	if standing.size() < 2 or _gap() > NEAR_GAP:
+		return Vector3.ZERO
+	return (standing[0].velocity + standing[1].velocity).slide(Vector3.UP) * 0.5 * LOOK_AHEAD
+
+
 func _apply() -> void:
-	global_position = focus + global_basis.z * (_distance + extra_distance)
+	var back := ease(_arriving, 2.4) * ARRIVE_FROM
+	global_position = focus + global_basis.z * (_distance + extra_distance + back)
 	# Mitte des freien Bildteils statt Mitte des ganzen Bildes
 	v_offset = -TIP_SHARE * (_distance + extra_distance) * tan(deg_to_rad(fov / 2.0))
 	var time := Time.get_ticks_msec() / 1000.0

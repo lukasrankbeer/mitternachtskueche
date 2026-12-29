@@ -66,6 +66,7 @@ def effects():
     do('greifen', .15, T(0, 300, .13, .6, 420)); do('ablegen', .18, T(0, 320, .15, .7, 170))
     do('einrasten', .5, T(0, 130, .3, .9, 80), N(0, .12, .6, .5, 6), T(.12, 660, .35, .3, parts=BELL))
     do('hebel', .8, *[N(i * .09, .06, .6, .5, 5, seed=i) for i in range(4)], T(.4, 110, .35, .9, 70))
+    do('tick', .05, T(0, 1250, .045, .4, 900), N(0, .02, .2, .9, 6)); do('wusch', .55, N(0, .55, .9, .25, 2.2, .16, high=.05)); do('zaehlen', .35, T(0, 1175, .32, .5, parts=BELL, decay=6), T(.05, 1760, .28, .3, parts=BELL, decay=6));
     do('klick', .08, T(0, 700, .07, .5, 900));
     do('stern', .7, *[T(i * .05, f, .5, .35, parts=BELL) for i, f in enumerate((1047, 1319, 1568, 2093))])
     do('schritt', .09, N(0, .08, .6, .16, 6), T(0, 170, .06, .5, 110))

@@ -4,6 +4,7 @@ extends WorldEnvironment
 
 func _ready() -> void:
 	Mood.light(environment)
+	Mood.reflect(environment)
 	environment.volumetric_fog_density = 0.02
 	_dress.call_deferred()
 

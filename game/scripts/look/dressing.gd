@@ -139,6 +139,7 @@ func _hang_on(wall: Block) -> void:
 	if _room.cold:
 		_icicles(front, top, from, wall.size.z)
 		return
+	add_child(FairyLights.make(Vector3(front + 0.1, top - 0.12, wall.position.z), wall.size.z))
 	var web := Shapes.add(self, _quad(1.5), _cutout("spinnennetz", Color(0.85, 0.85, 1.0, 0.55)), Vector3(front + 0.02, top - 0.78, from - 0.78))
 	web.rotation.y = PI / 2.0
 	web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -292,11 +293,11 @@ func _kitchen(low: float, high: float, width: float) -> void:
 	var long := high - low
 	var middle := (high + low) / 2.0
 	var ground := Block.make(Vector3(110, 1, long + 70.0), Vector3(20, FLOOR_Y, middle))
-	ground.color = Color("5a76a8") if _room.cold else Color("6a5794")
+	ground.color = Color("3f5478") if _room.cold else Color("463c63")
 	ground.pattern = 1
 	add_child(ground)
 	ground.collision_layer = 0
-	(ground.mesh_instance.mesh.material as ShaderMaterial).set_shader_parameter("tile", 22.0)
+	(ground.mesh_instance.material_override as ShaderMaterial).set_shader_parameter("tile", 22.0)
 	# Nur unter festem Boden, sonst sähe eine Lücke begehbar aus.
 	for block in _floors:
 		var under := block.position.y - block.size.y
@@ -305,7 +306,7 @@ func _kitchen(low: float, high: float, width: float) -> void:
 		for i in parts:
 			var middle_z := block.position.z + block.size.z / 2.0 - deep * (i + 0.5)
 			var door := Block.make(Vector3(width - 1.2, under - FLOOR_Y, deep - 0.15), Vector3(0, under, middle_z))
-			door.color = Color("4a6496") if _room.cold else Color("4d3a78")
+			door.color = Color("33466c") if _room.cold else Color("352a56")
 			add_child(door)
 			door.collision_layer = 0
 			Shapes.add(self, Shapes.ball(0.28), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.7, 0.6), Vector3(width / 2.0 - 0.5, under - 2.0, middle_z))

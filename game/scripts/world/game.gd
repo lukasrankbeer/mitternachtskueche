@@ -162,7 +162,11 @@ static func to_title() -> void:
 	_go("res://scenes/title.tscn")
 
 
+static func area_name(level: int) -> String:
+	return "Übung" if level == PRACTICE else "Gebiet 1  ·  Die Arbeitsplatte" if level <= TOASTER else "Gebiet 2  ·  Der Kühlschrank"
+
+
 static func _go(path: String) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	tree.paused = false
-	tree.change_scene_to_file.call_deferred(path)
+	var into_level := path == scene_path()
+	Curtain.change(path, area_name(current) if into_level else "",
+		("Übungsraum" if current == PRACTICE else TITLES[current]) if into_level else "")

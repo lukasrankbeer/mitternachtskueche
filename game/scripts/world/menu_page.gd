@@ -26,15 +26,35 @@ func add_button(text: String, action: Callable) -> Button:
 
 
 func add_text(text: String, font_size := 32) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", Palette.MOON)
+	var label := Ui.label(text, font_size, Palette.MOON, font_size >= 50)
 	label.add_theme_color_override("font_outline_color", Palette.NIGHT)
 	label.add_theme_constant_override("outline_size", 12)
 	add_child(label)
 	return label
+
+
+## Knopf mit fester Auswahl: Drücken oder rechts blättert weiter, links zurück.
+func add_choice(text: String, options: Array, chosen: int, changed: Callable) -> Button:
+	var state := [clampi(chosen, 0, options.size() - 1)]
+	var button := Button.new()
+	var words := func() -> String: return "%s:   ‹  %s  ›" % [text, options[state[0]]]
+	var turn := func(step: int) -> void:
+		state[0] = posmod(state[0] + step, options.size())
+		button.text = words.call()
+		changed.call(state[0])
+	button.text = words.call()
+	style(button)
+	button.pressed.connect(func() -> void:
+		Sfx.play("klick")
+		turn.call(1))
+	add_child(button)
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		for way: Array in [[&"ui_left", -1], [&"ui_right", 1]]:
+			if event.is_action_pressed(way[0]):
+				button.accept_event()
+				Sfx.play("klick")
+				turn.call(way[1]))
+	return button
 
 
 func add_slider(text: String, amount: float, changed: Callable) -> HSlider:
@@ -86,19 +106,41 @@ func focus_first() -> void:
 
 
 static func style(button: Button) -> void:
-	button.add_theme_font_size_override("font_size", 38)
-	button.custom_minimum_size.x = 620
+	button.add_theme_font_size_override("font_size", 36)
+	button.custom_minimum_size.x = 640
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var active := state in ["hover", "pressed", "focus"]
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color("6b599e") if state in ["hover", "pressed", "focus"] else Palette.KITCHEN
+		box.bg_color = Color("7a62b8") if active else Color("41316b")
+		box.border_color = Palette.MOON if state == "focus" else Color("a58fe0") if active else Color("5d4a8f")
+		box.set_border_width_all(4 if state == "focus" else 2)
+		# Dicke Unterkante: Der Knopf wirkt wie ein Stein, den man eindrückt.
+		box.border_width_bottom = 3 if state == "pressed" else 8
 		if state == "disabled":
-			box.bg_color = Color(Palette.KITCHEN, 0.35)
-		if state == "focus":
-			box.border_color = Palette.MOON
-			box.set_border_width_all(3)
-		box.set_corner_radius_all(24)
-		box.set_content_margin_all(16)
+			box.bg_color = Color("2a2048", 0.75)
+			box.border_color = Color("3a2d60")
+		box.set_corner_radius_all(22)
+		box.set_content_margin_all(13)
+		box.anti_aliasing_size = 1.5
 		button.add_theme_stylebox_override(state, box)
+	for part: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		button.add_theme_color_override(part, Palette.MOON if part == "font_color" else Color("fffbe8"))
+	button.add_theme_color_override("font_disabled_color", Color(Palette.MOON, 0.4))
+	button.focus_entered.connect(_swell.bind(button, 1.035))
+	button.focus_exited.connect(_swell.bind(button, 1.0))
+	button.mouse_entered.connect(func() -> void:
+		if not button.disabled and button.focus_mode != Control.FOCUS_NONE:
+			button.grab_focus())
+
+
+## Der gewählte Knopf wächst ein wenig und tickt leise.
+static func _swell(button: Button, wanted: float) -> void:
+	if not button.is_inside_tree():
+		return
+	button.pivot_offset = button.size / 2.0
+	button.create_tween().tween_property(button, "scale", Vector2.ONE * wanted, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if wanted > 1.0:
+		Sfx.play("tick", -14.0)
 
 
 ## Godot kennt für Menüs nur Pfeile, Eingabe und Steuerkreuz. Hier kommen die Spieltasten dazu.

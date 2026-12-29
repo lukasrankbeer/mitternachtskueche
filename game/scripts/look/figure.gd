@@ -22,7 +22,9 @@ var _puddle: MeshInstance3D
 var _light: OmniLight3D
 var _emitter: Node3D
 var _flame: ShaderMaterial
-var _ice: StandardMaterial3D
+var _ice: ShaderMaterial
+var _hands: Array[Node3D] = []
+var _clap := 0.0
 var _walk_time := 0.0
 var _squash := 0.0
 var _idle_time := 9.0
@@ -82,7 +84,7 @@ func _process(delta: float) -> void:
 		_flame.set_shader_parameter("dim", weak)
 		_flame.set_shader_parameter("strength", 1.0 + power)
 	if _ice != null:
-		_ice.emission_energy_multiplier = lerpf(0.45, 0.1, weak) + power * 0.4
+		_ice.set_shader_parameter("strength", lerpf(0.34, 0.06, weak) + power * 0.4)
 	if _puddle != null:
 		_puddle.visible = weak > 0.05
 		_puddle.scale = Vector3(1, 1, 1) * (0.4 + weak * 0.6)
@@ -92,6 +94,7 @@ func _process(delta: float) -> void:
 func call_out(text := "Hier!") -> void:
 	_call.text = text
 	_call_left = CALL_TIME
+	_clap = 1.0 if text == "Juhu!" else 0.0
 	_call.visible = true
 
 
@@ -254,11 +257,55 @@ func _live(delta: float) -> void:
 	if mood != Mood.HELPLESS:
 		for eye in _eyes:
 			eye.scale.y = 0.1 if _blink < 0.0 or asleep else 1.0
+	_look_around(delta)
+	_move_hands(delta)
 	var speed := player.velocity.slide(Vector3.UP).length()
 	if player.is_on_floor() and speed > 1.0 and not player.on_ice and not player.in_danger:
 		if _trail.walk(player.global_position, player.facing):
 			Sfx.play("schritt", -21.0)
 			_puff(2)
+
+
+## Die Augen wandern zum Partner, im Sprung staunt der Mund.
+func _look_around(delta: float) -> void:
+	var goal := Vector3.ZERO
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		if p != player and not p.fallen:
+			var way := _body.global_basis.orthonormalized().inverse() * (p.global_position - player.global_position)
+			if way.length() < 9.0:
+				goal = Vector3(clampf(way.x * 0.02, -0.02, 0.02), clampf(way.y * 0.02, -0.015, 0.02), 0)
+	for eye in _eyes:
+		var glint := eye.get_child(0) as Node3D
+		glint.position = glint.position.lerp(Vector3(0.018, 0.04, -0.036) + goal, minf(6.0 * delta, 1.0))
+	var amazed := not player.is_on_floor() or _call_left > 0.6
+	_mouth.scale = _mouth.scale.lerp(Vector3(0.8, 1.7, 1.0) if amazed else Vector3(0.7, 0.35, 1.0) if asleep else Vector3.ONE, minf(14.0 * delta, 1.0))
+
+
+## Die Hände schweben neben dem Körper: Sie pendeln beim Laufen, winken beim Rufen und strecken sich bei Kraft nach vorn.
+func _move_hands(delta: float) -> void:
+	var time := Time.get_ticks_msec() / 1000.0
+	var pace := minf(player.velocity.slide(Vector3.UP).length() / Player.SPEED, 1.0)
+	for i in _hands.size():
+		var side := -1.0 if i == 0 else 1.0
+		var rest := Vector3(side * 0.47, 0.32 + sin(time * 2.2 + i) * 0.015, -0.06)
+		if mood == Mood.HELPLESS:
+			rest = Vector3(side * 0.42, 0.62 + sin(time * 9.0 + i * PI) * 0.07, -0.12)
+		elif mood == Mood.POWER:
+			rest = Vector3(side * 0.22, 0.42 + sin(time * 26.0 + i) * 0.015, -0.58)
+		elif player.carrying != null:
+			rest = Vector3(side * 0.36, 0.95, -0.05)
+		elif _call_left > 0.0 and _clap > 0.0:
+			rest = Vector3(side * 0.4, 0.95 + absf(sin(time * 12.0)) * 0.12, -0.1)
+		elif _call_left > 0.0 and i == 1:
+			rest = Vector3(0.5 + sin(time * 16.0) * 0.1, 0.88, -0.1)
+		elif not player.is_on_floor() and player.is_physics_processing():
+			rest = Vector3(side * 0.52, 0.66 if player.velocity.y > 0.0 else 0.78, -0.02)
+		elif asleep:
+			rest = Vector3(side * 0.36, 0.17, -0.2)
+		else:
+			rest.z += sin(_walk_time + i * PI) * 0.24 * pace
+			rest.y += absf(cos(_walk_time + i * PI)) * 0.06 * pace
+		_hands[i].position = _hands[i].position.lerp(rest, minf(18.0 * delta, 1.0))
 
 
 func _puff(many: int) -> void:
@@ -289,26 +336,16 @@ func _build_flame() -> void:
 	var profile := PackedVector2Array([
 		Vector2(0.0, 0.04), Vector2(0.17, 0.05), Vector2(0.29, 0.13), Vector2(0.355, 0.27), Vector2(0.345, 0.42),
 		Vector2(0.28, 0.57), Vector2(0.2, 0.7), Vector2(0.13, 0.83), Vector2(0.075, 0.96), Vector2(0.03, 1.07), Vector2(0.0, 1.15)])
-	_add(_body, _lathe(profile), _flame, Vector3.ZERO)
+	_add(_body, _lathe(_smooth(profile)), _flame, Vector3.ZERO)
 	for side: float in [-1.0, 1.0]:
 		_add(_body, _ball(Vector3(0.11, 0.07, 0.14)), _plain(Color("5a2620")), Vector3(side * 0.14, 0.05, -0.04))
 
 
 func _build_cube() -> void:
-	_ice = StandardMaterial3D.new()
-	_ice.albedo_color = Color("c4f0ff")
-	_ice.albedo_texture = Stoff.ton("eis")
-	_ice.normal_enabled = true
-	_ice.normal_texture = Stoff.relief("eis")
-	_ice.normal_scale = 0.6
-	_ice.uv1_triplanar = true
-	_ice.uv1_scale = Vector3.ONE * 0.6
-	_ice.roughness = 0.12
-	_ice.clearcoat_enabled = true
-	_ice.rim_enabled = true
-	_ice.rim = 0.7
-	_ice.emission_enabled = true
-	_ice.emission = Palette.COLD
+	_ice = ShaderMaterial.new()
+	_ice.shader = load("res://scripts/look/eiswuerfel.gdshader")
+	_ice.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
+	_ice.set_shader_parameter("relief", Stoff.relief("eis"))
 	_add(_body, _rounded_box(Vector3(0.66, 0.66, 0.6), 0.1), _ice, Vector3(0, 0.43, 0))
 	for side: float in [-1.0, 1.0]:
 		_add(_body, _ball(Vector3(0.11, 0.07, 0.14)), _plain(Color("2d76a8")), Vector3(side * 0.17, 0.05, -0.04))
@@ -316,8 +353,20 @@ func _build_cube() -> void:
 	disc.top_radius = 0.6
 	disc.bottom_radius = 0.65
 	disc.height = 0.03
+	disc.radial_segments = 32
 	_puddle = _add(self, disc, _plain(Color("6cbfe8")), Vector3(0, 0.03, 0))
 	_puddle.visible = false
+
+
+## Weiche Rundung durch die Stützpunkte.
+static func _smooth(points: PackedVector2Array) -> PackedVector2Array:
+	var fine := PackedVector2Array()
+	for i in points.size() - 1:
+		for step in 4:
+			var at := points[i].cubic_interpolate(points[i + 1], points[maxi(i - 1, 0)], points[mini(i + 2, points.size() - 1)], step / 4.0)
+			fine.append(Vector2(maxf(at.x, 0.0), at.y))
+	fine.append(points[-1])
+	return fine
 
 
 func _build_face() -> void:
@@ -329,18 +378,34 @@ func _build_face() -> void:
 	var white := _plain(Color.WHITE)
 	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for side: float in [-1.0, 1.0]:
-		var eye := _add(_face, _ball(Vector3(0.055, 0.08, 0.035)), dark, Vector3(side * 0.12, 0.03, 0.02 if flame else 0.0))
-		_add(eye, _ball(Vector3(0.02, 0.025, 0.012)), white, Vector3(0.015, 0.032, -0.03))
+		var eye := _add(_face, _ball(Vector3(0.068, 0.1, 0.038)), dark, Vector3(side * 0.13, 0.04, 0.02 if flame else 0.0))
+		_add(eye, _ball(Vector3(0.025, 0.031, 0.012)), white, Vector3(0.018, 0.04, -0.036))
+		_add(eye, _ball(Vector3(0.011, 0.013, 0.008)), white, Vector3(-0.02, -0.035, -0.035))
 		_eyes.append(eye)
 		var bar := BoxMesh.new()
 		bar.size = Vector3(0.13, 0.03, 0.03)
-		var brow := _add(_face, bar, dark, Vector3(side * 0.12, 0.15, 0.03 if flame else -0.01))
+		var brow := _add(_face, bar, dark, Vector3(side * 0.13, 0.18, 0.04 if flame else -0.01))
 		brow.visible = false
 		_brows.append(brow)
+		var blush := _plain(Color(1.0, 0.24, 0.12) if flame else Color(0.98, 0.5, 0.68))
+		blush.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		blush.albedo_color.a = 0.42
+		var cheek := _add(_face, _ball(Vector3(0.05, 0.03, 0.012)), blush, Vector3(side * 0.225, -0.06, 0.06 if flame else -0.002))
+		cheek.rotation.y = side * -0.55 if flame else 0.0
+		var glove := _plain(Color("ffb347") if flame else Color("d6f5ff"))
+		glove.emission_enabled = true
+		glove.emission = Palette.HEAT if flame else Palette.COLD
+		glove.emission_energy_multiplier = 0.45 if flame else 0.2
+		var hand := Node3D.new()
+		hand.position = Vector3(side * 0.47, 0.32, -0.06)
+		_body.add_child(hand)
+		_add(hand, _ball(Vector3(0.095, 0.095, 0.095)), glove, Vector3.ZERO)
+		_add(hand, _ball(Vector3(0.04, 0.05, 0.04)), glove, Vector3(-side * 0.07, 0.06, -0.03))
+		_hands.append(hand)
 	var smile := PackedVector2Array()
 	for i in 9:
 		var angle := PI + PI * i / 8.0
-		smile.append(Vector2(cos(angle) * 0.055, sin(angle) * 0.05))
+		smile.append(Vector2(cos(angle) * 0.062, sin(angle) * 0.056))
 	_mouth = _add(_face, _flat(smile), dark, Vector3(0, -0.09, -0.035))
 
 
@@ -394,7 +459,7 @@ static func _lathe(profile: PackedVector2Array) -> Mesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_smooth_group(0)
-	const SIDES := 24
+	const SIDES := 40
 	for i in profile.size() - 1:
 		for s in SIDES:
 			var a := TAU * s / SIDES

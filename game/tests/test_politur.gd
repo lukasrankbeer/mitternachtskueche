@@ -1,0 +1,165 @@
+extends TestCase
+## Einstellungen, Rückfragen, Ergebnistafel und Übergänge.
+
+
+func title_page() -> Node:
+	Settings.use_file("user://test_politur.cfg")
+	Settings.store("spiel", "fassung", 3)
+	Game.to_title()
+	await frames(8)
+	return get_tree().current_scene
+
+
+func buttons(page: Node) -> Array[Node]:
+	return page.find_children("*", "Button", true, false)
+
+
+func button(page: Node, start: String) -> Button:
+	for b: Button in buttons(page):
+		if b.text.begins_with(start):
+			return b
+	return null
+
+
+func key(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await frames(2)
+
+
+func open_room(title: String, current: int) -> Level:
+	Lobby.reset()
+	Lobby.join(PlayerInput.joypad(0))
+	Lobby.join(PlayerInput.joypad(1))
+	Game.current = current
+	var room: Level = load("res://scenes/levels/%s.tscn" % title).instantiate()
+	add_child(room)
+	await frames(5)
+	return room
+
+
+## Gesammeltes darf niemand aus Versehen löschen.
+func test_new_game_asks_first() -> void:
+	var title := await title_page()
+	Settings.store("spiel", "aktuell", 2)
+	Settings.store("spiel", "offen", 2)
+	Game.store_star(0, 3)
+	title.show_main()
+	button(title._page, "Neues Spiel").pressed.emit()
+	await frames(3)
+	check_eq(Game.stars_in(0), 1, "noch nichts gelöscht")
+	check(title.get_viewport().gui_get_focus_owner() == button(title._page, "Nein"), "der sichere Knopf ist gewählt")
+	button(title._page, "Nein").pressed.emit()
+	await frames(3)
+	check_eq(Game.stars_in(0), 1, "Zurück ändert nichts")
+	button(title._page, "Neues Spiel").pressed.emit()
+	await frames(3)
+	button(title._page, "Ja").pressed.emit()
+	await frames(8)
+	check_eq(Game.stars_in(0), 1, "auch bei der Figurenwahl kann man noch zurück")
+	Lobby.join(PlayerInput.joypad(0))
+	Lobby.join(PlayerInput.joypad(1))
+	Game.start()
+	await frames(8)
+	check_eq(Game.stars_in(0), 0, "erst der Start fängt neu an")
+
+
+## Mit Pfeiltasten verstellt, bleibt gespeichert, und jeder Knopf hat Text und passt aufs Bild.
+func test_settings_pages() -> void:
+	var title := await title_page()
+	title._show_part(Options.add_help)
+	await frames(3)
+	var help := button(title._page, "Lösungshinweise")
+	check(help.text.contains("normal"), help.text)
+	help.grab_focus()
+	await key(KEY_RIGHT)
+	check(help.text.contains("spät"), help.text)
+	await key(KEY_LEFT)
+	await key(KEY_LEFT)
+	check(help.text.contains("früh"), help.text)
+	check(Options.help_factor() < 1.0, "wirkt")
+	for fill: Callable in [Options.add_sound, Options.add_help, func(page: MenuPage) -> void: Options.add_picture(page, func() -> void: pass)]:
+		title._show_part(fill)
+		await frames(3)
+		check_fits(title._page)
+	title.show_about()
+	await frames(3)
+	check_fits(title._page)
+
+
+func check_fits(page: Node) -> void:
+	var all := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	for b: Button in buttons(page).filter(func(one: Button) -> bool: return one.is_visible_in_tree()):
+		check(b.text != "", "Knopf ohne Text")
+		check(all.encloses(b.get_global_rect()), "%s bei %s" % [b.text, b.get_global_rect()])
+
+
+func test_settings_from_pause() -> void:
+	Settings.use_file("user://test_politur.cfg")
+	var room := await open_room("zuckerdose", -5)
+	room.pause_menu.open()
+	check(AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index("Musik"), 0), "Musik klingt gedämpft")
+	room.pause_menu.show_options()
+	await frames(3)
+	check_fits(room.pause_menu)
+	check(room.pause_menu._options.is_ancestor_of(room.get_viewport().gui_get_focus_owner()), "mit Tasten erreichbar")
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_B
+	pad.pressed = true
+	Input.parse_input_event(pad)
+	await frames(3)
+	check(room.pause_menu._options == null and get_tree().paused, "rechte Taste geht zurück in die Pause")
+	room.pause_menu.choose(&"resume")
+	check(not get_tree().paused, "weiter")
+	check(not AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index("Musik"), 0), "Musik wieder klar")
+	room.queue_free()
+
+
+func test_result_board() -> void:
+	Settings.use_file("user://test_politur.cfg")
+	Lobby.reset()
+	Lobby.join(PlayerInput.joypad(0))
+	Lobby.join(PlayerInput.joypad(1))
+	Game.current = 0
+	Game.start()
+	await frames(8)
+	var room := get_tree().current_scene as Level
+	Game.store_time(0, 90.0)
+	room.play_time = 60.0
+	room._timed = true
+	room.stars[0].take()
+	room._show_result()
+	await frames(3)
+	var text := " ".join(room._board.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	for part: String in ["Geschafft!", "1 von %d" % room.stars.size(), "1:00", "Neue Bestzeit", "Vorher 1:30"]:
+		check(text.contains(part), "%s fehlt in: %s" % [part, text])
+	check(get_viewport().get_visible_rect().encloses(room._board.get_global_rect()), "passt ins Bild")
+	check_eq(Game.best_time(0), 60.0)
+
+
+func test_shaking_can_be_switched_off() -> void:
+	Settings.use_file("user://test_politur.cfg")
+	var room := await open_room("zuckerdose", -5)
+	Settings.store("anzeige", "wackeln", 0)
+	SharedCamera.shake(room, 1.0)
+	check_eq(room.camera._shaking, 0.0, "aus")
+	Settings.store("anzeige", "wackeln", 2)
+	SharedCamera.shake(room, 0.3)
+	check(room.camera._shaking > 0.2, "an")
+	room.queue_free()
+
+
+## Auch mit größter Schrift läuft kein Hinweis aus dem Bild.
+func test_big_tips_fit() -> void:
+	Settings.use_file("user://test_politur.cfg")
+	Settings.store("anzeige", "schrift", 2)
+	var room := await open_room("glas", -5)
+	await frames(10)
+	for card: Control in room.find_children("*", "PanelContainer", true, false):
+		if card.get_parent() is TipBar:
+			check(get_viewport().get_visible_rect().encloses(card.get_global_rect()), "%s" % card.get_global_rect())
+	room.queue_free()

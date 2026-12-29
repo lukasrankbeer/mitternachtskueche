@@ -93,7 +93,7 @@ pattern = 4
 position = Vector3(-7.5, 2.5, -4.0)
 script = ExtResource("block")
 size = Vector3(1, 4, 12)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Boden2" type="StaticBody3D" parent="World/Blocks"]
@@ -107,7 +107,7 @@ pattern = 4
 position = Vector3(-7.5, 2.5, -14.5)
 script = ExtResource("block")
 size = Vector3(1, 4, 9)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Pfuetze1" type="Node3D" parent="World/Pools"]
@@ -128,7 +128,7 @@ pattern = 4
 position = Vector3(-7.5, 2.5, -38.0)
 script = ExtResource("block")
 size = Vector3(1, 4, 38)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Doppelregler1" type="Node3D" parent="World"]
@@ -164,7 +164,7 @@ pattern = 4
 position = Vector3(-7.5, 2.5, -61.5)
 script = ExtResource("block")
 size = Vector3(1, 4, 9)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Pfuetze2" type="Node3D" parent="World/Pools"]
@@ -185,7 +185,7 @@ pattern = 4
 position = Vector3(-7.5, 2.5, -68.0)
 script = ExtResource("block")
 size = Vector3(1, 4, 4)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Boden6" type="StaticBody3D" parent="World/Blocks"]
@@ -199,7 +199,7 @@ pattern = 4
 position = Vector3(-7.5, 3.5, -80.0)
 script = ExtResource("block")
 size = Vector3(1, 5, 20)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Jet1" type="Node3D" parent="World"]
@@ -243,7 +243,7 @@ pattern = 4
 position = Vector3(-7.5, 3.5, -94.5)
 script = ExtResource("block")
 size = Vector3(1, 5, 9)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Pfuetze3" type="Node3D" parent="World/Pools"]
@@ -264,7 +264,7 @@ pattern = 4
 position = Vector3(-7.5, 3.5, -103.5)
 script = ExtResource("block")
 size = Vector3(1, 5, 9)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Platte3" type="Node3D" parent="World/Burners"]
@@ -285,7 +285,7 @@ pattern = 4
 position = Vector3(-7.5, 3.5, -118.5)
 script = ExtResource("block")
 size = Vector3(1, 5, 21)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Doppelregler2" type="Node3D" parent="World"]
@@ -387,35 +387,35 @@ script = ExtResource("duck")
 position = Vector3(-7.5, 30, -63.5)
 script = ExtResource("block")
 size = Vector3(1, 40, 135)
-color = Color(0.341, 0.267, 0.475, 1)
+color = Color(0.40, 0.285, 0.43, 1)
 invisible = true
 
 [node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(7.5, 30, -63.5)
 script = ExtResource("block")
 size = Vector3(1, 40, 135)
-color = Color(0.341, 0.267, 0.475, 1)
+color = Color(0.40, 0.285, 0.43, 1)
 invisible = true
 
 [node name="GrenzeVorn" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 30, 2.5)
 script = ExtResource("block")
 size = Vector3(16, 40, 1)
-color = Color(0.341, 0.267, 0.475, 1)
+color = Color(0.40, 0.285, 0.43, 1)
 invisible = true
 
 [node name="GrenzeHinten" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 30, -129.5)
 script = ExtResource("block")
 size = Vector3(16, 40, 1)
-color = Color(0.341, 0.267, 0.475, 1)
+color = Color(0.40, 0.285, 0.43, 1)
 invisible = true
 
 [node name="WandEnde" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 3.5, -129.5)
 script = ExtResource("block")
 size = Vector3(16, 5, 1)
-color = Color(0.227, 0.176, 0.376, 1)
+color = Color(0.19, 0.17, 0.36, 1)
 pattern = 1
 
 [node name="Stars" type="Node3D" parent="World"]

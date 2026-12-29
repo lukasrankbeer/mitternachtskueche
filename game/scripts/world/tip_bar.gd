@@ -1,49 +1,66 @@
 class_name TipBar
 extends HBoxContainer
-## Unten im Bild: links Funkes Hinweis, rechts der für Eiswürfel.
+## Unten im Bild: links Funkes Hinweis, rechts der für Eiswürfel, darüber jeweils die Tasten.
 
-var _titles: Array[Label] = []
+const TEXT_SIZE := 34
+
+var _names: Array[Label] = []
+var _keys: Array[KeyCaps] = []
 var _texts: Array[Label] = []
+var _shown: Array[String] = ["", ""]
 
 @onready var room: Level = owner
 
 
 func _ready() -> void:
-	for color: Color in [Palette.HEAT, Palette.COLD]:
-		_add_card(color)
+	for kind: Player.Kind in [Player.Kind.FUNKE, Player.Kind.EIS]:
+		_add_card(Palette.HEAT if kind == Player.Kind.FUNKE else Palette.COLD, Tips.NAMES[kind])
 
 
 func _process(_delta: float) -> void:
 	for p in room.session.players:
+		_keys[p.kind].show_for(p.input)
 		var text := Tips.for_player(room, p)
-		_titles[p.kind].text = "%s  ·  %s" % [Tips.NAMES[p.kind], p.input.short_name()]
-		_texts[p.kind].text = text
-		_texts[p.kind].add_theme_color_override("font_color", Color("ffd76a") if text.begins_with("Hinweis") else Palette.MOON)
+		if text == _shown[p.kind]:
+			continue
+		_shown[p.kind] = text
+		var label := _texts[p.kind]
+		label.text = text
+		label.add_theme_font_size_override("font_size", int(TEXT_SIZE * Ui.text_scale()))
+		label.add_theme_color_override("font_color", Ui.GOLD if text.begins_with("Hinweis") else Palette.MOON)
+		label.modulate.a = 0.0
+		label.create_tween().tween_property(label, "modulate:a", 1.0, 0.2)
+	visible = not room.is_done()
 
 
-func _add_card(color: Color) -> void:
+func _add_card(color: Color, title: String) -> void:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(Palette.NIGHT, 0.88)
-	box.border_color = color
-	box.border_width_left = 8
-	box.set_corner_radius_all(16)
-	box.set_content_margin_all(20)
-	box.content_margin_left = 28
+	card.size_flags_vertical = Control.SIZE_SHRINK_END
+	var box := Ui.panel(color.darkened(0.25), 0.88, 18)
+	box.set_border_width_all(2)
+	box.border_width_left = 9
+	box.content_margin_left = 26
+	box.shadow_size = 10
 	card.add_theme_stylebox_override("panel", box)
 	var list := VBoxContainer.new()
-	var title := Label.new()
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", color)
+	list.add_theme_constant_override("separation", 4)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 22)
+	var name_label := Ui.label(title, 30, color.lightened(0.12), true)
+	top.add_child(name_label)
+	var keys := KeyCaps.new()
+	keys.tint = color.lerp(Palette.MOON, 0.55)
+	keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(keys)
+	list.add_child(top)
 	var text := Label.new()
-	text.add_theme_font_size_override("font_size", 34)
-	text.add_theme_color_override("font_color", Palette.MOON)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.y = 96
-	list.add_child(title)
+	text.add_theme_font_size_override("font_size", TEXT_SIZE)
 	list.add_child(text)
 	card.add_child(list)
 	add_child(card)
-	_titles.append(title)
+	_names.append(name_label)
+	_keys.append(keys)
 	_texts.append(text)

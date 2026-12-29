@@ -17,7 +17,8 @@ var _back: Callable
 var _steps: Array[StringName] = []
 
 @onready var _center: CenterContainer = %Center
-@onready var _title: Label = %Title
+@onready var _title: Control = %Title
+@onready var _dark: ColorRect = %Dunkel
 
 
 func _ready() -> void:
@@ -107,44 +108,79 @@ func show_main() -> void:
 	_back = Callable()
 	if Game.has_save():
 		_page.add_button("Weiterspielen: " + Game.TITLES[Game.saved_level()], Game.resume)
-	_page.add_button("Neues Spiel", Game.new_game)
+	_page.add_button("Neues Spiel", _ask_new_game if Game.has_save() else Game.new_game)
 	_page.add_button("Abschnitt wählen", show_levels)
 	_page.add_button("Übungsraum", Game.choose_figures.bind(Game.PRACTICE))
 	_page.add_button("Einstellungen", show_settings)
+	_page.add_button("Über das Spiel", show_about)
 	_page.add_button("Beenden", get_tree().quit)
+	_page.focus_first()
+
+
+## Von vorn beginnen löscht Gesammeltes. Das soll niemandem aus Versehen passieren.
+func _ask_new_game() -> void:
+	_new_page()
+	_back = show_main
+	_page.add_text("Wirklich von vorn?", 60)
+	_page.add_text("Euer Sternenzucker und eure Stufen beginnen dann bei null.\nHüte, Enten, Bestzeiten und offene Abschnitte bleiben.", 30)
+	_page.add_button("Nein, zurück", show_main)
+	_page.add_button("Ja, von vorn", Game.new_game)
+	_page.focus_first()
+
+
+func show_about() -> void:
+	_new_page()
+	_back = show_main
+	_page.add_text("Über das Spiel", 60)
+	_page.add_text("Mitternachtsküche ist ein Abenteuer für zwei\nan einem Bildschirm. Keiner schafft es allein.", 32)
+	_page.add_text("Gebaut mit der Godot Engine (MIT-Lizenz),\nEffekte mit Effekseer (MIT-Lizenz), Physik mit Jolt (MIT-Lizenz).\nAlle Lizenztexte liegen im Ordner des Spiels.", 26)
+	_page.add_text("Danke an die Katze.", 26)
+	_page.add_button("Zurück", show_main)
 	_page.focus_first()
 
 
 func show_levels() -> void:
 	_new_page()
 	_back = show_main
-	_page.add_text("Abschnitt wählen", 56)
-	_page.add_text("Sternenzucker: %d von %d" % [Game.all_stars(), Game.STARS * Game.LEVELS.size()])
-	_page.add_text("Stufe %d:  %s und %s" % [Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)])
-	if Game.all_ducks() > 0:
-		_page.add_text("Quietscheenten: %d von %d" % [Game.all_ducks(), Game.LEVELS.size()])
+	_dark.show()
+	_page.add_text("Abschnitt wählen", 60)
+	_page.add_text("Sternenzucker %d von %d   ·   Quietscheenten %d von %d   ·   Stufe %d:  %s und %s" % [
+		Game.all_stars(), Game.STARS * Game.LEVELS.size(), Game.all_ducks(), Game.LEVELS.size(),
+		Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)], 28)
 	_page.start_grid(2)
-	for i in Game.LEVELS.size():
-		var best := "   ·   " + Game.clock(Game.best_time(i)) if Game.best_time(i) > 0.0 else ""
-		var button := _page.add_button("%d   %s   ·   %d / %d%s" % [i + 1, Game.TITLES[i], Game.stars_in(i), Game.STARS, best], Game.choose_figures.bind(i))
-		button.disabled = i > Game.unlocked()
-		if button.disabled:
-			button.text = "%d   noch nicht erreicht" % (i + 1)
-			button.focus_mode = Control.FOCUS_NONE
+	# Links die Arbeitsplatte, rechts der Kühlschrank
+	for area: String in ["Die Arbeitsplatte", "Der Kühlschrank"]:
+		_page._grid.add_child(Ui.label(area, 36, Ui.GOLD, true))
+	for row in Game.TOASTER + 1:
+		for i: int in [row, Game.TOASTER + 1 + row]:
+			if i < Game.LEVELS.size():
+				_add_level(i)
+			else:
+				_page._grid.add_child(Control.new())
 	_page.end_grid()
 	_page.add_button("Zurück", show_main)
 	_page.focus_first()
 
 
+func _add_level(i: int) -> void:
+	var best := "   ·   " + Game.clock(Game.best_time(i)) if Game.best_time(i) > 0.0 else ""
+	var button := _page.add_button("%d   %s   ·   %d / %d%s" % [i + 1, Game.TITLES[i], Game.stars_in(i), Game.STARS, best], Game.choose_figures.bind(i))
+	button.custom_minimum_size.x = 740
+	button.disabled = i > Game.unlocked()
+	if Game.stars_in(i) == Game.STARS:
+		button.add_theme_color_override("font_color", Ui.GOLD)
+	if button.disabled:
+		button.text = "%d   noch nicht erreicht" % (i + 1)
+		button.focus_mode = Control.FOCUS_NONE
+
+
 func show_settings() -> void:
 	_new_page()
 	_back = show_main
-	_page.add_text("Einstellungen", 56)
-	for bus: String in ["Musik", "Geräusche"]:
-		_page.add_slider(bus, Settings.volume(bus), func(amount: float) -> void:
-			Settings.set_volume(bus, amount)
-			Sfx.play("klick"))
-	_page.add_button("Grafik:   %s" % ("schön" if Mood.is_rich() else "schnell"), _toggle_graphics)
+	_page.add_text("Einstellungen", 60)
+	_page.add_button("Ton", _show_part.bind(Options.add_sound))
+	_page.add_button("Bild", _show_part.bind(func(page: MenuPage) -> void: Options.add_picture(page, _toggle_graphics)))
+	_page.add_button("Spielhilfen", _show_part.bind(Options.add_help))
 	_page.add_button("Hüte:   %s" % Hats.NAMES[Hats.worn()], func() -> void:
 		Hats.wear(Hats.next())
 		show_settings())
@@ -155,10 +191,17 @@ func show_settings() -> void:
 	_page.focus_first()
 
 
+## Eine Unterseite der Einstellungen.
+func _show_part(fill: Callable) -> void:
+	_new_page()
+	_back = show_settings
+	fill.call(_page)
+	_page.add_button("Zurück", show_settings)
+	_page.focus_first()
+
+
 func _toggle_graphics() -> void:
-	Mood.set_rich(not Mood.is_rich())
-	Mood.light(($Kitchen.get_node("%Night") as WorldEnvironment).environment)
-	show_settings()
+	Mood.switch_all(get_tree())
 
 
 func show_keys(person: int, focus: StringName = &"") -> void:
@@ -224,5 +267,9 @@ func _new_page(with_title := false) -> void:
 	if _page != null:
 		_page.queue_free()
 	_title.visible = with_title
+	_dark.hide()
 	_page = MenuPage.new()
 	_center.add_child(_page)
+	if is_inside_tree() and DisplayServer.get_name() != "headless":
+		_page.modulate.a = 0.0
+		_page.create_tween().tween_property(_page, "modulate:a", 1.0, 0.16)

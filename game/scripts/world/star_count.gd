@@ -20,6 +20,7 @@ func _init() -> void:
 	add_child(icon)
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 44)
+	_label.add_theme_font_override("font", Ui.headline())
 	_label.add_theme_color_override("font_color", Palette.MOON)
 	_label.add_theme_color_override("font_outline_color", Palette.NIGHT)
 	_label.add_theme_constant_override("outline_size", 14)

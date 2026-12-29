@@ -46,3 +46,6 @@ tags: [spiel, entscheidungen]
 - Inhalt der sechs Abschnitte und die drei Boss-Phasen
 - Der Toaster schläft am Ende ein, statt kaputtzugehen
 - Alle Zeiten in [[Spielmechanik]] und die Regeln unter „Beim Bauen festgelegt“
+- Neues Spiel fragt nach, bevor Sternenzucker und Stufen verloren gehen
+- Einstellungen für Hinweise, Schriftgröße, Bildwackeln, Vibration, Vollbild und Bildrate
+- Ergebnistafel am Ziel: sechs Sekunden, mit Springen geht es früher weiter

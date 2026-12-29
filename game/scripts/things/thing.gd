@@ -7,6 +7,9 @@ extends Node3D
 const STEAM_HEIGHT := 3.0
 const REACH_HEIGHT := 1.3
 const SURFACE := preload("res://scripts/look/thing.gdshader")
+const RIM := preload("res://scripts/look/rahmen.gdshader")
+## So weit reicht das Leuchten über den Rand hinaus.
+const RIM_GLOW := 0.45
 const LOOKS := { Reaction.State.WATER: 1, Reaction.State.ICE: 2, Reaction.State.HOT: 3, Reaction.State.COOLED: 4,
 	Reaction.State.SOLID: 5, Reaction.State.GLASS: 7, Reaction.State.WARM: 7, Reaction.State.CHILLED: 7, Reaction.State.MELTED: 8 }
 ## So lange frisst sich der neue Zustand sichtbar über den alten.
@@ -78,7 +81,6 @@ func _ready() -> void:
 	_shape = CollisionShape3D.new()
 	_shape.shape = BoxShape3D.new()
 	_mesh = MeshInstance3D.new()
-	_mesh.mesh = BoxMesh.new()
 	_material = ShaderMaterial.new()
 	_material.shader = SURFACE
 	for title: String in ["wellen", "eis"]:
@@ -290,7 +292,7 @@ func _refresh() -> void:
 		drawn_top.y -= 0.06
 	elif state == Reaction.State.MELTED:
 		drawn_top.y -= 0.2
-	(_mesh.mesh as BoxMesh).size = drawn
+	_mesh.mesh = Shapes.round_box(drawn, 0.2 if _stands() and kind != Reaction.Kind.GLASS else 0.03)
 	_mesh.position = drawn_top + Vector3.DOWN * drawn.y / 2.0
 	_mesh.visible = state not in GONE
 	var is_cheese := cheese and kind == Reaction.Kind.BUTTER
@@ -317,23 +319,22 @@ func _raise_players(top: float) -> void:
 			p.place(Vector3(p.global_position.x, global_position.y + top + 0.02, p.global_position.z))
 
 
-## Heller Rahmen um das Ding, das gerade getroffen würde.
+## Leuchtender Rahmen um das Ding, das gerade getroffen würde. Ein Licht läuft darin herum.
 func _build_rim(area: Vector3, top: Vector3) -> void:
 	for old in _rim.get_children():
 		old.free()
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Palette.MOON
-	for side: float in [-1.0, 1.0]:
-		for along_x: bool in [true, false]:
-			var bar := MeshInstance3D.new()
-			var box := BoxMesh.new()
-			box.size = Vector3(area.x, 0.05, 0.08) if along_x else Vector3(0.08, 0.05, area.z)
-			bar.mesh = box
-			bar.material_override = material
-			bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			bar.position = top + (Vector3(0, 0.03, side * area.z / 2.0) if along_x else Vector3(side * area.x / 2.0, 0.03, 0))
-			_rim.add_child(bar)
+	var sheet := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(area.x, area.z) + Vector2.ONE * RIM_GLOW * 2.0
+	sheet.mesh = plane
+	var paint := ShaderMaterial.new()
+	paint.shader = RIM
+	paint.set_shader_parameter("size", plane.size)
+	paint.set_shader_parameter("margin", RIM_GLOW)
+	sheet.material_override = paint
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sheet.position = top + Vector3.UP * 0.04
+	_rim.add_child(sheet)
 
 
 ## Helle Kanten, sonst sieht man Glas im Dunkeln nicht.

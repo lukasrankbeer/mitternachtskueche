@@ -9,5 +9,6 @@ godot=tools/godot/Godot_v4.8-stable_win64_console.exe
 grep -E '^(ERROR|WARNING)' .superpowers/export.log | sort | uniq -c | head
 cp game/sound/musik/*.mp3 "$ziel/musik/"
 cp game/addons/effekseer/LICENSE "$ziel/Lizenz Effekseer.txt"
+"$godot" --headless --path game -s "$(cygpath -m "$PWD")/tools_src/lizenzen.gd" -- "$(cygpath -m "$PWD")/$ziel/Lizenzen Godot und Jolt.txt" > /dev/null 2>&1
 [ -f tools_src/anleitung.txt ] && cp tools_src/anleitung.txt "$ziel/Anleitung.txt"
 du -sh "$ziel"; ls -l "$ziel"

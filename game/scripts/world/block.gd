@@ -7,6 +7,8 @@ const WORLD_LAYER := 1
 const INVISIBLE_LAYER := 4
 ## Textur und wie viele Meter eine Kachel deckt.
 const SURFACES := [["holz", 4.0], ["fliese", 4.0], ["zucker", 2.6], ["keramik", 3.0], ["metall", 3.5], ["toast", 2.2], ["stein", 4.0], ["papier", 2.4]]
+## Wie rund die Kanten je Oberfläche sind.
+const EDGES := [0.1, 0.08, 0.17, 0.15, 0.09, 0.2, 0.08, 0.05]
 const SURFACE := preload("res://scripts/look/block.gdshader")
 
 @export var size := Vector3.ONE:
@@ -56,8 +58,12 @@ func _build() -> void:
 	box.size = size
 	_shape.shape = box
 	_shape.position.y = -size.y / 2.0
-	var mesh := BoxMesh.new()
-	mesh.size = size
+	mesh_instance.visible = not invisible
+	mesh_instance.position.y = -size.y / 2.0
+	if invisible:
+		mesh_instance.mesh = null
+		return
+	mesh_instance.mesh = Shapes.round_box(size, EDGES[pattern])
 	var material := ShaderMaterial.new()
 	material.shader = SURFACE
 	material.set_shader_parameter("color", color)
@@ -66,7 +72,4 @@ func _build() -> void:
 	material.set_shader_parameter("relief", Stoff.relief(SURFACES[pattern][0]))
 	material.set_shader_parameter("tile", SURFACES[pattern][1])
 	material.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
-	mesh.material = material
-	mesh_instance.mesh = mesh
-	mesh_instance.position.y = -size.y / 2.0
-	mesh_instance.visible = not invisible
+	mesh_instance.material_override = material

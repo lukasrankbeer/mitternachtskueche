@@ -15,6 +15,7 @@ func _init() -> void:
 	offset_top = 30.0
 	custom_minimum_size.x = 300.0
 	_label.add_theme_font_size_override("font_size", 34)
+	_label.add_theme_font_override("font", Ui.headline())
 	_label.add_theme_color_override("font_color", Palette.MOON)
 	_label.add_theme_color_override("font_outline_color", Palette.NIGHT)
 	_label.add_theme_constant_override("outline_size", 12)
@@ -44,17 +45,11 @@ func announce(level: int) -> void:
 	if is_instance_valid(_board):
 		_board.queue_free()
 	_board = PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(Palette.NIGHT, 0.93)
-	box.border_color = Color("ffd76a")
-	box.set_border_width_all(4)
-	box.set_corner_radius_all(24)
-	box.set_content_margin_all(26)
-	_board.add_theme_stylebox_override("panel", box)
+	_board.add_theme_stylebox_override("panel", Ui.panel(Ui.GOLD, 0.94, 26))
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)
 	_board.add_child(list)
-	_line(list, "Stufe %d!" % level, 54, Color("ffd76a"))
+	list.add_child(Ui.label("Stufe %d!" % level, 60, Ui.GOLD, true))
 	for kind: Player.Kind in [Player.Kind.FUNKE, Player.Kind.EIS]:
 		_line(list, "%s ist jetzt %s" % [Tips.NAMES[kind], Growth.NAMES[kind][level - 1]], 34, Palette.HEAT if kind == Player.Kind.FUNKE else Palette.COLD)
 		_line(list, Growth.GIFTS[level - 1][kind], 30, Palette.MOON)
