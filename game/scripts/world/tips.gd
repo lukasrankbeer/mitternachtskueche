@@ -22,7 +22,9 @@ static func for_player(room: Level, p: Player) -> String:
 	if p.stunned > 0.0 and room.get("toaster") == null:
 		return "Autsch! Kurz schütteln, gleich geht es weiter."
 	var warning := Hazard.tip_for(p)
-	return warning if warning != "" else room.tip(p, partner, power)
+	if warning == "":
+		warning = Riddle.tip_for(p, partner)
+	return warning if warning != "" else room.shown_tip(p, partner, power)
 
 
 ## Hinweise im Übungsraum.

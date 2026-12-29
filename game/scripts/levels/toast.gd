@@ -75,4 +75,6 @@ func _land() -> void:
 		if p.fallen or absf(way.y) > 1.5 or Vector2(way.x, way.z).length() > HIT_RADIUS:
 			continue
 		way.y = 0.0
+		if p.blocks_hit():
+			continue
 		p.stun(STUN_TIME, (way.normalized() if way.length() > 0.05 else Vector3.BACK) * PUSH)

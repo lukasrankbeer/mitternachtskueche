@@ -2,10 +2,6 @@ class_name PowerUser
 extends Node3D
 ## Findet das Ding vor der Figur und wirkt, solange die Taste gehalten wird.
 
-const RANGE := 1.5
-const HOLD_TIME := 0.4
-const RESCUE_TIME := 1.5
-
 var target: Thing
 var hold_time := 0.0
 
@@ -23,7 +19,7 @@ func _physics_process(delta: float) -> void:
 	hold_time += delta
 	if hold_time >= needed_time():
 		hold_time = 0.0
-		target.reaction.apply(power())
+		_strike(target)
 
 
 func _exit_tree() -> void:
@@ -35,7 +31,25 @@ func power() -> Reaction.Power:
 
 
 func needed_time() -> float:
-	return RESCUE_TIME if target != null and target.has_victim() else HOLD_TIME
+	return Growth.rescue_time() if target != null and target.has_victim() else Growth.hold_time(_is_near_partner())
+
+
+func _is_near_partner() -> bool:
+	return get_tree().get_nodes_in_group("players").any(func(p: Player) -> bool:
+		return p != player and not p.fallen and p.global_position.distance_to(player.global_position) < Growth.BOND)
+
+
+## Ab Stufe 5 springt die Kraft auf gleiche Dinge in der Nähe über.
+func _strike(thing: Thing) -> void:
+	var before := thing.reaction.state
+	thing.reaction.lasting = Growth.lasting()
+	thing.reaction.apply(power())
+	if not Growth.has_wave() or thing.kind not in [Reaction.Kind.WATER, Reaction.Kind.PLATE, Reaction.Kind.BUTTER] or thing is RiddlePart:
+		return
+	for other: Thing in get_tree().get_nodes_in_group("things"):
+		if other != thing and not other is RiddlePart and other.kind == thing.kind and other.reaction.state == before and other.gap_to(player.global_position) < Growth.WAVE:
+			other.reaction.lasting = Growth.lasting()
+			other.reaction.apply(power())
 
 
 ## Hält die Figur gerade die Kraft auf ein Ziel?
@@ -56,7 +70,7 @@ func _aim_at(next: Thing) -> void:
 func _find() -> Thing:
 	var beneath: Thing
 	for step in 7:
-		var point := player.global_position + player.facing * RANGE * step / 6.0
+		var point := player.global_position + player.facing * Growth.reach() * step / 6.0
 		for thing: Thing in get_tree().get_nodes_in_group("things"):
 			if thing.covers(point) and thing.reaction.would_change(power()):
 				if not thing.touches(player.global_position):

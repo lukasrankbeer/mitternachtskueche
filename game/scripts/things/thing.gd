@@ -190,6 +190,12 @@ func edge_near(point: Vector3, inset := 0.4) -> Vector3:
 	return global_position + _center() + local
 
 
+## Waagerechter Abstand bis zum Rand der Fläche.
+func gap_to(point: Vector3) -> float:
+	var local := _local(point)
+	return Vector2(maxf(absf(local.x) - _area().x / 2.0, 0.0), maxf(absf(local.z) - _area().z / 2.0, 0.0)).length()
+
+
 func set_highlight(on: bool) -> void:
 	_highlighters += 1 if on else -1
 	_rim.visible = highlighted()

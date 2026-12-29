@@ -28,6 +28,17 @@ Beide sind ungefähr so groß wie ein Zuckerwürfel, gleich schnell und springen
 | Kraft im Einsatz | Flamme wächst, Funken fliegen, Blick entschlossen | Schneesterne, Blick entschlossen |
 | Braucht Hilfe | klein, matt, Rauchfahne, Wassertropfen | geschrumpft, in einer Pfütze, traurig |
 
+## Aussehen je Stufe
+| Stufe | Funke | Eiswürfel |
+|---|---|---|
+| 2 | Flammenzungen an den Seiten | Splitter an den Schultern |
+| 3 | kreisende Glut, Schild | kreisende Kristalle, Schild |
+| 4 | Flammenkamm | Zapfenkamm |
+| 5 | goldener Gürtel mit Glutstein | Schulterplatten und Eisherz |
+| 6 | goldener Sternenring | silberner Sternenring |
+
+Mit jeder Stufe werden beide etwas größer und leuchten weiter.
+
 Es gibt keine Lebensbalken. Wie es einer Figur geht, zeigen nur Größe, Leuchten und Gesicht.
 
 Gesichtslinien und Augen: `#2A1430`.

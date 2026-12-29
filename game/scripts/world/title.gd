@@ -101,6 +101,7 @@ func show_levels() -> void:
 	_back = show_main
 	_page.add_text("Abschnitt wählen", 56)
 	_page.add_text("Sternenzucker: %d von %d" % [Game.all_stars(), Game.STARS * Game.LEVELS.size()])
+	_page.add_text("Stufe %d:  %s und %s" % [Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)])
 	if Game.all_ducks() > 0:
 		_page.add_text("Quietscheenten: %d von %d" % [Game.all_ducks(), Game.LEVELS.size()])
 	for i in Game.LEVELS.size():

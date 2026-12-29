@@ -45,6 +45,9 @@ var stunned := 0.0
 ## So lange kann keine Gefahr mehr treffen.
 var guarded := 0.0
 
+## So lange lädt der Schild noch.
+var shield_wait := 0.0
+
 var _air_time := 0.0
 var _jump_wish := 1.0
 var _pull_from := Vector3.ZERO
@@ -60,6 +63,7 @@ var _pull_length := PULL_UP_TIME
 func _physics_process(delta: float) -> void:
 	stunned = maxf(stunned - delta, 0.0)
 	guarded = maxf(guarded - delta, 0.0)
+	shield_wait = maxf(shield_wait - delta, 0.0)
 	_sense()
 	if input != null and input.take_pressed(&"grab") and can_act:
 		_grab_or_drop()
@@ -98,6 +102,22 @@ func stun(seconds: float, push: Vector3) -> void:
 	drop()
 	if input != null:
 		input.rumble(0.7, 0.25)
+
+
+## Ab Stufe 3 fängt der Schild einen Treffer ab und lädt dann neu.
+func blocks_hit() -> bool:
+	if not has_shield():
+		return false
+	shield_wait = Growth.SHIELD_TIME
+	guarded = Hazard.GUARD
+	Sfx.play("schild")
+	Efx.burst(self, "rettung", global_position)
+	figure.call_out("Puh!")
+	return true
+
+
+func has_shield() -> bool:
+	return Growth.has_shield() and shield_wait <= 0.0
 
 
 func drop() -> void:

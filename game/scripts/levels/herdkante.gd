@@ -11,6 +11,15 @@ const HEAD_START := 11.0
 
 func _ready() -> void:
 	super()
+	help_after = 5.0
+	sights = [
+		[-4.0, "", ""],
+		[-34.0, "Wasser kommt!", "Wasser kommt!"],
+		[-44.0, "Eine dicke Glaswand. Womit springt Glas?", "Eine dicke Glaswand. Womit springt Glas?"],
+		[-68.0, "Weiter, weiter!", "Weiter, weiter!"],
+		[-85.0, "Noch eine Glaswand!", "Noch eine Glaswand!"],
+		[-117.0, "Nass, dann heiß. Bleibt dicht zusammen!", "Nass, dann heiß. Bleibt dicht zusammen!"],
+	]
 	_baths.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.z > b.position.z)
 	front.caught.connect(_on_caught)
 	session.restarted.connect(_place_front)

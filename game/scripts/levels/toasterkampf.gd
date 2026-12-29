@@ -31,6 +31,7 @@ func _ready() -> void:
 		if state == S.BROKEN:
 			_next_phase(2))
 	toaster.active = true
+	help_after = 10.0
 	for part: Node3D in [%Lever, _gates[0]] + $World/Schmuck.crumbs.get_children() + $World/Blocks.get_children() + %Stars.get_children() + $World/Schmuck.get_children():
 		if part.position.y >= DECK_HEIGHT and part.position.z > DECK_END and not part is SpotLight3D and not (part is Block and part.invisible):
 			_deck.append(part)
@@ -40,6 +41,15 @@ func go_to_checkpoint(number: int) -> void:
 	phase = number
 	super(number)
 	toaster.stand_at(PLACES[phase])
+
+
+func sight(p: Player) -> String:
+	match phase:
+		0:
+			return "Da oben ist ein Hebel. Der Toaster schießt Toast, und rechts liegt Butter." if p.position.y < 5.0 else "Ein Hebel für vier Hände."
+		1:
+			return "Der Boden glüht, und hinten steht ein gläserner Regler."
+	return "Da drüben steckt sein Stecker! Mais liegt auch noch da." if p.position.y < 3.0 else "Der Stecker sitzt fest."
 
 
 func tip(p: Player, partner: Player, power: String) -> String:

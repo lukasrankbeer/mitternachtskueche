@@ -18,6 +18,7 @@ func _process(_delta: float) -> void:
 		var text := Tips.for_player(room, p)
 		_titles[p.kind].text = "%s  ·  %s" % [Tips.NAMES[p.kind], p.input.short_name()]
 		_texts[p.kind].text = text
+		_texts[p.kind].add_theme_color_override("font_color", Color("ffd76a") if text.begins_with("Hinweis") else Palette.MOON)
 
 
 func _add_card(color: Color) -> void:

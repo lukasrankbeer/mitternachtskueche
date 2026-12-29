@@ -2,6 +2,10 @@ class_name Cat
 extends Node3D
 ## Die Küchenkatze. Schaut den Figuren nach, blinzelt und wedelt.
 
+## Wache im Rätsel: schaut nur dorthin, wohin man sie lenkt, und schnurrt nicht.
+var guard := false
+var target: Player
+
 var _head: Node3D
 var _tail: Array[Node3D] = []
 var _eyes: Array[MeshInstance3D] = []
@@ -10,7 +14,7 @@ var _blink := 2.0
 
 ## Ruft jemand in der Nähe, schnurrt sie.
 func hear(p: Player) -> void:
-	if p.global_position.distance_to(global_position) < 7.0:
+	if not guard and p.global_position.distance_to(global_position) < 7.0:
 		Sfx.play("schnurren")
 		Efx.burst(self, "herzen", global_position + Vector3.UP * 2.6, 1.6)
 		_blink = 0.0
@@ -58,7 +62,9 @@ func _process(delta: float) -> void:
 	for p: Player in get_tree().get_nodes_in_group("players"):
 		if not p.fallen and (nearest == null or p.global_position.distance_to(global_position) < nearest.global_position.distance_to(global_position)):
 			nearest = p
+	if guard:
+		nearest = target
 	if nearest != null:
 		var way := to_local(nearest.global_position) - _head.position
 		var goal := Vector3(clampf(-atan2(way.y, Vector2(way.x, way.z).length()), -0.3, 0.6), clampf(atan2(way.x, way.z), -0.9, 0.9), 0)
-		_head.rotation = _head.rotation.lerp(goal, 1.0 - exp(-2.5 * delta))
+		_head.rotation = _head.rotation.lerp(goal, 1.0 - exp((-7.0 if guard else -2.5) * delta))

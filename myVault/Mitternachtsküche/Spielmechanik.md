@@ -55,9 +55,39 @@ Alle laufen in festem Takt. Ein Treffer macht 0,8 s benommen und stößt zurück
 | 1 Zuckerdose | 12 s | keine Gefahren |
 | 2 Glas | 10 s | Tropfen |
 | 3 Butterdose | bleibt fest | Walnüsse |
-| 4 Popcorn | 7,5 s | Wechselbad, Murmeln |
-| 5 Herdkante | 7 s | Gasflammen, dreifaches Wechselbad, die Hitze wird schneller (1,2 bis 1,65) |
+| 4 Popcorn | 7,5 s | Katzenwache, Murmeln |
+| 5 Herdkante | 7 s | Gasflammen, Wechselbad, die Hitze wird schneller (1,2 bis 1,65) |
 | 6 Toaster | 8 s | ab Runde 2 zwei Toasts zugleich |
+
+## Stufen
+Beide wachsen gemeinsam durch Sternenstaub: Stern 10, Ente 20, Rätsel 30, Abschnitt 40, jedes nur einmal. „Neues Spiel“ setzt die Stufen zurück.
+
+| Stufe | ab | Funke | Eiswürfel | Neu |
+|---|---|---|---|---|
+| 1 | 0 | Fünkchen | Eiswürfel | |
+| 2 | 60 | Flämmchen | Frostling | Langer Arm: Kraft reicht 2,2 statt 1,5 weit, wirkt nach 0,28 s, Retten 0,9 s |
+| 3 | 160 | Glutkind | Reifkind | Schild: fängt alle 10 s einen Treffer ab |
+| 4 | 300 | Feuerkopf | Zapfenritter | Eis und Abgekühltes hält anderthalbmal so lange |
+| 5 | 480 | Lohe | Gletscherherz | Welle: Die Kraft springt auf Gleiches in 5 m Umkreis über |
+| 6 | 700 | Sonnenfunke | Polarstern | Sternenbund: nah beieinander wirkt die Kraft fast sofort |
+
+Auch ohne einen Stern erreicht man vor dem Boss Stufe 4. Kein Rätsel setzt eine Stufe voraus, und keine Stufe macht eines allein lösbar.
+
+## Rätselräume
+| Raum | Idee | Wo |
+|---|---|---|
+| Fensterbotschaft | Frost macht eine Zeichnung sichtbar, Funke zündet Kerzen in dieser Reihenfolge an. Zufällig, geprüft erst nach der vierten Kerze | Zuckerdose |
+| Gläsermelodie | Gläser spielen vor, beide spielen nach: erst 3, dann 5 Töne | Glas |
+| Doppelregler | heiß und kalt gleichzeitig halten | Glas, Herdkante |
+| Topf | Zeiger je 2 s im grünen Feld halten: warm, kalt, dazwischen. Auf der Flucht heizt er von selbst weiter | Butterdose, Herdkante |
+| Schwammwaage | gefroren zählt ein Schwamm seine Punkte, trocken nichts. Ziel 5 | Popcorn |
+| Katzenwache | sie schaut zu dem, der ruft. Wen sie ansieht, der muss stillstehen | Popcorn |
+
+## Hinweise
+- Zuerst steht nur da, worum es geht. Im Rätselraum folgen Hinweise nach 22, 45 und 70 s, auf der Flucht nach 6, 11 und 16 s. Erst der dritte nennt die Lösung.
+- Fortschritt schiebt den nächsten Hinweis hinaus.
+- Alle anderen Stellen verraten die Lösung nach 18 s ohne Fortschritt, der Boss nach 10 s, die Flucht nach 5 s.
+- Gefahr, Rettung und die ersten Schritte werden sofort erklärt.
 
 ## Klettern
 - Kanten bis zur eigenen Körperhöhe: davorlaufen, die Figur zieht sich automatisch hoch.
@@ -71,7 +101,8 @@ Kleine Dinge tragen, große schieben oder ziehen. Manche schwere Dinge bewegen s
 ## Regeln für jedes Rätsel
 - Es braucht beide Kräfte oder beide Figuren gleichzeitig.
 - Hilfe geht in beide Richtungen: Erst bringt eine Figur die andere weiter, dann umgekehrt.
-- Beide sehen unten im Bild, was sie gerade tun können und wobei sie die andere Figur brauchen.
+- Unten im Bild steht zuerst nur das Ziel. Wer festsitzt, bekommt Hinweise, siehe [[#Hinweise]].
+- Höchstens ein oder zwei Stellen je Abschnitt sind „zufrieren und hinüber“ oder „abkühlen und hinüber“.
 - Niemand wartet länger als etwa 10 s untätig.
 - Es kann nicht unlösbar werden: Verbrauchte Teile erscheinen neu.
 - Ein neues Ding wird zuerst an einer ungefährlichen Stelle gezeigt.

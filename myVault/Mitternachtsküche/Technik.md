@@ -50,7 +50,8 @@ Alle Tests: `bash test.sh` im Ordner `newGame`.
 
 Automatische Spieler spielen jeden Abschnitt und das ganze Spiel über echte Eingaben durch.
 Texturen und Masken neu rechnen: Aufruf steht oben in `tools_src/texturen/backen.gd`. Abschnitte neu schreiben: `python tools_src/abschnitte.py` (Änderungen an Abschnitten dort machen, nicht in der Szene).
-Effekte neu bauen: `python tools_src/effekte.py`. Farben müssen dort ganze Zahlen sein, sonst bleibt alles unsichtbar.
+Effekte neu bauen: `python tools_src/effekte.py`. Farben müssen dort ganze Zahlen sein, sonst bleibt alles unsichtbar. Das Skript startet Effekseer nacheinander: Mehrere zugleich schreiben beim Beenden dieselbe `config.option.xml`, dann erscheint ein Fehlerfenster.
+Rätselräume liegen in `game/scripts/riddles/`, gemeinsame Regeln in `riddle.gd`. Stufen und Fähigkeiten stehen in `game/scripts/player/growth.gd`, das Aussehen in `game/scripts/look/finery.gd`.
 Eigene Lieder: Datei nach `game/sound/musik/` legen, Namen und Prompts in [[Musik-Prompts]].
 Musik und Geräusche: `python tools_src/klang.py` erzeugt alles neu in `game/sound/`.
 

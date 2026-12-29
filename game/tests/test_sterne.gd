@@ -6,6 +6,8 @@ func collect_all(title: String) -> void:
 	await open_level("levels/" + title)
 	unleash()
 	room.process_mode = Node.PROCESS_MODE_ALWAYS
+	if room.get("front") != null:
+		room.front.set_physics_process(false)
 	if room.get("toaster") != null:
 		room.toaster.active = false
 	check_eq(room.stars.size(), Game.STARS, "Anzahl")
@@ -16,15 +18,19 @@ func collect_all(title: String) -> void:
 			if thing.covers(at) and thing.reaction.state == S.HOT:
 				kind = FUNKE
 		var p := person(kind)
-		p.danger.rescue()
-		p.place(Vector3(at.x - signf(at.x) * 2.8, at.y + 2.3, at.z))
-		await frames(50)
-		for i in 60 * 6:
-			steer_to(kind, at.x, at.z)
-			button(kind, JOY_BUTTON_A, i % 50 < 3)
-			await frames(1)
+		# Von der Seite, sonst vom Boden dahinter.
+		for from: Vector3 in [Vector3(-signf(at.x) * 2.8, 2.3, 0), Vector3(0, 0.3, -2.8)]:
 			if star.taken:
 				break
+			p.danger.rescue()
+			p.place(at + from)
+			await frames(50)
+			for i in 60 * 6:
+				steer_to(kind, at.x, at.z)
+				button(kind, JOY_BUTTON_A, i % 50 < 3)
+				await frames(1)
+				if star.taken:
+					break
 		check(star.taken, "%s bei %s, Figur bei %s" % [star.name, at, p.position])
 	check_eq(room.stars_taken(), Game.STARS, "alle")
 

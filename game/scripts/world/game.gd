@@ -99,6 +99,7 @@ static func start() -> void:
 		# Verdiente Hüte und gefundene Enten bleiben.
 		Settings.store("spiel", "rekord", maxi(all_stars(), Settings.value("spiel", "rekord", 0)))
 		Settings.erase("sterne")
+		Settings.erase("wachstum")
 	if current != PRACTICE:
 		Settings.store("spiel", "aktuell", current)
 		store_point(start_point)

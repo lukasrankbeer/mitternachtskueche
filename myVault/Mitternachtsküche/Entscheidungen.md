@@ -18,6 +18,9 @@ tags: [spiel, entscheidungen]
 | Laufen | frei in alle Richtungen, gerade Kamera (29.12.2026) | schräger, schmaler Weg |
 | Musik der Abschnitte | mit einer anderen Musik-KI, hier nur Prompts (29.12.2026) | aus Code erzeugte Lieder |
 | Schwierigkeit | steigt von Abschnitt zu Abschnitt (29.12.2026) | |
+| Entwicklung | Figuren steigen auf, sehen stärker aus und können mehr (29.12.2026) | |
+| Rätsel | abwechslungsreich, nicht immer Wasser oder Hitze überqueren (29.12.2026) | ein Hindernis, eine Kraft |
+| Hinweise | erst nach einer Weile (29.12.2026) | Lösung steht sofort da |
 | Bauweise | Godot, Effekseer, Material Maker | Terrain3D, Wicked Engine |
 
 ## Vorschläge, die du kippen kannst
@@ -33,6 +36,7 @@ tags: [spiel, entscheidungen]
 - „Weiterspielen“ beginnt am letzten Kontrollpunkt, „Abschnitt wählen“ am Anfang
 - Geräusche sind aus Code erzeugt, ebenso die Lieder, bis eigene im Ordner liegen
 - Die drei Gefahren und ihre Zeiten, die Hüte und ihre Preise, alle [[Eastereggs]]
+- Die sechs Stufen mit Namen und Fähigkeiten, die sechs Rätselarten, die Wartezeiten der Hinweise
 - Inhalt der fünf Abschnitte und die drei Boss-Phasen
 - Der Toaster schläft am Ende ein, statt kaputtzugehen
 - Alle Zeiten in [[Spielmechanik]] und die Regeln unter „Beim Bauen festgelegt“

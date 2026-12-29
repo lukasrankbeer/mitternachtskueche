@@ -13,8 +13,8 @@ func play_from(point: int) -> void:
 	if point <= 1:
 		check(await go({EIS: Vector2(1, -13.2), FUNKE: Vector2(-1, -12)}), "Treppe hinauf")
 		check(await use_power(EIS, room.puddle, S.ICE), "Pfütze")
-		check(await go({EIS: Vector2(1, -24), FUNKE: Vector2(-1, -25.2)}), "übers Eis")
-		check(await use_power(FUNKE, room.saucer, S.COOLED), "Untertasse")
+		check(await go({EIS: Vector2(1, -24.5), FUNKE: Vector2(-1, -25.2)}), "übers Eis")
+		check(await solve(room.window), "Fensterbotschaft")
 	check(await go({EIS: Vector2(0.6, -38.6), FUNKE: Vector2(-0.6, -38.6)}), "hinter die Dose")
 	check_eq(room.checkpoint, 2, "Kontrollpunkt")
 	for kind: int in [FUNKE, EIS]:
@@ -36,7 +36,7 @@ func play_from(point: int) -> void:
 
 func test_not_alone() -> void:
 	check(await farthest_alone(LEVEL, 0, FUNKE, 14) > -23.0, "Funke bleibt an der Pfütze")
-	check(await farthest_alone(LEVEL, 0, EIS, 20) > -35.0, "Eiswürfel bleibt an der Untertasse")
+	check(await farthest_alone(LEVEL, 0, EIS, 20) > -34.9, "Eiswürfel bleibt am Fenster")
 	for kind: int in [FUNKE, EIS]:
 		await reopen(LEVEL, 2)
 		button(kind, JOY_BUTTON_X, true)

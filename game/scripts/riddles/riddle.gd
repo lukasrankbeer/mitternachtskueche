@@ -1,0 +1,183 @@
+class_name Riddle
+extends Node3D
+## Grundlage der Rätselräume. Der Ursprung liegt am Boden unter der Tür, der Raum reicht length Meter nach +z.
+## Zuerst steht nur da, worum es geht. Kommen beide nicht weiter, folgen nach und nach drei Hinweise.
+
+signal solved_now
+
+const HINT_TIMES := [22.0, 45.0, 70.0]
+const HURRY_TIMES := [6.0, 11.0, 16.0]
+const DOOR := Vector3(14, 3, 0.5)
+const H := Reaction.Power.HEAT
+const C := Reaction.Power.COLD
+
+@export var length := 11.0
+## Auf der Flucht kommen die Hinweise schneller.
+@export var hurry := false
+
+var solved := false
+## Zeit, seit der beide hier ohne Fortschritt sind.
+var waiting := 0.0
+var door: Door
+## Vorderseite der Tür, Mitte. Hier hängen Anzeigen.
+var front: Node3D
+var _told := 0
+var _random := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	add_to_group("riddles")
+	add_to_group("resettable")
+	_random.randomize()
+	if _has_door():
+		door = Door.new()
+		door.size = DOOR
+		door.color = Color(0.357, 0.263, 0.518)
+		door.pattern = 0
+		door.position = Vector3(0, DOOR.y, 0)
+		add_child(door)
+		# Mit Popcorn fliegt man sonst über die Tür.
+		var above := Block.make(Vector3(DOOR.x, 20, DOOR.z), Vector3(0, DOOR.y + 20.0, 0))
+		above.invisible = true
+		add_child(above)
+		front = Node3D.new()
+		front.position = Vector3(0, -DOOR.y / 2.0, DOOR.z / 2.0)
+		door.add_child(front)
+	_build()
+	_restart()
+
+
+func _physics_process(delta: float) -> void:
+	if solved:
+		_after(delta)
+		return
+	if _players().all(_is_inside):
+		waiting += delta
+		if stage() > _told:
+			_told = stage()
+			Sfx.play("hinweis", -4.0)
+	_work(delta)
+
+
+func reset() -> void:
+	solved = false
+	if door != null:
+		door.close()
+	_restart()
+
+
+## 0: nur das Ziel. 1 bis 3: so viele Hinweise sind schon gefallen.
+func stage() -> int:
+	return (HURRY_TIMES if hurry else HINT_TIMES).filter(func(t: float) -> bool: return waiting >= t).size()
+
+
+func solve() -> void:
+	if solved:
+		return
+	solved = true
+	if door != null:
+		door.open()
+	Sfx.play("raetsel")
+	SharedCamera.shake(self, 0.25)
+	for x: float in [-4.0, 0.0, 4.0]:
+		Efx.burst(self, "stern", global_position + Vector3(x, 1.4, 0.6), 1.3)
+	solved_now.emit()
+
+
+func tip(p: Player) -> String:
+	var now := stage()
+	var text: String = goal()[p.kind] if now == 0 else hints()[now - 1][p.kind]
+	text = text.replace("{kraft}", p.input.key_name(&"power")).replace("{ruf}", p.input.key_name(&"call"))
+	return text if now == 0 else "Hinweis %d von 3:  %s" % [now, text]
+
+
+static func tip_for(p: Player, partner: Player) -> String:
+	for riddle: Riddle in p.get_tree().get_nodes_in_group("riddles"):
+		if not riddle.solved and riddle._is_inside(p) and riddle._is_inside(partner):
+			return riddle.tip(p)
+	return ""
+
+
+## Was die Kamera zeigen soll, solange beide in einem ungelösten Rätselraum stehen.
+static func points_to_show(from: Node) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for riddle: Riddle in from.get_tree().get_nodes_in_group("riddles"):
+		if not riddle.solved and riddle._players().size() == 2 and riddle._players().all(riddle._is_inside):
+			for point: Vector3 in riddle._sights():
+				found.append(riddle.global_position + point)
+	return found
+
+
+func _sights() -> Array[Vector3]:
+	return [Vector3(-5.6, DOOR.y, 0), Vector3(5.6, DOOR.y, 0)]
+
+
+## Worum es geht, je Figur. Verrät noch nichts.
+func goal() -> Array:
+	return ["", ""]
+
+
+## Drei Paare, immer deutlicher. Das letzte sagt die Lösung.
+func hints() -> Array:
+	return [["", ""], ["", ""], ["", ""]]
+
+
+func _has_door() -> bool:
+	return true
+
+
+func _build() -> void:
+	pass
+
+
+func _restart() -> void:
+	pass
+
+
+func _work(_delta: float) -> void:
+	pass
+
+
+func _after(_delta: float) -> void:
+	pass
+
+
+## Ein Schritt in die richtige Richtung: Der nächste Hinweis kann warten.
+func _progress() -> void:
+	waiting = maxf(waiting - 6.0, 0.0 if stage() == 0 else (HURRY_TIMES if hurry else HINT_TIMES)[stage() - 1])
+
+
+func _is_inside(p: Player) -> bool:
+	var at := p.global_position - global_position
+	return at.z > -1.0 and at.z < length and absf(at.y) < 3.0
+
+
+func _players() -> Array[Node]:
+	return get_tree().get_nodes_in_group("players") if is_inside_tree() else []
+
+
+static func picture(parent: Node3D, title: String, at: Vector3, size: float, color: Color) -> Sprite3D:
+	var sprite := Sprite3D.new()
+	redraw(sprite, title, size)
+	sprite.modulate = color
+	sprite.position = at
+	parent.add_child(sprite)
+	return sprite
+
+
+static func redraw(sprite: Sprite3D, title: String, size: float) -> void:
+	sprite.texture = load("res://effects/Texture/%s.png" % title)
+	sprite.pixel_size = size / maxf(sprite.texture.get_width(), sprite.texture.get_height())
+
+
+static func sign_text(parent: Node3D, text: String, at: Vector3, height: float, color: Color) -> Label3D:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 96
+	label.outline_size = 24
+	label.pixel_size = height / 96.0
+	label.modulate = color
+	label.outline_modulate = Palette.NIGHT
+	label.position = at
+	parent.add_child(label)
+	return label

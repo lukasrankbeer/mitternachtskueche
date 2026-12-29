@@ -2,7 +2,6 @@
 Jeder Effekt ist eine Liste von Schichten. Die .efkproj lassen sich im Effekseer-Editor öffnen, er wandelt sie auch um.
 Zeiten in Bildern (60 je Sekunde), Wege in Metern je Bild."""
 import subprocess, sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 OUT = Path('game/effects')
@@ -171,5 +170,6 @@ def bauen(name):
     return name, ziel.exists() and ziel.stat().st_mtime_ns != vorher, lauf.returncode
 
 if __name__ == '__main__':
-    with ThreadPoolExecutor(4) as pool: fertig = list(pool.map(bauen, sys.argv[1:] or EFFEKTE))
+    # Nacheinander: Alle Effekseer-Prozesse schreiben beim Beenden dieselbe config.option.xml.
+    fertig = [bauen(name) for name in sys.argv[1:] or EFFEKTE]
     print(len(fertig), 'Effekte,', 'nicht geschrieben:', [f for f in fertig if not f[1]])

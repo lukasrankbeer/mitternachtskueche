@@ -14,8 +14,7 @@ func play_from(point: int) -> void:
 		await last_part()
 		return
 	if point <= 0:
-		check(await go({EIS: Vector2(1, -5.2), FUNKE: Vector2(-1, -4)}), "ans Wasser")
-		check(await use_power(EIS, room.puddle, S.ICE), "Pfütze")
+		check(await solve(room.song_room), "Melodie")
 	if point <= 1:
 		check(await go({EIS: Vector2(-1, -21.5), FUNKE: Vector2(-1, -19.2)}), "ans Becken")
 		check(await use_power(FUNKE, room.steam_pool, S.STEAM), "Dampf")
@@ -23,9 +22,9 @@ func play_from(point: int) -> void:
 		await frames(90)
 		check(await go({FUNKE: Vector2(2, -19.5)}), "vor die Stufen")
 		check(await go({FUNKE: Vector2(2, -25)}), "Funke hinauf")
-	check(await go({FUNKE: Vector2(-1, -32), EIS: Vector2(1, -33.2)}), "an den Kanal")
+	check(await go({FUNKE: Vector2(-1, -32), EIS: Vector2(1, -33.2)}), "zu den Reglern")
 	check_eq(room.checkpoint, 2, "Kontrollpunkt")
-	check(await use_power(EIS, room.canal, S.ICE), "Kanal")
+	check(await solve(room.dials), "Doppelregler")
 	check(await go({FUNKE: Vector2(0, -47.4), EIS: Vector2(1.5, -49.3)}), "Insel")
 	await frames(60)
 	check(room.gate.is_open, "Tor offen")
@@ -48,7 +47,7 @@ func last_part() -> void:
 
 
 func test_not_alone() -> void:
-	check(await farthest_alone(LEVEL, 0, FUNKE, 14) > -15.0, "Funke am Wasser")
-	check(await farthest_alone(LEVEL, 0, EIS, 14) > -23.0, "Eiswürfel unten")
-	check(await farthest_alone(LEVEL, 2, FUNKE, 14) > -43.0, "Funke am Kanal")
-	check(await farthest_alone(LEVEL, 2, EIS, 20) > -51.0, "Eiswürfel am Tor")
+	check(await farthest_alone(LEVEL, 0, FUNKE, 14) > -15.0, "Funke an der Melodie")
+	check(await farthest_alone(LEVEL, 0, EIS, 14) > -15.0, "Eiswürfel an der Melodie")
+	check(await farthest_alone(LEVEL, 2, FUNKE, 14) > -43.0, "Funke an den Reglern")
+	check(await farthest_alone(LEVEL, 2, EIS, 20) > -43.0, "Eiswürfel an den Reglern")

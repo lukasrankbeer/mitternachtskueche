@@ -41,8 +41,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var smooth := 1.0 - exp(-6.0 * delta)
-	focus = focus.lerp(_middle(), smooth)
-	_distance = lerpf(_distance, distance_for(_gap()), smooth)
+	var frame := _frame()
+	focus = focus.lerp(frame.at, smooth)
+	_distance = lerpf(_distance, frame.distance, smooth)
 	_shaking = move_toward(_shaking, 0.0, 1.6 * delta)
 	_apply()
 	Mood.lens(self, _distance + extra_distance + 9.0)
@@ -53,9 +54,39 @@ func _physics_process(delta: float) -> void:
 func snap() -> void:
 	if players.is_empty():
 		return
-	focus = _middle()
-	_distance = distance_for(_gap())
+	var frame := _frame()
+	focus = frame.at
+	_distance = frame.distance
 	_apply()
+
+
+## Wohin die Kamera schaut und von wie weit weg. In einem Rätselraum gehören Tür und Anzeige mit ins Bild.
+func _frame() -> Dictionary:
+	var shown := Riddle.points_to_show(self)
+	if shown.is_empty():
+		return {"at": _middle(), "distance": distance_for(_gap())}
+	for p in _standing():
+		shown.append_array([p.global_position, p.global_position + Vector3.UP])
+	var up := global_basis.y
+	var heights := shown.map(func(at: Vector3) -> float: return at.dot(up))
+	var at := _middle()
+	at.z += ((heights.min() + heights.max()) / 2.0 - at.dot(up)) / up.z
+	var distance := distance_for(_gap())
+	while distance < FAR_DISTANCE + 6.0:
+		# Vorn wirkt größer als hinten: erst die Höhe ausprobieren, dann weiter weg.
+		for shift: float in [0.0, 0.8, 1.6, 2.4, -0.8, -1.6]:
+			var moved := at + Vector3(0, 0, shift)
+			if shown.all(_fits.bind(moved, distance)):
+				return {"at": moved, "distance": distance}
+		distance += 0.5
+	return {"at": at, "distance": distance}
+
+
+func _fits(point: Vector3, at: Vector3, distance: float) -> bool:
+	var seen := global_basis.inverse() * (point - at)
+	var half := tan(deg_to_rad(fov / 2.0)) * (distance + extra_distance - seen.z)
+	var height := seen.y + TIP_SHARE * (distance + extra_distance) * tan(deg_to_rad(fov / 2.0))
+	return height < half * 0.94 and height > -half * (1.0 - 2.0 * TIP_SHARE - 0.1) and absf(seen.x) < half * 1.7
 
 
 ## Streicht den Teil des Laufwunsches, der die Figuren zu weit trennen würde.

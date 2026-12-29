@@ -50,6 +50,8 @@ class L:
         y=next(f[2] for f in s.floors if f[0]>=z>=f[1]); s.hz.append((script,z)); return s.node(f'{script.capitalize()}{len(s.hz)}','Node3D','World',position=n3(x,y,z),script=f'ExtResource("{script}")',every=float(every),shift=float(shift),**p)
     def duck(s,x,z,turn):
         y=next(f[2] for f in s.floors if f[0]>=z>=f[1]); return s.node('Ente','Node3D','World',True,position=n3(x,y,z),rotation_degrees=n3(0,turn,0),script='ExtResource("duck")')
+    def riddle(s,script,name,z,length,**p):  # Rätselraum: Tür bei z, der Raum liegt davor
+        y=next(f[2] for f in s.floors if f[0]>=z>f[1]); return s.node(name,'Node3D','World',True,position=n3(0,y,z),script=f'ExtResource("{script}")',length=float(length),**p)
     def cp(s,y,z): s.cps.append((y,z))
     def write(s):
         end=min(b for a,b,y in s.floors); L=2-end; mid=(2+end)/2; h=s.w/2
@@ -62,7 +64,7 @@ class L:
         assert len(s.stars)==10,(s.name,len(s.stars))
         ext=src[:src.index('[sub_resource')]
         ext=ext.replace('res://scripts/world/test_room.gd',f'res://scripts/levels/{getattr(s,"script",s.name)}.gd')
-        extra=[('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet'),('duck','fun/duck')]
+        extra=[('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet'),('duck','fun/duck'),('window','riddles/frost_window'),('song','riddles/glass_song'),('sponges','riddles/sponge_scale'),('kettle','riddles/kettle'),('dials','riddles/twin_dials'),('watch','riddles/cat_watch')]
         ext=ext.rstrip()+'\n'+''.join(f'[ext_resource type="Script" path="res://scripts/{p}.gd" id="{i}"]\n' for i,p in extra if Path(f'game/scripts/{p}.gd').exists())+'\n'
         subs=src[src.index('[sub_resource'):src.index('[node name="TestRoom"')].replace('Color(0.66, 0.54, 0.82, 1)',f'Color({s.ambient}, 1)').replace('size = Vector3(13.6, 0.04, 3)',f'size = Vector3({s.w-.4}, 0.04, 3)')
         head=f'[node name="Level" type="Node3D"]\nprocess_mode = 3\nscript = ExtResource("room")\ntitle = "{s.title}"\nsong = "{s.song}"\n\n[node name="World" type="Node3D" parent="."]\nprocess_mode = 1\n\n[node name="Blocks" type="Node3D" parent="World"]\n\n'
@@ -85,23 +87,22 @@ def zuckerdose():
     l=L('zuckerdose','1  Zuckerdose'); l.hold=12
     l.ground=HOLZ; l.tone='0.47, 0.32, 0.45'
     l.floor(2,-8,0); l.floor(-8,-10,1,color=SUGAR); l.floor(-10,-14,2)
-    l.pool('Puddle',-14,-23,2); l.floor(-23,-26,2); l.hot('Saucer',-26,-35,2); l.floor(-35,-47,2); l.floor(-47,-58,5.2)
+    l.pool('Puddle',-14,-23,2); l.floor(-23,-47,2); l.riddle('window','Fensterbotschaft',-35,11); l.floor(-47,-58,5.2)
     l.block('Tin',0,3.6,-41,2,1.6,2,'0.435, 0.525, 0.788',KERAMIK,parent='World',script='heavy',uniq=True,travel=n3(0,0,-5))
     l.cp(0,0); l.cp(2,-12); l.cp(2,-37); l.goal=(5.2,-55)
     if DECO:
         deco(l,'Fenster',WINDOW,-12,8,-14,3.2,90); deco(l,'Zuckerdose',BOWL,-11.2,0,-36,2.6); deco(l,'Tasse',CUP,-11,0,-2,2.4); deco(l,'Wuerfel',CUBES,5.4,5.2,-50,1); deco(l,'Loeffel',SPOON,9.5,-1,-28,2.4,10); deco(l,'Regal',SHELF,-13,10,-48,3,90)
     l.extra('Zuckerwuerfel',5.6,-3,1.4,1,1.4); l.extra('Zuckerwuerfel',5.6,-4.4,1.4,2,1.4); l.extra('Buch',-5,-2.5,3,.6,2.2); l.extra('Untersetzer',5,-37.6,2.6,.5,2.6); l.extra('Dose',-5.6,-38,1.6,1,1.6)
-    l.star(5.6,-4.4,2).star(-5,-2.5,.6).star(-6,-12).star(6,-12.6).star(5.4,-18.5).star(-6,-24.6).star(-5.4,-30.5).star(5,-37.6,.5).star(-5.6,-38,1).star(6,-55)
+    l.star(5.6,-4.4,2).star(-5,-2.5,.6).star(-6,-12).star(6,-12.6).star(5.4,-18.5).star(-6,-24.6).star(5.8,-26).star(5,-37.6,.5).star(-5.6,-38,1).star(6,-55)
     l.duck(-6.2,1.3,30)
     l.write()
 def glas():
     l=L('glas','2  Übergelaufenes Glas',ambient='0.5, 0.58, 0.9'); l.hold=10
     l.ground=STEIN; l.tone='0.36, 0.42, 0.6'
-    l.floor(2,-6,0); l.pool('Puddle',-6,-15,0); l.floor(-15,-20,0); l.floor(-20,-23,0,True); l.floors.pop()
+    l.floor(2,-20,0); l.riddle('song','Melodie',-15,13); l.floor(-20,-23,0,True); l.floors.pop()
     l.block('StufenGrund',2,0,-21.5,2,2.2,3); l.thing('SteamPool',0,-3,0,-21.5,8,.4,3); l.block('Vorsprung',5,3,-21.5,4,4,3,l.tone,l.ground)
     l.group('Steps'); l.step('Stufe1',2,-20.63,1,1.96,1.24); l.step('Stufe2',2,-22.13,2,1.96,1.74)
-    l.floor(-23,-34,3); l.plate('StepPlate',0,3,-25)
-    l.pool('Canal',-34,-43,3); l.floor(-43,-51,3); l.plate('NearPlate',0,3,-47.6)
+    l.floor(-23,-51,3); l.plate('StepPlate',0,3,-25); l.riddle('dials','Doppelregler',-43,9); l.plate('NearPlate',0,3,-47.6)
     l.block('Gate',0,6,-50.5,14,3,.5,'0.357, 0.263, 0.518',parent='World',script='door',uniq=True)
     l.pool('LastPool',-51,-60,3); l.floor(-60,-82,3); l.plate('FarPlate',0,3,-60.9)
     for row,z in enumerate((-66.5,-70.5,-74.5)):  # Der Wasserhahn tropft
@@ -110,7 +111,7 @@ def glas():
     if DECO:
         deco(l,'Glas',GLASS,-11,0,-10,3); deco(l,'Fenster',WINDOW,-12,10,-34,3.4,90); deco(l,'Tasse',CUP,-11,0,-50,3,40); deco(l,'Krug',JAR,-11.5,0,-24,2.8)
     l.extra('Untersetzer',-5,-2,2.8,.5,2.8); l.extra('Brett',5.2,-1.6,3,.5,2); l.extra('Schachtel',5.4,-28,2.2,1,1.6); l.extra('Schachtel',5.4,-29.6,2.2,2,1.6); l.extra('Dose',-5.6,-31,1.5,1,1.5); l.extra('Zuckerwuerfel',-5.5,-64.5,1.4,1,1.4)
-    l.star(-5,-2,.5).star(5.2,-1.6,.5).star(-5.5,-10.5).star(-5.8,-17).star(5,-21.5,3).star(5.4,-29.6,2).star(-5.6,-31,1).star(5.6,-38.5).star(5.5,-72.5).star(-5.5,-64.5,1)
+    l.star(-5,-2,.5).star(5.2,-1.6,.5).star(-6,-7).star(-5.8,-17).star(5,-21.5,3).star(5.4,-29.6,2).star(-5.6,-31,1).star(5.6,-38.5).star(5.5,-72.5).star(-5.5,-64.5,1)
     l.duck(-6.2,-81.2,40)
     l.write()
 def butterdose():
@@ -118,8 +119,7 @@ def butterdose():
     l.ground=HOLZ; l.tone='0.56, 0.36, 0.36'
     l.floor(2,-7,0); l.thing('Butter',1,0,0,-6,2,.9,1.5,flow_offset=n3(0,0,-4.25),flow_size=n3(6,.5,6.5)); l.gapwall(-7,-13.5,0)
     l.floor(-13.5,-27,0); l.thing('Cheese',1,-1.8,0,-23.4,2,3,2,cheese='true',flow_offset=n3(3,1.6,-2.4),flow_size=n3(3.4,1.6,2.4))
-    l.floor(-27,-34,3.4); l.thing('Soft1',1,0,3.4,-33,2,.9,1.5,flow_offset=n3(0,0,-6),flow_size=n3(6,.5,10),remelt_time=5.0); l.gapwall(-34,-44,3.4)
-    l.floor(-44,-50,3.4); l.thing('Soft2',1,0,3.4,-49,2,.9,1.5,flow_offset=n3(0,0,-6),flow_size=n3(6,.5,10),remelt_time=4.0); l.gapwall(-50,-60,3.4)
+    l.floor(-27,-50,3.4); l.riddle('kettle','Schokolade',-44,11); l.thing('Soft2',1,0,3.4,-49,2,.9,1.5,flow_offset=n3(0,0,-6),flow_size=n3(6,.5,10),remelt_time=4.0); l.gapwall(-50,-60,3.4)
     l.floor(-60,-85,3.4)
     l.hazard('roller',0,-69,7.4,0,nut='true'); l.hazard('roller',0,-73.5,6.4,1.5,nut='true'); l.hazard('roller',0,-78,5.6,3,nut='true')
     l.cp(0,0); l.cp(0,-16); l.cp(3.4,-30); l.cp(3.4,-46.5); l.cp(3.4,-62.5); l.goal=(3.4,-82)
@@ -133,27 +133,26 @@ def butterdose():
 def popcorn():
     l=L('popcorn','4  Popcornschüssel',ambient='0.72, 0.52, 0.8'); l.hold=7.5
     l.ground=HOLZ; l.tone='0.46, 0.3, 0.5'
-    l.floor(2,-12,0); l.floor(-12,-18,3.2); l.hot('Tray',-18,-27,3.2); l.floor(-27,-32,3.2)
-    l.floor(-32,-38,6.4); l.pool('Spill',-38,-47,6.4); l.floor(-47,-52,6.4); l.gapwall(-52,-57,6.4); l.floor(-57,-68,8.2)
-    l.pool('Bad1',-68,-77,8.2); l.hot('Bad2',-77,-86,8.2); l.floor(-86,-99,8.2)  # Wechselbad ohne Land dazwischen
+    l.floor(2,-12,0); l.floor(-12,-32,3.2); l.riddle('sponges','Schwammwaage',-27,11)
+    l.floor(-32,-38,6.4); l.pool('Spill',-38,-47,6.4); l.floor(-47,-52,6.4); l.gapwall(-52,-57,6.4); l.floor(-57,-99,8.2); l.riddle('watch','Katzenwache',-82,10)
     l.hazard('roller',0,-90,5.2); l.hazard('roller',0,-94,4.8,1.2)
     l.group('Corns'); l.corn('Mais1',-1.5,0,-3); l.corn('Mais2',-1.5,3.2,-15); l.corn('Mais3',-1.5,6.4,-35.5)
     l.cp(0,0); l.cp(3.2,-14.5); l.cp(6.4,-34.5); l.cp(8.2,-63); l.goal=(8.2,-96.5)
     if DECO:
         deco(l,'Schuessel',BOWL,-12,0,-6,3.4,0,'0.788, 0.314, 0.42'); deco(l,'Fenster',WINDOW,-12,12,-26,3.4,90); deco(l,'Topf',PAN,-12.5,2,-46,3); deco(l,'Krug',JAR,-11.4,4,-60,2.6)
     l.extra('Dose',5.6,-1,1.5,1,1.5); l.extra('Dose',5.6,-2.5,1.5,2,1.5); l.extra('Brett',-5.4,-4.6,2.4,.5,3); l.extra('Untersetzer',5.2,-34,2.6,.5,2.6); l.extra('Knaecke',-5.4,-34,2.2,.4,2.2); l.extra('Schachtel',5.4,-60,2.2,1,1.6)
-    l.star(5.6,-2.5,2).star(-5.4,-4.6,.5).star(6,-9).star(-6,-14).star(5.6,-16).star(-5.4,-22.5).star(5.2,-34,.5).star(5.5,-42.5).star(5.6,-81.5).star(5.4,-60,1)
+    l.star(5.6,-2.5,2).star(-5.4,-4.6,.5).star(6,-9).star(-6,-14).star(5.6,-16).star(-6,-24.8).star(5.2,-34,.5).star(5.5,-42.5).star(5.6,-65.5).star(5.4,-60,1)
     l.duck(6.2,-31.3,-50)
     l.write()
 def herdkante():
     l=L('herdkante','5  Herdkante',song='flucht',ambient='0.8, 0.5, 0.62',moon='0.95, 0.72, 0.75'); l.hold=7
     l.ground=METALL; l.tone='0.42, 0.38, 0.5'
     l.group('Pools'); l.group('Burners'); l.group('Glasses')
-    l.floor(2,-10,0); l.pool('Pfuetze1',-10,-19,0,'World/Pools',False); l.floor(-19,-23,0); l.hot('Platte1',-23,-32,0,'World/Burners',False); l.floor(-32,-44,0)
+    l.floor(2,-10,0); l.pool('Pfuetze1',-10,-19,0,'World/Pools',False); l.floor(-19,-57,0); l.riddle('dials','Doppelregler1',-32,9,hurry='true'); l.riddle('kettle','Teekessel',-53,9,boiling='true',hurry='true',steps='Array[int]([60])')
     l.thing('Glas1',4,0,0,-37,14,3,.6,'World/Glasses',False)
-    l.hot('Platte2',-44,-53,0,'World/Burners',False); l.floor(-53,-57,0); l.pool('Pfuetze2',-57,-66,0,'World/Pools',False); l.floor(-66,-70,0); l.floor(-70,-90,1)
+    l.pool('Pfuetze2',-57,-66,0,'World/Pools',False); l.floor(-66,-70,0); l.floor(-70,-90,1)
     for i,x in enumerate((-5,-2.5,0,2.5,5)): l.hazard('jet',x,-81,3.0,(i%2)*1.5)
-    l.pool('Pfuetze3',-90,-99,1,'World/Pools',False); l.hot('Platte3',-99,-108,1,'World/Burners',False); l.pool('Pfuetze4',-108,-117,1,'World/Pools',False); l.floor(-117,-129,1)
+    l.pool('Pfuetze3',-90,-99,1,'World/Pools',False); l.hot('Platte3',-99,-108,1,'World/Burners',False); l.floor(-108,-129,1); l.riddle('dials','Doppelregler2',-117,9,swapped='true',hurry='true')
     l.thing('Glas2',4,0,1,-76,14,3,.6,'World/Glasses',False)
     l.node('Front','Node3D','World',True,script='ExtResource("front")',position=n3(0,0,11))
     l.cp(0,0); l.cp(0,-40); l.cp(1,-87); l.goal=(1,-126)

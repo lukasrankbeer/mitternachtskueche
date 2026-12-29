@@ -40,6 +40,7 @@ var _rest := 0.0
 var _dream: Node3D
 var asleep := false
 var _wade := 0.0
+var _finery: Finery
 
 @onready var player: Player = get_parent()
 
@@ -61,6 +62,7 @@ func _ready() -> void:
 	_light.shadow_enabled = true
 	_light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	add_child(_light)
+	grow()
 	dress()
 	_build_life()
 	_emitter = Efx.make(self, EFFECTS[player.kind])
@@ -75,7 +77,7 @@ func _process(delta: float) -> void:
 	_call.visible = _call_left > 0.0
 	var weak := clampf(player.danger.exposure / Danger.LIMIT, 0.0, 1.0)
 	var power := 1.0 if mood == Mood.POWER else 0.0
-	_light.light_energy = lerpf(_light.light_energy, lerpf(1.7, 0.25, weak) + power * 1.3, 8.0 * delta)
+	_light.light_energy = lerpf(_light.light_energy, lerpf(1.6 + _finery.level * 0.12, 0.25, weak) + power * 1.3, 8.0 * delta)
 	if _flame != null:
 		_flame.set_shader_parameter("dim", weak)
 		_flame.set_shader_parameter("strength", 1.0 + power)
@@ -156,7 +158,7 @@ func _bounce(delta: float) -> void:
 	var weak := clampf(player.danger.exposure / Danger.LIMIT, 0.0, 1.0)
 	var tall := (1.0 - _squash + stretch) * (1.0 - weak * 0.4) * (1.12 if mood == Mood.POWER else 1.0)
 	var wide := (1.0 + _squash * 0.5 - stretch * 0.5) * (1.0 - weak * 0.12)
-	_body.scale = _body.scale.lerp(Vector3(wide, tall, wide), minf(20.0 * delta, 1.0))
+	_body.scale = _body.scale.lerp(Vector3(wide, tall, wide) * _finery.size(), minf(20.0 * delta, 1.0))
 	_body.position.y = hop * 0.12
 	# In die Kurve legen und beim Laufen nach vorn neigen
 	var ahead := player.velocity.slide(Vector3.UP) / Player.SPEED
@@ -180,6 +182,15 @@ func _build_life() -> void:
 		(part as GeometryInstance3D).layers = 2
 	for part in player.get_node("Shadow").get_children() + [player.get_node("Shadow")]:
 		(part as GeometryInstance3D).layers = 2
+
+
+## Zieht an, was zur jetzigen Stufe gehört.
+func grow() -> void:
+	if _finery != null:
+		_finery.queue_free()
+	_finery = Finery.make(player.kind, Growth.level(), _flame if player.kind == Player.Kind.FUNKE else _ice)
+	_body.add_child(_finery)
+	_light.omni_range = 6.0 + _finery.level * 0.5
 
 
 ## Setzt den gewählten Hut auf.
@@ -234,6 +245,7 @@ func _splash(delta: float) -> void:
 
 
 func _live(delta: float) -> void:
+	_finery.show_shield(player.has_shield())
 	_splash(delta)
 	_doze(delta)
 	_blink -= delta

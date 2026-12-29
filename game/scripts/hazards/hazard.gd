@@ -32,8 +32,9 @@ func _physics_process(delta: float) -> void:
 		_beat()
 	for p: Player in get_tree().get_nodes_in_group("players"):
 		if not p.fallen and p.can_act and p.guarded <= 0.0 and hits(p.global_position, p.kind) and not _shielded():
-			p.guarded = GUARD
-			_strike(p)
+			if not p.blocks_hit():
+				p.guarded = GUARD
+				_strike(p)
 
 
 func reset() -> void:

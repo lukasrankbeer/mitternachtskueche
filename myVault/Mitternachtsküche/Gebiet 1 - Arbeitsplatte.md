@@ -20,6 +20,8 @@ Schlichte Blöcke ohne fertige Grafik. Er prüft Laufen, Springen, Hochziehen, b
 | 4 | Popcornschüssel | Popcornmais | Eiswürfel trägt Mais an die richtige Stelle, Funke schleudert damit beide hoch |
 | 5 | Herdkante | Glühende Flächen, Glas | **Flucht:** Die Platte heizt auf, Funke saugt den Weg frei, zusammen zersprengt ihr ein Glas |
 
+Seit dem 29.12.2026 ersetzen [[Spielmechanik#Rätselräume|Rätselräume]] die meisten Becken und heißen Platten: Fensterbotschaft (1), Gläsermelodie und Doppelregler (2), Schokolade temperieren (3), Schwammwaage und Katzenwache (4), Doppelregler und Teekessel auf der Flucht (5).
+
 Jeder Abschnitt beginnt mit einem Kontrollpunkt und hat weitere vor jedem neuen Teil. Ab Abschnitt 2 folgt am Ende ein Stück mit Gefahren, siehe [[Spielmechanik#Gefahren]].
 
 ## Boss: Der Toaster

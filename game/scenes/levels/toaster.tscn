@@ -23,6 +23,12 @@
 [ext_resource type="Script" path="res://scripts/hazards/roller.gd" id="roller"]
 [ext_resource type="Script" path="res://scripts/hazards/gas_jet.gd" id="jet"]
 [ext_resource type="Script" path="res://scripts/fun/duck.gd" id="duck"]
+[ext_resource type="Script" path="res://scripts/riddles/frost_window.gd" id="window"]
+[ext_resource type="Script" path="res://scripts/riddles/glass_song.gd" id="song"]
+[ext_resource type="Script" path="res://scripts/riddles/sponge_scale.gd" id="sponges"]
+[ext_resource type="Script" path="res://scripts/riddles/kettle.gd" id="kettle"]
+[ext_resource type="Script" path="res://scripts/riddles/twin_dials.gd" id="dials"]
+[ext_resource type="Script" path="res://scripts/riddles/cat_watch.gd" id="watch"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1

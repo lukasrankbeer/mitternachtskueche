@@ -22,8 +22,9 @@ func play_from(point: int) -> void:
 		for kind: int in [FUNKE, EIS]:
 			check(await hop_to(kind, 1.2, -26, 1.5), "auf die Stufe")
 			check(await hop_to(kind, -1 + kind * 2, -29.5, 3.3), "nach oben")
-	var parts := [[room.soft_1, -31.2, -33.2, -45.5], [room.soft_2, -47.2, -49.2, -61.5]]
-	for part: Array in parts.slice(maxi(point - 2, 0)):
+	if point <= 2:
+		check(await solve(room.chocolate), "Schokolade")
+	for part: Array in [[room.soft_2, -47.2, -49.2, -61.5]] if point <= 3 else []:
 		check(await go({FUNKE: Vector2(0, part[1]), EIS: Vector2(1.6, part[2])}), "zur weichen Butter")
 		check(await use_power(FUNKE, part[0], S.MELTED), "schmilzt")
 		check(await go({FUNKE: Vector2(-1.6, part[2])}), "zur Kante")
@@ -40,4 +41,4 @@ func test_not_alone() -> void:
 	for kind: int in [FUNKE, EIS]:
 		check(await farthest_alone(LEVEL, 0, kind, 10) > -13.0, "nicht über die Lücke")
 		check(await farthest_alone(LEVEL, 1, kind, 10) > -27.0, "nicht hinauf")
-		check(await farthest_alone(LEVEL, 2, kind, 10) > -44.0, "nicht über weiche Butter")
+		check(await farthest_alone(LEVEL, 2, kind, 10) > -44.0, "nicht an der Schokolade vorbei")

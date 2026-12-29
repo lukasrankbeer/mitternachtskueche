@@ -13,10 +13,18 @@ const S := Reaction.State
 @export var title := ""
 @export var song := "nacht"
 
+## So lange ohne Fortschritt, dann sagt der Hinweis, wie es geht. Vorher steht nur da, was zu sehen ist.
+var help_after := 18.0
+## Was es zu sehen gibt: [bis z, Text für Funke, Text für Eiswürfel]. Leer: Hier wird gleich alles erklärt.
+var sights: Array = []
 var checkpoint := 0
+var _stuck := 0.0
+var _way := 0.0
+var _helping := false
 var _done_age := -1.0
 var stars: Array[Node] = []
 var _star_count: StarCount
+var _growth_bar: GrowthBar
 ## Wann wer zuletzt gerufen hat, für das Einschlagen.
 var _called: Array[float] = [-9.0, -9.0]
 var _effects: Array[Resource] = []
@@ -50,6 +58,7 @@ func _ready() -> void:
 	_make_pretty()
 	_lay_out_stars()
 	_set_up_duck()
+	_set_up_growth()
 	add_to_group("ears")
 	go_to_checkpoint(mini(Game.start_point, _spots.size() - 1) if _is_current() else 0)
 	_show_title()
@@ -75,13 +84,14 @@ func _process(_delta: float) -> void:
 		pause_menu.choose(&"resume")
 	else:
 		_release_inputs()
-		pause_menu.open()
+		pause_menu.open(Growth.summary())
 
 
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	_rules(delta)
+	_watch_progress(delta)
 	while checkpoint + 1 < _spots.size() and _both_stand_past(_spots[checkpoint + 1].position.z + CHECKPOINT_AHEAD):
 		checkpoint += 1
 		session.set_checkpoint(_spots[checkpoint].global_position)
@@ -98,9 +108,47 @@ func _physics_process(delta: float) -> void:
 		if not stars.is_empty():
 			_done_label.text += "\nSternenzucker %d von %d" % [stars_taken(), stars.size()]
 		_done_label.show()
+		earn("abschnitt", Growth.LEVEL)
 		Sfx.play("geschafft")
 		_celebrate()
 		finished.emit()
+
+
+## Kommen beide zusammen voran, brauchen sie keine Hilfe. Gegebene Hilfe bleibt ein Stück lang stehen.
+func _watch_progress(delta: float) -> void:
+	var way := session.players[0].position.z + session.players[1].position.z
+	if way < _way - (8.0 if _helping else 2.0):
+		_forget_help()
+	_stuck += delta
+	if not _helping and _stuck >= help_after:
+		_helping = true
+		if help_after > 0.0:
+			Sfx.play("hinweis", -6.0)
+
+
+func _forget_help() -> void:
+	_way = session.players[0].position.z + session.players[1].position.z
+	_stuck = 0.0
+	_helping = false
+
+
+## Der Hinweis, wie er jetzt schon verraten werden darf.
+func shown_tip(p: Player, partner: Player, power: String) -> String:
+	var text := tip(p, partner, power)
+	var seen := sight(p).replace("{kraft}", power)
+	if text == "" or seen == "" or help_after <= 0.0:
+		return text
+	# Was eilt, steht immer sofort da.
+	if ["Schnell", "Plopp", "Los,"].any(func(word: String) -> bool: return text.begins_with(word)):
+		return text
+	return "Hinweis:  " + text if _helping else seen
+
+
+func sight(p: Player) -> String:
+	for part: Array in sights:
+		if p.position.z > part[0]:
+			return part[1 + p.kind]
+	return ""
 
 
 func _celebrate() -> void:
@@ -115,6 +163,7 @@ func go_to_checkpoint(number: int) -> void:
 	_done_label.hide()
 	session.set_checkpoint(_spots[number].global_position)
 	session.restart()
+	_forget_help()
 	_on_checkpoint()
 
 
@@ -217,7 +266,9 @@ func _lay_out_stars() -> void:
 func _on_star(number: int) -> void:
 	_star_count.show_count(stars_taken(), stars.size(), true)
 	if _is_current():
+		var before := Growth.level()
 		Game.store_star(Game.current, number)
+		_grow(before)
 		var hat := Hats.earned(Game.all_stars())
 		if hat != Hats.Kind.NONE:
 			Hats.wear(hat)
@@ -225,6 +276,46 @@ func _on_star(number: int) -> void:
 			for p in session.players:
 				p.figure.call_out("Neuer Hut!")
 				Efx.burst(p, "konfetti", p.global_position)
+
+
+func _set_up_growth() -> void:
+	if not has_node("%Stars"):
+		return
+	_growth_bar = GrowthBar.new()
+	$Hud.add_child(_growth_bar)
+	_growth_bar.refresh()
+	for riddle: Riddle in get_tree().get_nodes_in_group("riddles"):
+		if is_ancestor_of(riddle):
+			riddle.solved_now.connect(func() -> void: earn(riddle.name, Growth.RIDDLE))
+
+
+## Sternenstaub für eine Leistung in diesem Abschnitt.
+func earn(what: String, dust: int) -> void:
+	if not _is_current() or Game.current == Game.PRACTICE:
+		return
+	var before := Growth.level()
+	Growth.earn("%s_%s" % [Game.LEVELS[Game.current], what], dust)
+	_grow(before)
+
+
+func _grow(before: int) -> void:
+	if _growth_bar == null:
+		return
+	_growth_bar.refresh()
+	if Growth.level() > before:
+		celebrate_growth()
+
+
+func celebrate_growth() -> void:
+	_growth_bar.refresh()
+	_growth_bar.announce(Growth.level())
+	Sfx.play("stufe")
+	for p in session.players:
+		p.figure.grow()
+		p.figure.dress()
+		p.launch(0.7)
+		Efx.burst(p, "rettung", p.global_position, 1.4)
+		Efx.burst(p, "stern", p.global_position + Vector3.UP * 0.6, 1.4)
 
 
 func _set_up_duck() -> void:
@@ -235,6 +326,7 @@ func _set_up_duck() -> void:
 	duck.found.connect(func() -> void:
 		if _is_current():
 			Game.store_duck(Game.current)
+			earn("ente", Growth.DUCK)
 		var words := "Quak!  Ente %d von %d" % [maxi(Game.all_ducks(), 1), Game.LEVELS.size()]
 		_star_count.shout(words))
 

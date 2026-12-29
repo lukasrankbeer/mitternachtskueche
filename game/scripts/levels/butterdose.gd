@@ -1,10 +1,20 @@
 extends Level
-## Abschnitt 3: aus Butter und Käse eigene Wege bauen.
+## Abschnitt 3: aus Butter und Käse eigene Wege bauen, dazwischen Schokolade temperieren.
 
 @onready var butter: Thing = %Butter
 @onready var cheese: Thing = %Cheese
-@onready var soft_1: Thing = %Soft1
+@onready var chocolate: Kettle = %Schokolade
 @onready var soft_2: Thing = %Soft2
+
+
+func _ready() -> void:
+	super()
+	sights = [
+		[-13.5, "Eine Lücke, zu weit zum Springen. Und ein großes Stück Butter.", "Eine Lücke, zu weit zum Springen. Und ein großes Stück Butter."],
+		[-27.0, "Zu hoch. Der Käse steht da nicht ohne Grund.", "Zu hoch. Der Käse steht da nicht ohne Grund."],
+		[-44.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-60.0, "Diese Butter sieht viel weicher aus als die erste.", "Diese Butter sieht viel weicher aus als die erste."],
+	]
 
 
 func tip(p: Player, partner: Player, power: String) -> String:
@@ -14,7 +24,7 @@ func tip(p: Player, partner: Player, power: String) -> String:
 	if p.position.y < 3.0:
 		return _build(cheese, p, power, "Käse", "Pfütze aus Käse", "Eine Stufe! Spring hinauf und dann nach oben.")
 	if z > -44.0:
-		return _soft(soft_1, p, partner, power, -44.0)
+		return "Die Tür ist offen, weiter!" if chocolate.solved else "Wartet aufeinander, hier braucht es euch beide."
 	if z > -60.0:
 		return _soft(soft_2, p, partner, power, -60.0)
 	if partner.position.z > -60.0:

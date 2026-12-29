@@ -1,9 +1,19 @@
 extends Level
-## Abschnitt 1: laufen, klettern, helfen, zusammen schieben.
+## Abschnitt 1: laufen, klettern, helfen, die Botschaft am Fenster lesen, zusammen schieben.
 
 @onready var puddle: Thing = %Puddle
-@onready var saucer: Thing = %Saucer
+@onready var window: FrostWindow = %Fensterbotschaft
 @onready var tin: Heavy = %Tin
+
+
+func _ready() -> void:
+	super()
+	sights = [
+		[-9.8, "", ""],
+		[-23.0, "Wasser! Das löscht dich. Deine Kraft: {kraft}.", "Wasser macht dir nichts aus, aber Funke. Deine Kraft: {kraft}."],
+		[-35.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-47.0, "Die Kante ist hoch. Die Zuckerdose sieht schwer aus.", "Die Kante ist hoch. Die Zuckerdose sieht schwer aus."],
+	]
 
 
 func tip(p: Player, partner: Player, power: String) -> String:
@@ -21,10 +31,7 @@ func tip(p: Player, partner: Player, power: String) -> String:
 		return "Warte kurz, Eiswürfel holt dich gleich nach." if partner.kind == Player.Kind.EIS \
 			else "Funke kommt nicht nach. Schau zum Wasser und halte %s." % power
 	if z > -35.0:
-		if saucer.reaction.state == S.COOLED:
-			return "Schnell rüber, die Untertasse wird gleich wieder heiß!"
-		return "Eiswürfel kann nicht über die heiße Untertasse. Stell dich davor und halte %s." % power if funke \
-			else "Die heiße Untertasse schmilzt dich. Funke kann die Hitze aufsaugen."
+		return "Die Tür ist offen, weiter!" if window.solved else "Wartet aufeinander, hier braucht es euch beide."
 	if p.position.y > 5.0:
 		return "Weiter, zusammen ins Mondlicht!"
 	if not tin.is_done():

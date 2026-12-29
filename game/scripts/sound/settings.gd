@@ -4,6 +4,8 @@ extends RefCounted
 
 static var path := "user://spielstand.cfg"
 static var _file: ConfigFile
+## Steigt bei jeder Änderung, damit Abgeleitetes neu gerechnet wird.
+static var version := 0
 
 
 static func value(section: String, key: String, fallback: Variant) -> Variant:
@@ -11,11 +13,17 @@ static func value(section: String, key: String, fallback: Variant) -> Variant:
 
 
 static func store(section: String, key: String, new_value: Variant) -> void:
+	version += 1
 	_open().set_value(section, key, new_value)
 	_file.save(path)
 
 
+static func keys(section: String) -> PackedStringArray:
+	return _open().get_section_keys(section) if _open().has_section(section) else PackedStringArray()
+
+
 static func erase(section: String) -> void:
+	version += 1
 	if _open().has_section(section):
 		_file.erase_section(section)
 		_file.save(path)
@@ -23,6 +31,7 @@ static func erase(section: String) -> void:
 
 ## Für Tests: ein eigener, leerer Spielstand.
 static func use_file(new_path: String) -> void:
+	version += 1
 	path = new_path
 	_file = ConfigFile.new()
 

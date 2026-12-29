@@ -85,6 +85,14 @@ def effects():
     do('schnurren', 1.8, *[N(i * .042, .036, .5 + .3 * math.sin(i * .3), .12, 3, seed=i) for i in range(42)], T(0, 52, 1.75, .5, parts=SOFT, attack=.2, decay=1))
     do('klatsch', .5, N(0, .07, 1, .8, 6), *[T(.03 + i * .06, f, .35, .3, parts=BELL) for i, f in enumerate((1047, 1568))])
     do('tor', 1.2, *[T(i * .1, f, .5, .4, parts=BUZZ, decay=3) for i, f in enumerate((523, 523, 659, 784))], N(0, 1.1, .25, .5, 2, .1, high=.2))
+    for i, f in enumerate((523, 587, 659, 784, 880)): do(f'ton{i + 1}', .9, T(0, f, .85, .6, parts=BELL, decay=5))
+    do('falsch', .5, T(0, 220, .22, .6, 196, parts=BUZZ, decay=2), T(.2, 175, .28, .6, 150, parts=BUZZ, decay=2))
+    do('hinweis', .7, *[T(i * .09, f, .4, .3, parts=BELL, decay=5) for i, f in enumerate((988, 1319))])
+    do('raetsel', 1.3, *[T(i * .08, f, .8, .35, parts=BELL) for i, f in enumerate((523, 659, 784, 1047, 1319))], T(.4, 262, .8, .3, parts=SOFT))
+    do('stufe', 1.8, *[T(i * .11, f, .9, .32, parts=SOFT, decay=3) for i, f in enumerate((392, 523, 659, 784, 1047))], *[T(.6 + i * .05, f, .9, .2, parts=BELL) for i, f in enumerate((1568, 2093, 2637))])
+    do('schild', .5, T(0, 1200, .4, .4, 700, parts=BELL), N(0, .15, .4, .7, 6))
+    do('miau', .6, T(0, 520, .2, .5, 820, parts=BUZZ, attack=.05, decay=1), T(.2, 820, .36, .5, 430, parts=BUZZ, decay=2))
+    do('fauchen', .7, N(0, .65, .9, .7, 3, .06, high=.25))
     do('schnarchen', 1.3, N(0, .6, .5, .1, 1.5, .25), T(.7, 700, .5, .25, 420, parts=SOFT, attack=.1, decay=2))
 
 A = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'H': 11}

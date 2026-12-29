@@ -5,6 +5,7 @@ extends TestCase
 const FUNKE := 0
 const EIS := 1
 const S := Reaction.State
+const CALL := JOY_BUTTON_Y
 
 var room: Level
 ## Spielt im laufenden Spiel weiter, statt den Abschnitt selbst zu laden.
@@ -204,3 +205,132 @@ func is_finished() -> bool:
 func farthest_alone(title: String, checkpoint: int, kind: int, seconds: float) -> float:
 	await reopen(title, checkpoint)
 	return await force_ahead(kind, seconds)
+
+
+## Löst einen Rätselraum so, wie zwei Menschen es täten, und wartet auf die Tür.
+func solve(riddle: Riddle) -> bool:
+	var z := riddle.global_position.z
+	if riddle is FrostWindow:
+		await _solve_window(riddle, z)
+	elif riddle is GlassSong:
+		await _solve_song(riddle, z)
+	elif riddle is SpongeScale:
+		await _solve_sponges(riddle, z)
+	elif riddle is Kettle:
+		await _solve_kettle(riddle, z)
+	elif riddle is TwinDials:
+		await _solve_dials(riddle, z)
+	elif riddle is CatWatch:
+		await _solve_cat(riddle, z)
+	if riddle is FrostWindow:
+		await _walk_out(z, 8.0, 0.0, 2.0)
+	elif riddle is Kettle:
+		await _walk_out(z, 7.2, 1.0, 2.6)
+	elif riddle is GlassSong:
+		await _walk_out(z, 5.8, -1.3, 1.3)
+	elif not riddle is CatWatch:
+		await frames(50)
+	return riddle.solved
+
+
+## Zwischen den Rätselsachen hindurch bis vor die offene Tür.
+func _walk_out(z: float, lane: float, left: float, right: float) -> void:
+	for kind: int in [FUNKE, EIS]:
+		if person(kind).position.z > z + 3.0:
+			await go({kind: Vector2(person(kind).position.x, z + lane)}, 3.0)
+	await go({EIS: Vector2(right if person(EIS).position.z > z + 3.0 else person(EIS).position.x, z + lane) if person(EIS).position.z > z + 3.0 else Vector2(right, z + 1.8), FUNKE: Vector2(left, z + lane)}, 4.0)
+	await go({EIS: Vector2(right, z + 1.8), FUNKE: Vector2(left, z + 1.8)}, 4.0)
+
+
+func look_ahead(kind: int) -> void:
+	person(kind).facing = Vector3.FORWARD
+
+
+## Läuft auf der eigenen Bahn vor ein Ding und wirkt, bis die Bedingung stimmt.
+func work_at(kind: int, x: float, lane: float, stand: float, done: Callable) -> bool:
+	var p := person(kind)
+	if not await go({kind: Vector2(p.position.x, lane)}) or not await go({kind: Vector2(x, lane)}) or not await go({kind: Vector2(x, stand)}):
+		return false
+	look_ahead(kind)
+	button(kind, JOY_BUTTON_B, true)
+	for i in 120:
+		await frames(1)
+		if done.call():
+			break
+	button(kind, JOY_BUTTON_B, false)
+	return done.call()
+
+
+func _solve_window(r: FrostWindow, z: float) -> void:
+	check(await go({EIS: Vector2(0, z + 2.0), FUNKE: Vector2(0, z + 8.0)}), "vor Fenster und Kerzen")
+	look_ahead(EIS)
+	button(EIS, JOY_BUTTON_B, true)
+	for i in 90:
+		await frames(1)
+		if r.is_frosted():
+			break
+	check(r.is_frosted(), "Zeichnung zu sehen")
+	for number: int in r.order.duplicate():
+		check(await work_at(FUNKE, FrostWindow.PLACES[number], z + 8.0, z + 7.1, func() -> bool: return number in r.lit or r.solved), "Kerze %d brennt" % number)
+	button(EIS, JOY_BUTTON_B, false)
+
+
+func _solve_song(r: GlassSong, z: float) -> void:
+	check(await go({FUNKE: Vector2(0, z + 5.8), EIS: Vector2(2, z + 7.0)}), "vor die Gläser")
+	for i in 6000:
+		await frames(1)
+		if r.solved:
+			return
+		if not r.is_listening():
+			continue
+		var number := r.song[r.played]
+		var kind := GlassSong.owner_of(number)
+		var level := r.level
+		var played := r.played
+		check(await work_at(kind, GlassSong.PLACES[number], z + 5.8 + kind * 1.2, z + 4.75, func() -> bool: return r.played > played or r.level > level or r.solved), "Glas %d klingt" % number)
+		if failures.size() > 3:
+			return
+		await go({kind: Vector2(GlassSong.PLACES[number], z + 5.8 + kind * 1.2)})
+
+
+func _solve_sponges(r: SpongeScale, z: float) -> void:
+	for job: Array in [[EIS, 0, SpongeScale.Sponge.FROZEN], [FUNKE, 1, SpongeScale.Sponge.DRY], [FUNKE, 2, SpongeScale.Sponge.DRY], [EIS, 3, SpongeScale.Sponge.FROZEN]]:
+		check(await work_at(job[0], SpongeScale.PLACES[job[1]], z + 7.4 + job[0], z + 6.3, func() -> bool: return r.states[job[1]] == job[2]), "Schwamm %d" % job[1])
+	await frames(120)
+
+
+func _solve_kettle(r: Kettle, z: float) -> void:
+	check(await go({FUNKE: Vector2(r.pot_x - 0.6, z + 6.8), EIS: Vector2(r.pot_x + 0.6, z + 6.8)}), "an den Topf")
+	look_ahead(FUNKE)
+	look_ahead(EIS)
+	for i in 60 * 40:
+		var goal := float(r.steps[r.step])
+		button(FUNKE, JOY_BUTTON_B, r.heat < goal - 2.0)
+		button(EIS, JOY_BUTTON_B, r.heat > goal + 2.0)
+		await frames(1)
+		if r.solved:
+			break
+	button(FUNKE, JOY_BUTTON_B, false)
+	button(EIS, JOY_BUTTON_B, false)
+
+
+func _solve_dials(r: TwinDials, z: float) -> void:
+	check(await go({FUNKE: Vector2(r.dials[0].position.x, z + 2.95), EIS: Vector2(r.dials[1].position.x, z + 2.95)}), "an die Regler")
+	for kind: int in [FUNKE, EIS]:
+		look_ahead(kind)
+		button(kind, JOY_BUTTON_B, true)
+	for i in 240:
+		await frames(1)
+		if r.solved:
+			break
+	for kind: int in [FUNKE, EIS]:
+		button(kind, JOY_BUTTON_B, false)
+
+
+func _solve_cat(r: CatWatch, z: float) -> void:
+	check(await go({FUNKE: Vector2(1.5, z + r.length + 1.0), EIS: Vector2(3.5, z + r.length + 1.0)}), "vor die Linie")
+	await tap_button(EIS, CALL)
+	check(await go({FUNKE: Vector2(1.5, z - 1.5)}, 3.4), "Funke schleicht vorbei")
+	await tap_button(FUNKE, CALL)
+	check(await go({EIS: Vector2(3.5, z - 1.5)}, 3.4), "Eiswürfel schleicht vorbei")
+	await frames(10)

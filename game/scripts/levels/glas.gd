@@ -1,9 +1,9 @@
 extends Level
-## Abschnitt 2: Eis und Dampf im Wechsel, dann eine Schleuse mit zwei Platten.
+## Abschnitt 2: Melodie auf Gläsern, Dampf, Doppelregler und eine Schleuse mit zwei Platten.
 
-@onready var puddle: Thing = %Puddle
+@onready var song_room: GlassSong = %Melodie
 @onready var steam_pool: Thing = %SteamPool
-@onready var canal: Thing = %Canal
+@onready var dials: TwinDials = %Doppelregler
 @onready var last_pool: Thing = %LastPool
 @onready var gate: Door = %Gate
 @onready var near_plate: PressurePlate = %NearPlate
@@ -12,17 +12,25 @@ extends Level
 @onready var _steps: Array[Node] = %Steps.get_children()
 
 
+func _ready() -> void:
+	super()
+	sights = [
+		[-15.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-23.0, "Zu hoch zum Springen. Was machen Hitze und Wasser zusammen?", "Zu hoch zum Springen. Was machen Hitze und Wasser zusammen?"],
+		[-34.0, "Eine Platte im Boden. Was bewegt sich, wenn jemand darauf steht?", "Eine Platte im Boden. Was bewegt sich, wenn jemand darauf steht?"],
+		[-43.0, "Wartet aufeinander.", "Wartet aufeinander."],
+		[-60.0, "Ein Tor, Wasser und zwei Platten. Eine liegt drüben.", "Ein Tor, Wasser und zwei Platten. Eine liegt drüben."],
+	]
+
+
 func tip(p: Player, partner: Player, power: String) -> String:
 	var z := p.position.z
 	var funke := p.kind == Player.Kind.FUNKE
 	if z > -15.0:
-		if puddle.reaction.state == S.ICE:
-			return "Schnell zusammen übers Eis, es taut gleich!"
-		return "Zu viel Wasser für dich. Eiswürfel friert es zu." if funke \
-			else "Stell dich ans Wasser und halte %s, damit Funke hinüberkommt." % power
+		return "Die Tür ist offen, weiter!" if song_room.solved else "Wartet aufeinander, hier braucht es euch beide."
 	if p.position.y < 2.5:
-		if partner.position.z > -15.0 and puddle.reaction.state != S.ICE:
-			return "Warte kurz auf Eiswürfel." if funke else "Funke fehlt noch. Schau zum Wasser und halte %s." % power
+		if partner.position.z > -15.0:
+			return "Warte kurz auf %s." % Tips.NAMES[partner.kind]
 		if funke:
 			if partner.position.y > 2.5:
 				return "Lauf gegen die Stufen, du ziehst dich hoch." if _step_plate.is_pressed() \
@@ -32,11 +40,9 @@ func tip(p: Player, partner: Player, power: String) -> String:
 	if z > -34.0:
 		if partner.position.y < 2.5:
 			return "Stell dich auf die Platte und bleib stehen: Das hebt Stufen für %s." % Tips.NAMES[partner.kind]
-		if canal.reaction.state == S.ICE:
-			return "Schnell rüber, das Eis taut gleich!"
-		return "Noch mehr Wasser. Eiswürfel friert es zu." if funke else "Friere das Wasser für Funke zu: %s halten." % power
+		return "Weiter, zusammen!"
 	if z > -43.0:
-		return "Schnell weiter, bevor das Eis bricht!"
+		return "Die Tür ist offen, weiter!" if dials.solved else "Wartet aufeinander, hier braucht es euch beide."
 	if z > -51.0:
 		if funke:
 			if last_pool.reaction.state == S.ICE and far_plate.is_pressed():

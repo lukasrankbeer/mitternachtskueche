@@ -41,6 +41,13 @@ static func play(title: String, volume_db := 0.0) -> void:
 	voice.play()
 
 
+## Genau in der Tonhöhe, für Melodien.
+static func tune(title: String, volume_db := 0.0) -> void:
+	play(title, volume_db)
+	if is_instance_valid(_node):
+		_node._voices[(_node._next + VOICES - 1) % VOICES].pitch_scale = 1.0
+
+
 ## own: Name eines eigenen Lieds. Liegt es in sound/musik, läuft es statt des eingebauten.
 static func music(title: String, own := "") -> void:
 	var node := _get_node()

@@ -23,6 +23,12 @@
 [ext_resource type="Script" path="res://scripts/hazards/roller.gd" id="roller"]
 [ext_resource type="Script" path="res://scripts/hazards/gas_jet.gd" id="jet"]
 [ext_resource type="Script" path="res://scripts/fun/duck.gd" id="duck"]
+[ext_resource type="Script" path="res://scripts/riddles/frost_window.gd" id="window"]
+[ext_resource type="Script" path="res://scripts/riddles/glass_song.gd" id="song"]
+[ext_resource type="Script" path="res://scripts/riddles/sponge_scale.gd" id="sponges"]
+[ext_resource type="Script" path="res://scripts/riddles/kettle.gd" id="kettle"]
+[ext_resource type="Script" path="res://scripts/riddles/twin_dials.gd" id="dials"]
+[ext_resource type="Script" path="res://scripts/riddles/cat_watch.gd" id="watch"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -71,72 +77,44 @@ color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
 [node name="Boden2" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 3.2, -15.0)
+position = Vector3(0, 3.2, -22.0)
 script = ExtResource("block")
-size = Vector3(14, 4.2, 6)
+size = Vector3(14, 4.2, 20)
 color = Color(0.46, 0.3, 0.5, 1)
 
 [node name="Wand2" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.7, -15.0)
+position = Vector3(-7.5, 5.7, -22.0)
 script = ExtResource("block")
-size = Vector3(1, 7.2, 6)
+size = Vector3(1, 7.2, 20)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
+
+[node name="Schwammwaage" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0, 3.2, -27)
+script = ExtResource("sponges")
+length = 11.0
 
 [node name="Boden3" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 2.8, -22.5)
-script = ExtResource("block")
-size = Vector3(14, 3.8, 9)
-color = Color(0.231, 0.173, 0.361, 1)
-
-[node name="Wand3" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.7, -22.5)
-script = ExtResource("block")
-size = Vector3(1, 7.2, 9)
-color = Color(0.227, 0.176, 0.376, 1)
-pattern = 1
-
-[node name="Tray" type="Node3D" parent="World"]
-unique_name_in_owner = true
-position = Vector3(0, 3.2, -22.5)
-script = ExtResource("thing")
-kind = 2
-size = Vector3(14, 0.4, 9)
-hold_time = 7.5
-
-[node name="Boden4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 3.2, -29.5)
-script = ExtResource("block")
-size = Vector3(14, 4.2, 5)
-color = Color(0.46, 0.3, 0.5, 1)
-
-[node name="Wand4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.7, -29.5)
-script = ExtResource("block")
-size = Vector3(1, 7.2, 5)
-color = Color(0.227, 0.176, 0.376, 1)
-pattern = 1
-
-[node name="Boden5" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 6.4, -35.0)
 script = ExtResource("block")
 size = Vector3(14, 7.4, 6)
 color = Color(0.46, 0.3, 0.5, 1)
 
-[node name="Wand5" type="StaticBody3D" parent="World/Blocks"]
+[node name="Wand3" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 8.9, -35.0)
 script = ExtResource("block")
 size = Vector3(1, 10.4, 6)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
-[node name="Boden6" type="StaticBody3D" parent="World/Blocks"]
+[node name="Boden4" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 6.0, -42.5)
 script = ExtResource("block")
 size = Vector3(14, 7.0, 9)
 color = Color(0.231, 0.173, 0.361, 1)
 
-[node name="Wand6" type="StaticBody3D" parent="World/Blocks"]
+[node name="Wand4" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 8.9, -42.5)
 script = ExtResource("block")
 size = Vector3(1, 10.4, 9)
@@ -151,93 +129,44 @@ kind = 0
 size = Vector3(14, 0.4, 9)
 hold_time = 7.5
 
-[node name="Boden7" type="StaticBody3D" parent="World/Blocks"]
+[node name="Boden5" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 6.4, -49.5)
 script = ExtResource("block")
 size = Vector3(14, 7.4, 5)
 color = Color(0.46, 0.3, 0.5, 1)
 
-[node name="Wand7" type="StaticBody3D" parent="World/Blocks"]
+[node name="Wand5" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 8.9, -49.5)
 script = ExtResource("block")
 size = Vector3(1, 10.4, 5)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
-[node name="Wand8" type="StaticBody3D" parent="World/Blocks"]
+[node name="Wand6" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 8.9, -54.5)
 script = ExtResource("block")
 size = Vector3(1, 10.4, 5)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
-[node name="Boden9" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 8.2, -62.5)
+[node name="Boden7" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0, 8.2, -78.0)
 script = ExtResource("block")
-size = Vector3(14, 9.2, 11)
+size = Vector3(14, 9.2, 42)
 color = Color(0.46, 0.3, 0.5, 1)
 
-[node name="Wand9" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 10.7, -62.5)
+[node name="Wand7" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 10.7, -78.0)
 script = ExtResource("block")
-size = Vector3(1, 12.2, 11)
+size = Vector3(1, 12.2, 42)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
-[node name="Boden10" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 7.8, -72.5)
-script = ExtResource("block")
-size = Vector3(14, 8.8, 9)
-color = Color(0.231, 0.173, 0.361, 1)
-
-[node name="Wand10" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 10.7, -72.5)
-script = ExtResource("block")
-size = Vector3(1, 12.2, 9)
-color = Color(0.227, 0.176, 0.376, 1)
-pattern = 1
-
-[node name="Bad1" type="Node3D" parent="World"]
+[node name="Katzenwache" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 8.2, -72.5)
-script = ExtResource("thing")
-kind = 0
-size = Vector3(14, 0.4, 9)
-hold_time = 7.5
-
-[node name="Boden11" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 7.8, -81.5)
-script = ExtResource("block")
-size = Vector3(14, 8.8, 9)
-color = Color(0.231, 0.173, 0.361, 1)
-
-[node name="Wand11" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 10.7, -81.5)
-script = ExtResource("block")
-size = Vector3(1, 12.2, 9)
-color = Color(0.227, 0.176, 0.376, 1)
-pattern = 1
-
-[node name="Bad2" type="Node3D" parent="World"]
-unique_name_in_owner = true
-position = Vector3(0, 8.2, -81.5)
-script = ExtResource("thing")
-kind = 2
-size = Vector3(14, 0.4, 9)
-hold_time = 7.5
-
-[node name="Boden12" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 8.2, -92.5)
-script = ExtResource("block")
-size = Vector3(14, 9.2, 13)
-color = Color(0.46, 0.3, 0.5, 1)
-
-[node name="Wand12" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 10.7, -92.5)
-script = ExtResource("block")
-size = Vector3(1, 12.2, 13)
-color = Color(0.227, 0.176, 0.376, 1)
-pattern = 1
+position = Vector3(0, 8.2, -82)
+script = ExtResource("watch")
+length = 10.0
 
 [node name="Roller1" type="Node3D" parent="World"]
 position = Vector3(0, 8.2, -90)
@@ -407,7 +336,7 @@ position = Vector3(5.6, 3.2, -16)
 script = ExtResource("star")
 
 [node name="Stern6" type="Node3D" parent="World/Stars"]
-position = Vector3(-5.4, 3.2, -22.5)
+position = Vector3(-6, 3.2, -24.8)
 script = ExtResource("star")
 
 [node name="Stern7" type="Node3D" parent="World/Stars"]
@@ -419,7 +348,7 @@ position = Vector3(5.5, 6.4, -42.5)
 script = ExtResource("star")
 
 [node name="Stern9" type="Node3D" parent="World/Stars"]
-position = Vector3(5.6, 8.2, -81.5)
+position = Vector3(5.6, 8.2, -65.5)
 script = ExtResource("star")
 
 [node name="Stern10" type="Node3D" parent="World/Stars"]

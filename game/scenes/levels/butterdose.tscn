@@ -23,6 +23,12 @@
 [ext_resource type="Script" path="res://scripts/hazards/roller.gd" id="roller"]
 [ext_resource type="Script" path="res://scripts/hazards/gas_jet.gd" id="jet"]
 [ext_resource type="Script" path="res://scripts/fun/duck.gd" id="duck"]
+[ext_resource type="Script" path="res://scripts/riddles/frost_window.gd" id="window"]
+[ext_resource type="Script" path="res://scripts/riddles/glass_song.gd" id="song"]
+[ext_resource type="Script" path="res://scripts/riddles/sponge_scale.gd" id="sponges"]
+[ext_resource type="Script" path="res://scripts/riddles/kettle.gd" id="kettle"]
+[ext_resource type="Script" path="res://scripts/riddles/twin_dials.gd" id="dials"]
+[ext_resource type="Script" path="res://scripts/riddles/cat_watch.gd" id="watch"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -110,47 +116,23 @@ flow_offset = Vector3(3, 1.6, -2.4)
 flow_size = Vector3(3.4, 1.6, 2.4)
 
 [node name="Boden4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 3.4, -30.5)
+position = Vector3(0, 3.4, -38.5)
 script = ExtResource("block")
-size = Vector3(14, 4.4, 7)
+size = Vector3(14, 4.4, 23)
 color = Color(0.56, 0.36, 0.36, 1)
 
 [node name="Wand4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.9, -30.5)
+position = Vector3(-7.5, 5.9, -38.5)
 script = ExtResource("block")
-size = Vector3(1, 7.4, 7)
+size = Vector3(1, 7.4, 23)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
-[node name="Soft1" type="Node3D" parent="World"]
+[node name="Schokolade" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 3.4, -33)
-script = ExtResource("thing")
-kind = 1
-size = Vector3(2, 0.9, 1.5)
-flow_offset = Vector3(0, 0, -6)
-flow_size = Vector3(6, 0.5, 10)
-remelt_time = 5.0
-
-[node name="Wand5" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.9, -39.0)
-script = ExtResource("block")
-size = Vector3(1, 7.4, 10)
-color = Color(0.227, 0.176, 0.376, 1)
-pattern = 1
-
-[node name="Boden6" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 3.4, -47.0)
-script = ExtResource("block")
-size = Vector3(14, 4.4, 6)
-color = Color(0.56, 0.36, 0.36, 1)
-
-[node name="Wand6" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.9, -47.0)
-script = ExtResource("block")
-size = Vector3(1, 7.4, 6)
-color = Color(0.227, 0.176, 0.376, 1)
-pattern = 1
+position = Vector3(0, 3.4, -44)
+script = ExtResource("kettle")
+length = 11.0
 
 [node name="Soft2" type="Node3D" parent="World"]
 unique_name_in_owner = true
@@ -162,20 +144,20 @@ flow_offset = Vector3(0, 0, -6)
 flow_size = Vector3(6, 0.5, 10)
 remelt_time = 4.0
 
-[node name="Wand7" type="StaticBody3D" parent="World/Blocks"]
+[node name="Wand5" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 5.9, -55.0)
 script = ExtResource("block")
 size = Vector3(1, 7.4, 10)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
 
-[node name="Boden8" type="StaticBody3D" parent="World/Blocks"]
+[node name="Boden6" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(0, 3.4, -72.5)
 script = ExtResource("block")
 size = Vector3(14, 4.4, 25)
 color = Color(0.56, 0.36, 0.36, 1)
 
-[node name="Wand8" type="StaticBody3D" parent="World/Blocks"]
+[node name="Wand6" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 5.9, -72.5)
 script = ExtResource("block")
 size = Vector3(1, 7.4, 25)
