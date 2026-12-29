@@ -61,12 +61,12 @@ func test_rotation_fixed() -> void:
 	await frames(120)
 	check(camera.global_basis.is_equal_approx(before), "dreht sich nicht")
 	check_near(rad_to_deg(before.get_euler().x), -40.0, 0.1, "Neigung")
-	check_near(rad_to_deg(before.get_euler().y), 45.0, 0.1, "Drehung")
+	check_near(rad_to_deg(before.get_euler().y), 0.0, 0.1, "Drehung")
 
 
 func test_cover_turns_transparent() -> void:
 	await scene()
-	var wall := block(Vector3(3, 5, 3), Vector3(4, 5, 4))
+	var wall := block(Vector3(3, 5, 3), Vector3(0.5, 5, 5.5))
 	await frames(40)
 	check_near(wall.mesh_instance.transparency, 0.7, 0.05, "verdeckt")
 	wall.position = Vector3(-10, 3, -10)

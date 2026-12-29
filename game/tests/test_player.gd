@@ -29,7 +29,7 @@ func test_stick_up_is_into_the_picture() -> void:
 	e.axis_value = -1.0
 	p.input.feed(e)
 	await frames(30)
-	check(p.position.x < -1.0 and p.position.z < -1.0, "läuft nach hinten: %s" % p.position)
+	check(absf(p.position.x) < 0.05 and p.position.z < -1.5, "läuft nach hinten: %s" % p.position)
 
 
 func test_jump_height() -> void:

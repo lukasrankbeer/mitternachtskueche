@@ -1,11 +1,11 @@
 #!/bin/bash
-# Importiert neue Dateien und startet jede Testdatei als eigenen Prozess (höchstens 4 zugleich).
+# Importiert neue Dateien und startet jede Testdatei als eigenen Prozess (höchstens 6 zugleich).
 # ./test.sh [name ...]
 cd "$(dirname "$0")"
 mkdir -p .superpowers/tests
 tools/godot/Godot_v4.8-stable_win64_console.exe --headless --path game --import > .superpowers/import.log 2>&1 || echo "Import fehlgeschlagen"
 [ $# -gt 0 ] || set -- $(ls game/tests/test_*.gd | sed 's#.*/test_##; s#\.gd##' | grep -v '^case$')
-printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'tools/godot/Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd -- {} > .superpowers/tests/{}.log 2>&1'
+printf '%s\n' "$@" | xargs -P 6 -I{} sh -c 'tools/godot/Godot_v4.8-stable_win64_console.exe --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd -- {} > .superpowers/tests/{}.log 2>&1'
 result=$?
 sum=0
 for n in "$@"; do

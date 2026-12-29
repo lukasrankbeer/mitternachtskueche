@@ -4,8 +4,8 @@ extends CharacterBody3D
 
 enum Kind { FUNKE, EIS }
 
-## Die Kamera steht fest auf 45°, "Stick oben" heißt immer "ins Bild hinein".
-const VIEW_YAW := PI / 4.0
+## Die Kamera schaut gerade den Weg entlang: "Stick oben" heißt geradeaus, rechts heißt rechts.
+const VIEW_YAW := 0.0
 const SPEED := 5.0
 const DANGER_SPEED_FACTOR := 0.25
 const GRAVITY := 22.0

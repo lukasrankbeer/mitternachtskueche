@@ -5,6 +5,8 @@ extends Node3D
 signal caught
 
 const SPEED := 1.3
+## So breit wie der Abschnitt.
+const WIDTH := 14.0
 const FAST := 5.0
 ## Weiter fällt sie nicht zurück, sonst wäre die Flucht keine.
 const MAX_LEAD := 22.0
@@ -19,10 +21,10 @@ var running := false
 func _ready() -> void:
 	for i in 3:
 		var curtain := QuadMesh.new()
-		curtain.size = Vector2(6.4, 3.0)
+		curtain.size = Vector2(WIDTH + 0.4, 3.0)
 		_flames(curtain, Vector3(0, 1.45, i * 0.9), 0.0, i * 2.1)
 	var ground := PlaneMesh.new()
-	ground.size = Vector2(6.0, 24.0)
+	ground.size = Vector2(WIDTH, 24.0)
 	_flames(ground, Vector3(0, 0.06, 12.0), 1.0, 0.0)
 	var light := OmniLight3D.new()
 	light.light_color = Palette.HEAT
