@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
 [ext_resource type="Script" path="res://scripts/levels/toaster.gd" id="toaster"]
 
+[ext_resource type="Script" path="res://scripts/look/kitchen_look.gd" id="look"]
+
 [sub_resource type="Environment" id="env"]
 background_mode = 1
 background_color = Color(0.114, 0.082, 0.2, 1)
@@ -71,6 +73,7 @@ kind = 1
 [node name="Night" type="WorldEnvironment" parent="."]
 unique_name_in_owner = true
 environment = SubResource("env")
+script = ExtResource("look")
 
 [node name="Moon" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-42, -35, 0)

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/power.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/look/figure.gd" id="3"]
+[ext_resource type="Texture2D" path="res://textures/maske_punkt.png" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -11,13 +12,12 @@ height = 1.0
 [sub_resource type="StandardMaterial3D" id="dark"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.03, 0.01, 0.08, 0.55)
+albedo_color = Color(0.03, 0.01, 0.08, 0.95)
+albedo_texture = ExtResource("4")
 
-[sub_resource type="CylinderMesh" id="disc"]
+[sub_resource type="PlaneMesh" id="disc"]
 material = SubResource("dark")
-top_radius = 0.36
-bottom_radius = 0.36
-height = 0.01
+size = Vector2(1.5, 1.5)
 
 [node name="Player" type="CharacterBody3D" groups=["players"]]
 collision_layer = 2

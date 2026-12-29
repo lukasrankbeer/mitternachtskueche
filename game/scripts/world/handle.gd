@@ -32,6 +32,8 @@ func _physics_process(delta: float) -> void:
 	if progress >= PULL_TIME:
 		is_pulled = true
 		Sfx.play("hebel")
+		SharedCamera.shake(self, 0.5)
+		Sparkle.burst(self, global_position + Vector3.UP * 1.5, {"mask": "glitzer", "color": Color(2.0, 1.7, 1.0), "amount": 40, "life": 1.0, "size": 0.6, "speed": 5.0, "spread": 90.0, "gravity": -4.0, "add": true})
 		pulled.emit()
 
 
@@ -54,7 +56,7 @@ func _process(_delta: float) -> void:
 
 
 func _build() -> void:
-	var metal := Shapes.paint(Color("8d86a8"), 0.3)
+	var metal := Stoff.paint(Color("a9a2c4"), "metall", 1.2, 0.8, 0.5)
 	_knob = Shapes.paint(Palette.BOSS, 0.4, 0.3)
 	_arm = Node3D.new()
 	if plug:

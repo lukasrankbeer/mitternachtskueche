@@ -17,7 +17,7 @@ func _ready() -> void:
 	super()
 	_home = position
 	add_to_group("resettable")
-	var lid := Shapes.paint(color.lightened(0.3), 0.4)
+	var lid := Stoff.paint(color.lightened(0.3), "keramik", 2.0)
 	Shapes.add(self, Shapes.box(Vector3(size.x + 0.12, 0.28, size.z + 0.12)), lid, Vector3(0, -0.15, 0))
 	Shapes.add(self, Shapes.box(Vector3(size.x + 0.08, 0.12, size.z + 0.08)), lid, Vector3(0, -size.y + 0.08, 0))
 	for turned: bool in [false, true]:

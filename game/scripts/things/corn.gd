@@ -28,10 +28,7 @@ func _ready() -> void:
 	ball.radius = 0.4
 	ball.height = 0.75
 	_kernel.mesh = ball
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color("ffcf45")
-	skin.roughness = 0.35
-	_kernel.material_override = skin
+	_kernel.material_override = Stoff.paint(Color("ffcf45"), "keramik", 0.9, 0.8)
 	_kernel.scale = Vector3(0.85, 1.0, 0.65)
 	_kernel.position.y = 0.38
 	add_child(_kernel)

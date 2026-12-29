@@ -41,8 +41,8 @@ func reset() -> void:
 static func slab(parent: Node3D) -> Node3D:
 	var node := Node3D.new()
 	parent.add_child(node)
-	Shapes.add(node, Shapes.box(Vector3(1.9, 0.34, 1.9)), Shapes.paint(CRUST))
-	Shapes.add(node, Shapes.box(Vector3(1.6, 0.38, 1.6)), Shapes.paint(CRUMB))
+	Shapes.add(node, Shapes.box(Vector3(1.9, 0.34, 1.9)), Stoff.paint(CRUST, "toast", 1.4))
+	Shapes.add(node, Shapes.box(Vector3(1.6, 0.38, 1.6)), Stoff.paint(CRUMB, "toast", 1.4))
 	return node
 
 
@@ -59,6 +59,9 @@ func _land() -> void:
 			queue_free()
 			return
 	Sfx.play("toast")
+	SharedCamera.shake(self, 0.4)
+	Sparkle.ring(get_parent(), global_position, Color(1.0, 0.8, 0.5, 0.8), 4.0)
+	Sparkle.burst(get_parent(), global_position + Vector3.UP * 0.1, {"mask": "kruemel", "color": CRUMB, "amount": 22, "life": 0.8, "size": 0.7, "speed": 5.0, "gravity": -11.0, "area": Vector3(0.7, 0.05, 0.7)})
 	for p: Player in get_tree().get_nodes_in_group("players"):
 		var way := p.global_position - global_position
 		if p.fallen or absf(way.y) > 1.5 or Vector2(way.x, way.z).length() > HIT_RADIUS:

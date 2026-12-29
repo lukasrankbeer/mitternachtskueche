@@ -15,6 +15,8 @@ const S := Reaction.State
 
 var checkpoint := 0
 var _done_age := -1.0
+var stars: Array[Node] = []
+var _star_count: StarCount
 
 @onready var session: Session = %Session
 @onready var camera: SharedCamera = %Camera
@@ -41,6 +43,8 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joypad)
 	pause_menu.chosen.connect(_on_menu_chosen)
 	Sfx.music(song)
+	_make_pretty()
+	_lay_out_stars()
 	go_to_checkpoint(mini(Game.start_point, _spots.size() - 1) if _is_current() else 0)
 	_show_title()
 
@@ -84,6 +88,9 @@ func _physics_process(delta: float) -> void:
 			_leave()
 	elif _is_solved():
 		_done_age = 0.0
+		_done_label.text = "Geschafft!"
+		if not stars.is_empty():
+			_done_label.text += "\nSternenzucker %d von %d" % [stars_taken(), stars.size()]
 		_done_label.show()
 		Sfx.play("geschafft")
 		finished.emit()
@@ -139,6 +146,37 @@ func _leave() -> void:
 func _both_stand_past(z: float) -> bool:
 	return session.players.all(func(p: Player) -> bool:
 		return p.can_act and p.is_on_floor() and p.global_position.z <= z)
+
+
+func stars_taken() -> int:
+	return stars.filter(func(s: Star) -> bool: return s.taken).size()
+
+
+func _make_pretty() -> void:
+	Mood.light((get_node("World/Night") as WorldEnvironment).environment)
+	Mood.vignette(self)
+	Dressing.furnish(self)
+
+
+## Was in diesem Abschnitt schon einmal gesammelt wurde, bleibt gesammelt.
+func _lay_out_stars() -> void:
+	if not has_node("%Stars"):
+		return
+	stars = %Stars.get_children()
+	_star_count = StarCount.new()
+	$Hud.add_child(_star_count)
+	for i in stars.size():
+		var star: Star = stars[i]
+		if _is_current() and Game.has_star(Game.current, i):
+			star.hide_away()
+		star.collected.connect(_on_star.bind(i))
+	_star_count.show_count(stars_taken(), stars.size(), false)
+
+
+func _on_star(number: int) -> void:
+	_star_count.show_count(stars_taken(), stars.size(), true)
+	if _is_current():
+		Game.store_star(Game.current, number)
 
 
 func _show_title() -> void:

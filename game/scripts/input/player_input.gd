@@ -77,6 +77,12 @@ func move() -> Vector2:
 		int(held(&"down")) - int(held(&"up"))).normalized()
 
 
+## Der Controller brummt. Tastaturen merken davon nichts.
+func rumble(strength: float, seconds: float) -> void:
+	if device >= 0 and not lost:
+		Input.start_joy_vibration(device, strength, strength * 0.6, seconds)
+
+
 func held(action: StringName) -> bool:
 	return _held.get(action, false)
 

@@ -41,7 +41,7 @@ func show_main() -> void:
 	_back = Callable()
 	if Game.has_save():
 		_page.add_button("Weiterspielen: " + Game.TITLES[Game.saved_level()], Game.resume)
-	_page.add_button("Neues Spiel", Game.choose_figures.bind(0))
+	_page.add_button("Neues Spiel", Game.new_game)
 	_page.add_button("Abschnitt wählen", show_levels)
 	_page.add_button("Übungsraum", Game.choose_figures.bind(Game.PRACTICE))
 	_page.add_button("Einstellungen", show_settings)
@@ -53,8 +53,9 @@ func show_levels() -> void:
 	_new_page()
 	_back = show_main
 	_page.add_text("Abschnitt wählen", 56)
+	_page.add_text("Sternenzucker: %d von %d" % [Game.all_stars(), Game.STARS * Game.LEVELS.size()])
 	for i in Game.LEVELS.size():
-		var button := _page.add_button("%d   %s" % [i + 1, Game.TITLES[i]], Game.choose_figures.bind(i))
+		var button := _page.add_button("%d   %s   ·   %d / %d" % [i + 1, Game.TITLES[i], Game.stars_in(i), Game.STARS], Game.choose_figures.bind(i))
 		button.disabled = i > Game.unlocked()
 		if button.disabled:
 			button.text = "%d   noch nicht erreicht" % (i + 1)

@@ -3,6 +3,8 @@ extends RefCounted
 ## Reihenfolge der Abschnitte und was schon geschafft ist.
 
 const PRACTICE := -1
+## Sternenzucker je Abschnitt.
+const STARS := 10
 const LEVELS: Array[String] = [
 	"zuckerdose", "glas", "butterdose", "popcorn", "herdkante", "toaster",
 ]
@@ -13,6 +15,8 @@ const TITLES: Array[String] = [
 static var current := 0
 ## Kontrollpunkt, an dem der nächste Abschnitt beginnt.
 static var start_point := 0
+## Beim nächsten Start beginnt auch das Sammeln von vorn.
+static var _fresh := false
 
 
 static func unlocked() -> int:
@@ -36,15 +40,39 @@ static func store_point(number: int) -> void:
 		Settings.store("spiel", "punkt", number)
 
 
+static func has_star(level: int, number: int) -> bool:
+	return Settings.value("sterne", LEVELS[level], 0) & (1 << number) != 0 if level != PRACTICE else false
+
+
+static func store_star(level: int, number: int) -> void:
+	if level != PRACTICE:
+		Settings.store("sterne", LEVELS[level], Settings.value("sterne", LEVELS[level], 0) | (1 << number))
+
+
+static func stars_in(level: int) -> int:
+	return range(STARS).filter(func(i: int) -> bool: return has_star(level, i)).size()
+
+
+static func all_stars() -> int:
+	return range(LEVELS.size()).reduce(func(sum: int, i: int) -> int: return sum + stars_in(i), 0)
+
+
 static func scene_path() -> String:
 	return "res://scenes/test_room.tscn" if current == PRACTICE \
 		else "res://scenes/levels/%s.tscn" % LEVELS[current]
 
 
 static func choose_figures(level: int, point := 0) -> void:
+	_fresh = false
 	current = level
 	start_point = point
 	_go("res://scenes/start_screen.tscn")
+
+
+## Von vorn, auch mit dem Sammeln. Gelöscht wird erst, wenn es wirklich losgeht.
+static func new_game() -> void:
+	choose_figures(0)
+	_fresh = true
 
 
 ## Weiter am letzten Kontrollpunkt.
@@ -53,6 +81,9 @@ static func resume() -> void:
 
 
 static func start() -> void:
+	if _fresh:
+		_fresh = false
+		Settings.erase("sterne")
 	if current != PRACTICE:
 		Settings.store("spiel", "aktuell", current)
 		store_point(start_point)

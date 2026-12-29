@@ -18,7 +18,14 @@ const COVER_TRANSPARENCY := 0.7
 var players: Array[Player] = []
 var focus := Vector3.ZERO
 var _distance := NEAR_DISTANCE
+var _shaking := 0.0
 var _covers: Dictionary[MeshInstance3D, float] = {}
+
+
+## Kurzes Wackeln bei Wucht. Stärke 0 bis 1.
+static func shake(from: Node, strength: float) -> void:
+	for camera: SharedCamera in from.get_tree().get_nodes_in_group("shared_camera"):
+		camera._shaking = maxf(camera._shaking, strength)
 
 
 static func distance_for(gap: float) -> float:
@@ -26,6 +33,7 @@ static func distance_for(gap: float) -> float:
 
 
 func _ready() -> void:
+	add_to_group("shared_camera")
 	fov = 45.0
 	rotation = Vector3(PITCH, Player.VIEW_YAW, 0)
 	snap()
@@ -35,7 +43,9 @@ func _physics_process(delta: float) -> void:
 	var smooth := 1.0 - exp(-6.0 * delta)
 	focus = focus.lerp(_middle(), smooth)
 	_distance = lerpf(_distance, distance_for(_gap()), smooth)
+	_shaking = move_toward(_shaking, 0.0, 1.6 * delta)
 	_apply()
+	Mood.lens(self, _distance + extra_distance + 9.0)
 	_fade_covers(delta)
 
 
@@ -83,6 +93,9 @@ func _apply() -> void:
 	global_position = focus + global_basis.z * (_distance + extra_distance)
 	# Mitte des freien Bildteils statt Mitte des ganzen Bildes
 	v_offset = -TIP_SHARE * (_distance + extra_distance) * tan(deg_to_rad(fov / 2.0))
+	var time := Time.get_ticks_msec() / 1000.0
+	h_offset = sin(time * 53.0) * _shaking * _shaking * 0.5
+	v_offset += sin(time * 47.0 + 1.0) * _shaking * _shaking * 0.5
 
 
 func _fade_covers(delta: float) -> void:

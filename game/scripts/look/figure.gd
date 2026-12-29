@@ -3,7 +3,8 @@ extends Node3D
 ## Körper, Gesicht und Licht einer Figur. Zeigt ihren Zustand ohne Anzeige.
 
 const CALL_TIME := 1.2
-const MAX_TURN := deg_to_rad(50.0)
+## Schneller geht es nur aufwärts, wenn die Figur abspringt.
+const JUMP_SPEED := 4.0
 
 enum Mood { NORMAL, POWER, HELPLESS }
 
@@ -22,10 +23,15 @@ var _flame: ShaderMaterial
 var _ice: StandardMaterial3D
 var _walk_time := 0.0
 var _squash := 0.0
-var _idle_time := 0.0
+var _idle_time := 9.0
 var _call_left := 0.0
 var _call: Label3D
 var _was_on_floor := true
+var _fall_speed := 0.0
+var _blink := 2.0
+var _lean := Vector3.ZERO
+var _trail: Trail
+var _wake: GPUParticles3D
 
 @onready var player: Player = get_parent()
 
@@ -33,6 +39,7 @@ var _was_on_floor := true
 func _ready() -> void:
 	_body = Node3D.new()
 	add_child(_body)
+	_body.rotation.y = Player.VIEW_YAW + PI
 	if player.kind == Player.Kind.FUNKE:
 		_build_flame()
 	else:
@@ -45,6 +52,7 @@ func _ready() -> void:
 	_light.omni_range = 6.5
 	_light.shadow_enabled = true
 	add_child(_light)
+	_build_life()
 	if ClassDB.class_exists("EffekseerEmitter3D"):
 		_emitter = ClassDB.instantiate("EffekseerEmitter3D")
 		_emitter.set("autoplay", false)
@@ -56,6 +64,7 @@ func _process(delta: float) -> void:
 	_change_mood()
 	_turn(delta)
 	_bounce(delta)
+	_live(delta)
 	_call_left = maxf(_call_left - delta, 0.0)
 	_call.visible = _call_left > 0.0
 	var weak := clampf(player.danger.exposure / Danger.LIMIT, 0.0, 1.0)
@@ -113,12 +122,12 @@ func _change_mood() -> void:
 
 
 func _turn(delta: float) -> void:
-	# Nie ganz abwenden: Das Gesicht bleibt für die Kamera sichtbar.
+	# Beim Laufen in Laufrichtung, im Stehen mit dem Gesicht zur Kamera.
 	var to_camera := Player.VIEW_YAW + PI
 	var turn := wrapf(atan2(-player.facing.x, -player.facing.z) - to_camera, -PI, PI)
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	_idle_time = 0.0 if speed > 0.3 or mood == Mood.POWER else _idle_time + delta
-	var goal := to_camera + (0.0 if _idle_time > 1.2 or mood == Mood.HELPLESS else clampf(turn, -MAX_TURN, MAX_TURN))
+	var goal := to_camera + (0.0 if _idle_time > 1.2 or mood == Mood.HELPLESS else turn)
 	_body.rotation.y = lerp_angle(_body.rotation.y, goal, minf(14.0 * delta, 1.0))
 	if _emitter != null:
 		_emitter.position = Vector3(0, 0.5, 0) + player.facing * 0.7
@@ -128,7 +137,11 @@ func _bounce(delta: float) -> void:
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	var on_floor := player.is_on_floor()
 	if on_floor and not _was_on_floor:
-		_squash = 0.28
+		_squash = clampf(_fall_speed * 0.045, 0.12, 0.42)
+		_land()
+	elif not on_floor and _was_on_floor and player.velocity.y > JUMP_SPEED:
+		_puff(8)
+	_fall_speed = maxf(-player.velocity.y, 0.0) if not on_floor else 0.0
 	_was_on_floor = on_floor
 	_squash = move_toward(_squash, 0.0, 1.8 * delta)
 	_walk_time += delta * speed * 2.6
@@ -139,6 +152,58 @@ func _bounce(delta: float) -> void:
 	var wide := (1.0 + _squash * 0.5 - stretch * 0.5) * (1.0 - weak * 0.12)
 	_body.scale = _body.scale.lerp(Vector3(wide, tall, wide), minf(20.0 * delta, 1.0))
 	_body.position.y = hop * 0.12
+	# In die Kurve legen und beim Laufen nach vorn neigen
+	var ahead := player.velocity.slide(Vector3.UP) / Player.SPEED
+	_lean = _lean.lerp(ahead, minf(9.0 * delta, 1.0))
+	var side := _body.basis.orthonormalized().inverse() * _lean
+	_body.rotation.x = side.z * 0.2
+	_body.rotation.z = -side.x * 0.16 + sin(_walk_time) * 0.05 * minf(speed / Player.SPEED, 1.0)
+
+
+## Alles, was die Figur lebendig macht: Glut oder Kältehauch, Spuren, Falter.
+func _build_life() -> void:
+	_trail = Trail.make(player)
+	add_child(_trail)
+	if player.kind == Player.Kind.FUNKE:
+		_wake = Sparkle.steady(self, Vector3(0, 0.7, 0), {"mask": "punkt", "color": Color(2.4, 1.1, 0.3), "color_end": Color(1.2, 0.15, 0.05), "amount": 16, "life": 1.1, "size": 0.1, "speed": 1.1, "spread": 30.0, "area": Vector3(0.16, 0.25, 0.16), "gravity": 1.0, "drift": 1.2, "add": true})
+		for i in 2:
+			add_child(Moth.new())
+	else:
+		_wake = Sparkle.steady(self, Vector3(0, 0.45, 0), {"mask": "wolke", "color": Color(0.75, 0.93, 1.0, 0.16), "amount": 12, "life": 1.3, "size": 0.75, "speed": 0.35, "spread": 80.0, "area": Vector3(0.3, 0.2, 0.3), "gravity": -0.5, "fade_in": 0.25})
+	for part in find_children("*", "GeometryInstance3D", true, false):
+		(part as GeometryInstance3D).layers = 2
+	for part in player.get_node("Shadow").get_children() + [player.get_node("Shadow")]:
+		(part as GeometryInstance3D).layers = 2
+
+
+func _live(delta: float) -> void:
+	_blink -= delta
+	if _blink < -0.13:
+		_blink = randf_range(1.2, 4.5)
+	if mood != Mood.HELPLESS:
+		for eye in _eyes:
+			eye.scale.y = 0.1 if _blink < 0.0 else 1.0
+	var speed := player.velocity.slide(Vector3.UP).length()
+	if player.is_on_floor() and speed > 1.0 and not player.on_ice and not player.in_danger:
+		if _trail.walk(player.global_position, player.facing):
+			Sfx.play("schritt", -21.0)
+			_puff(2)
+
+
+func _puff(many: int) -> void:
+	Sparkle.burst(player, player.global_position + Vector3.UP * 0.08, {"mask": "wolke", "color": Color(0.75, 0.68, 0.9, 0.3), "amount": many, "life": 0.55, "size": 0.55, "speed": 1.4, "spread": 80.0, "drag": 3.0, "area": Vector3(0.15, 0.02, 0.15), "grow": true})
+
+
+func _land() -> void:
+	if _fall_speed < 2.0:
+		return
+	_puff(10)
+	Sfx.play("landen", -12.0)
+	Sparkle.ring(player, player.global_position, Color(Palette.HEAT, 0.5) if player.kind == Player.Kind.FUNKE else Color(Palette.COLD, 0.5), 1.8)
+	if _fall_speed > 9.0:
+		SharedCamera.shake(self, 0.3)
+		if player.input != null:
+			player.input.rumble(0.35, 0.12)
 
 
 func _build_flame() -> void:
@@ -154,8 +219,15 @@ func _build_flame() -> void:
 
 func _build_cube() -> void:
 	_ice = StandardMaterial3D.new()
-	_ice.albedo_color = Color("a5e4fb")
+	_ice.albedo_color = Color("c4f0ff")
+	_ice.albedo_texture = Stoff.ton("eis")
+	_ice.normal_enabled = true
+	_ice.normal_texture = Stoff.relief("eis")
+	_ice.normal_scale = 0.6
+	_ice.uv1_triplanar = true
+	_ice.uv1_scale = Vector3.ONE * 0.6
 	_ice.roughness = 0.12
+	_ice.clearcoat_enabled = true
 	_ice.rim_enabled = true
 	_ice.rim = 0.7
 	_ice.emission_enabled = true

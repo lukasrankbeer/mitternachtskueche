@@ -5,6 +5,8 @@ extends StaticBody3D
 
 const WORLD_LAYER := 1
 const INVISIBLE_LAYER := 4
+## Textur und wie viele Meter eine Kachel deckt.
+const SURFACES := [["holz", 4.0], ["fliese", 4.0], ["zucker", 2.6], ["keramik", 3.0], ["metall", 3.5], ["toast", 2.2], ["stein", 4.0], ["papier", 2.4]]
 const SURFACE := preload("res://scripts/look/block.gdshader")
 
 @export var size := Vector3.ONE:
@@ -15,7 +17,7 @@ const SURFACE := preload("res://scripts/look/block.gdshader")
 	set(value):
 		color = value
 		_build()
-@export_enum("Dielen", "Fliesen") var pattern := 0:
+@export_enum("Holz", "Fliesen", "Zucker", "Keramik", "Metall", "Toast", "Stein", "Papier") var pattern := 0:
 	set(value):
 		pattern = value
 		_build()
@@ -60,7 +62,10 @@ func _build() -> void:
 	material.shader = SURFACE
 	material.set_shader_parameter("color", color)
 	material.set_shader_parameter("size", size)
-	material.set_shader_parameter("pattern", pattern)
+	material.set_shader_parameter("ton", Stoff.ton(SURFACES[pattern][0]))
+	material.set_shader_parameter("relief", Stoff.relief(SURFACES[pattern][0]))
+	material.set_shader_parameter("tile", SURFACES[pattern][1])
+	material.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
 	mesh.material = material
 	mesh_instance.mesh = mesh
 	mesh_instance.position.y = -size.y / 2.0

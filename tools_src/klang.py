@@ -66,7 +66,10 @@ def effects():
     do('greifen', .15, T(0, 300, .13, .6, 420)); do('ablegen', .18, T(0, 320, .15, .7, 170))
     do('einrasten', .5, T(0, 130, .3, .9, 80), N(0, .12, .6, .5, 6), T(.12, 660, .35, .3, parts=BELL))
     do('hebel', .8, *[N(i * .09, .06, .6, .5, 5, seed=i) for i in range(4)], T(.4, 110, .35, .9, 70))
-    do('klick', .08, T(0, 700, .07, .5, 900)); 
+    do('klick', .08, T(0, 700, .07, .5, 900));
+    do('stern', .7, *[T(i * .05, f, .5, .35, parts=BELL) for i, f in enumerate((1047, 1319, 1568, 2093))])
+    do('schritt', .09, N(0, .08, .6, .16, 6), T(0, 170, .06, .5, 110))
+    do('landen', .2, N(0, .16, .7, .14, 6), T(0, 130, .14, .8, 70))
     do('kontrollpunkt', 1.0, T(0, 659, .5, .4, parts=BELL), T(.14, 988, .8, .4, parts=BELL))
     do('geschafft', 2.4, *[T(i * .14, f, 1.0, .4, parts=SOFT) for i, f in enumerate((523, 659, 784, 1047))], *[T(.6, f, 1.7, .3, parts=SOFT, decay=3) for f in (523, 659, 784, 1319)])
     do('toast', .35, N(0, .2, .9, .25, 6), T(0, 150, .2, .8, 70)); do('platsch', .5, N(0, .4, .8, .2, 5, .02), T(0, 300, .2, .4, 90))

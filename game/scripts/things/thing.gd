@@ -7,7 +7,10 @@ extends Node3D
 const STEAM_HEIGHT := 3.0
 const REACH_HEIGHT := 1.3
 const SURFACE := preload("res://scripts/look/thing.gdshader")
-const LOOKS := { Reaction.State.WATER: 1, Reaction.State.ICE: 2, Reaction.State.HOT: 3, Reaction.State.COOLED: 4 }
+const LOOKS := { Reaction.State.WATER: 1, Reaction.State.ICE: 2, Reaction.State.HOT: 3, Reaction.State.COOLED: 4,
+	Reaction.State.SOLID: 5, Reaction.State.GLASS: 7, Reaction.State.WARM: 7, Reaction.State.CHILLED: 7, Reaction.State.MELTED: 8 }
+## So lange frisst sich der neue Zustand sichtbar über den alten.
+const CHANGE_TIME := 0.7
 const CHEESE := Color("f0a83a")
 const SEE_THROUGH := {
 	Reaction.State.WATER: 0.88, Reaction.State.ICE: 0.88,
@@ -51,6 +54,8 @@ var _rim: Node3D
 var _edges: Node3D
 var _steam: Node3D
 var _melt: Node3D
+var _change := 1.0
+var _shown := {}
 
 
 func _init() -> void:
@@ -66,6 +71,13 @@ func _ready() -> void:
 	_mesh.mesh = BoxMesh.new()
 	_material = ShaderMaterial.new()
 	_material.shader = SURFACE
+	for title: String in ["wellen", "eis"]:
+		_material.set_shader_parameter(title, Stoff.ton(title))
+		_material.set_shader_parameter(title + "_n", Stoff.relief(title))
+	var cloth := "kaese" if cheese else "butter"
+	_material.set_shader_parameter("stoff", Stoff.ton(cloth))
+	_material.set_shader_parameter("stoff_n", Stoff.relief(cloth))
+	_material.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
 	_mesh.material_override = _material
 	_rim = Node3D.new()
 	_rim.visible = false
@@ -89,6 +101,9 @@ func _physics_process(delta: float) -> void:
 		_steam.call("stop_root")
 	var blink := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.02)
 	_material.set_shader_parameter("cracks", blink if reaction.warning() else 0.0)
+	if _change < 1.0:
+		_change = minf(_change + delta / CHANGE_TIME, 1.0)
+		_material.set_shader_parameter("change", _change)
 
 
 func reset() -> void:
@@ -172,6 +187,7 @@ func _on_changed(state: Reaction.State) -> void:
 		if _melt != null:
 			_melt.call("play")
 	_sound(state)
+	_show_change(state)
 	if _steam != null:
 		_steam.call("play" if state == Reaction.State.STEAM else "stop_root")
 	_refresh()
@@ -185,6 +201,39 @@ func _sound(state: Reaction.State) -> void:
 	}.get(state, "")
 	if title != "" and is_inside_tree() and reaction.touched:
 		Sfx.play(title)
+
+
+## Vom Auslöser aus läuft der Wechsel über die Fläche, dazu Splitter, Funken oder Spritzer.
+func _show_change(state: Reaction.State) -> void:
+	if not is_inside_tree() or not reaction.touched:
+		_change = 1.0
+		_material.set_shader_parameter("change", 1.0)
+		return
+	var cold := state in [Reaction.State.ICE, Reaction.State.SOLID, Reaction.State.CHILLED]
+	var by := global_position + _center()
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		if (p.kind == Player.Kind.EIS) == cold and p.global_position.distance_to(by) < _area().length():
+			by = p.global_position
+	_material.set_shader_parameter("origin", by)
+	_change = 0.0 if state not in GONE and kind != Reaction.Kind.CORN else 1.0
+	_material.set_shader_parameter("change", _change)
+	var area := _area()
+	var on_top := global_position + _center() + Vector3.UP * (area.y if _stands() else 0.1)
+	var wide := Vector3(area.x * 0.45, 0.05, area.z * 0.45)
+	var many := clampi(int(area.x * area.z * 0.6), 14, 70)
+	match state:
+		Reaction.State.ICE, Reaction.State.CHILLED:
+			Sparkle.burst(self, on_top, {"mask": "glitzer", "color": Color(1.4, 1.9, 2.0), "amount": many, "life": 1.1, "size": 0.45, "speed": 1.6, "area": wide, "gravity": -1.0, "add": true, "sudden": 0.5})
+		Reaction.State.COOLED, Reaction.State.WATER:
+			Sparkle.burst(self, on_top, {"mask": "wolke", "color": Color(0.75, 0.7, 0.9, 0.35), "amount": many / 2, "life": 1.5, "size": 1.3, "speed": 1.4, "area": wide, "spread": 20.0, "grow": true, "sudden": 0.5})
+		Reaction.State.HOT, Reaction.State.WARM:
+			Sparkle.burst(self, on_top, {"mask": "punkt", "color": Color(2.2, 0.9, 0.25), "amount": many, "life": 0.9, "size": 0.16, "speed": 2.4, "area": wide, "add": true, "sudden": 0.4})
+		Reaction.State.BROKEN:
+			SharedCamera.shake(self, 0.5)
+			Sparkle.burst(self, on_top + Vector3.DOWN * area.y * 0.5, {"mask": "glitzer", "color": Color(1.5, 1.7, 2.2), "amount": 90, "life": 1.4, "size": 0.5, "speed": 5.0, "area": Vector3(area.x * 0.45, area.y * 0.4, area.z * 0.5), "gravity": -9.0, "add": true})
+		Reaction.State.POPPED:
+			SharedCamera.shake(self, 0.45)
+			Sparkle.burst(self, on_top, {"mask": "wolke", "color": Color(1.0, 0.95, 0.85, 0.9), "amount": 26, "life": 0.9, "size": 1.1, "speed": 6.0, "spread": 80.0, "drag": 5.0})
 
 
 func _refresh() -> void:
@@ -211,9 +260,12 @@ func _refresh() -> void:
 	_mesh.position = drawn_top + Vector3.DOWN * drawn.y / 2.0
 	_mesh.visible = state not in GONE
 	var is_cheese := cheese and kind == Reaction.Kind.BUTTER
-	_material.set_shader_parameter("color", CHEESE if is_cheese else COLORS[state])
-	_material.set_shader_parameter("look", LOOKS.get(state, 0))
-	_material.set_shader_parameter("alpha", SEE_THROUGH.get(state, 1.0))
+	_material.set_shader_parameter("size", drawn)
+	var next := {"color": CHEESE if is_cheese else COLORS[state], "look": LOOKS.get(state, 0), "alpha": SEE_THROUGH.get(state, 1.0)}
+	for part: String in next:
+		_material.set_shader_parameter("old_" + part, _shown.get(part, next[part]))
+		_material.set_shader_parameter(part, next[part])
+	_shown = next
 	_build_rim(area, top)
 	if kind == Reaction.Kind.GLASS:
 		_build_edges(COLORS[state], state != Reaction.State.BROKEN)

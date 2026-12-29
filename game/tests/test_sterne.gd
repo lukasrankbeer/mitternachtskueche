@@ -1,0 +1,68 @@
+extends LevelCase
+## Jeder Sternenzucker ist mit echten Eingaben erreichbar, allein durch Laufen und Springen.
+
+
+func collect_all(title: String) -> void:
+	await open_level("levels/" + title)
+	unleash()
+	room.process_mode = Node.PROCESS_MODE_ALWAYS
+	if room.get("toaster") != null:
+		room.toaster.active = false
+	check_eq(room.stars.size(), Game.STARS, "Anzahl")
+	for star: Star in room.stars:
+		var at := star.global_position
+		var kind := EIS
+		for thing: Thing in get_tree().get_nodes_in_group("things"):
+			if thing.covers(at) and thing.reaction.state == S.HOT:
+				kind = FUNKE
+		var p := person(kind)
+		p.danger.rescue()
+		p.place(Vector3(at.x - signf(at.x) * 2.8, at.y + 2.3, at.z))
+		await frames(50)
+		for i in 60 * 6:
+			steer_to(kind, at.x, at.z)
+			button(kind, JOY_BUTTON_A, i % 50 < 3)
+			await frames(1)
+			if star.taken:
+				break
+		check(star.taken, "%s bei %s, Figur bei %s" % [star.name, at, p.position])
+	check_eq(room.stars_taken(), Game.STARS, "alle")
+
+
+func test_zuckerdose() -> void:
+	await collect_all("zuckerdose")
+
+
+func test_glas() -> void:
+	await collect_all("glas")
+
+
+func test_butterdose() -> void:
+	await collect_all("butterdose")
+
+
+func test_popcorn() -> void:
+	await collect_all("popcorn")
+
+
+func test_herdkante() -> void:
+	await collect_all("herdkante")
+
+
+func test_toaster() -> void:
+	await collect_all("toaster")
+
+
+func test_saved_until_new_game() -> void:
+	Settings.use_file("user://test_sterne.cfg")
+	Game.store_star(1, 0)
+	Game.store_star(1, 9)
+	Game.store_star(1, 9)
+	check_eq(Game.stars_in(1), 2, "zwei gemerkt")
+	check(Game.has_star(1, 9) and not Game.has_star(1, 3) and not Game.has_star(0, 0), "genau diese")
+	check_eq(Game.all_stars(), 2)
+	Game.new_game()
+	check_eq(Game.all_stars(), 2, "erst beim Start gelöscht")
+	Game.start()
+	check_eq(Game.all_stars(), 0, "neues Spiel, neue Suche")
+	await frames(5)

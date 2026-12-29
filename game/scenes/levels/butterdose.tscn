@@ -57,7 +57,7 @@ process_mode = 1
 position = Vector3(0, 0, -2.5)
 script = ExtResource("block")
 size = Vector3(14, 1, 9)
-color = Color(0.4, 0.27, 0.42, 1)
+color = Color(0.56, 0.36, 0.36, 1)
 
 [node name="Wand1" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 2.5, -2.5)
@@ -86,7 +86,7 @@ pattern = 1
 position = Vector3(0, 0, -20.25)
 script = ExtResource("block")
 size = Vector3(14, 1, 13.5)
-color = Color(0.4, 0.27, 0.42, 1)
+color = Color(0.56, 0.36, 0.36, 1)
 
 [node name="Wand3" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 2.5, -20.25)
@@ -109,7 +109,7 @@ flow_size = Vector3(3.4, 1.6, 2.4)
 position = Vector3(0, 3.4, -30.5)
 script = ExtResource("block")
 size = Vector3(14, 4.4, 7)
-color = Color(0.4, 0.27, 0.42, 1)
+color = Color(0.56, 0.36, 0.36, 1)
 
 [node name="Wand4" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 5.9, -30.5)
@@ -139,7 +139,7 @@ pattern = 1
 position = Vector3(0, 3.4, -47.0)
 script = ExtResource("block")
 size = Vector3(14, 4.4, 6)
-color = Color(0.4, 0.27, 0.42, 1)
+color = Color(0.56, 0.36, 0.36, 1)
 
 [node name="Wand6" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 5.9, -47.0)
@@ -169,7 +169,7 @@ pattern = 1
 position = Vector3(0, 3.4, -64.5)
 script = ExtResource("block")
 size = Vector3(14, 4.4, 9)
-color = Color(0.4, 0.27, 0.42, 1)
+color = Color(0.56, 0.36, 0.36, 1)
 
 [node name="Wand8" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 5.9, -64.5)

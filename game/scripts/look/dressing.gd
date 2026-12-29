@@ -1,0 +1,248 @@
+class_name Dressing
+extends Node3D
+## Richtet einen Abschnitt ein: Flecken, Krümel, Kräuter, hängende Sachen, Mondlicht und die Küche dahinter.
+## Alles ist nur Schmuck. Der Zufall hängt am Namen, ein Abschnitt sieht also immer gleich aus.
+
+const FLOOR_Y := -13.0
+const STAINS := [
+	["kaffeerand", Color(0.16, 0.07, 0.05, 0.75), 2.4], ["spritzer", Color(0.12, 0.05, 0.16, 0.6), 2.0],
+	["mehl", Color(0.95, 0.92, 1.0, 0.55), 3.4], ["kruemel", Color(0.85, 0.62, 0.36, 1.0), 2.2],
+	["risse", Color(0.06, 0.03, 0.12, 0.7), 2.4], ["kruemel", Color(0.95, 0.93, 1.0, 1.0), 1.8],
+]
+
+var crumbs: Crumbs
+var _random := RandomNumberGenerator.new()
+var _room: Level
+var _floors: Array[Block] = []
+var _motes: GPUParticles3D
+
+
+static func furnish(room: Level) -> Dressing:
+	var dressing := Dressing.new()
+	dressing.name = "Schmuck"
+	dressing._room = room
+	room.get_node("World").add_child(dressing)
+	return dressing
+
+
+func _ready() -> void:
+	_random.seed = hash(_room.title)
+	crumbs = Crumbs.new()
+	add_child(crumbs)
+	var low := 0.0
+	var high := 0.0
+	var width := 6.0
+	for block: Node in _room.get_node("World/Blocks").get_children():
+		if not block is Block or block.invisible:
+			continue
+		var at: Vector3 = block.position
+		if block.size.x >= 11.0 and absf(at.x) < 0.1 and block.size.z >= 2.0:
+			_floors.append(block)
+			low = minf(low, at.z - block.size.z / 2.0)
+			high = maxf(high, at.z + block.size.z / 2.0)
+			width = block.size.x
+			_dirty(block)
+		elif block.size.x == 1.0 and at.x < 0.0 and block.size.z >= 2.0:
+			_hang_on(block)
+	_kitchen(low, high, width)
+	_moonlight(low, high)
+	_motes = Sparkle.steady(self, Vector3.ZERO, {"mask": "punkt", "color": Color(0.9, 0.85, 1.3, 0.55), "amount": 90, "life": 9.0, "size": 0.075, "speed": 0.25, "spread": 180.0, "area": Vector3(10, 4, 9), "drift": 0.6, "fade_in": 0.3, "add": true})
+
+
+func _process(_delta: float) -> void:
+	_motes.global_position = _room.camera.focus + Vector3.UP * 2.0
+
+
+## Liegt hier im Boden ein Becken, eine Platte oder steht etwas darauf?
+func _is_free(at: Vector3, room_needed: float) -> bool:
+	for thing: Thing in get_tree().get_nodes_in_group("things"):
+		var way := at - thing.global_position
+		if absf(way.x) < thing.size.x / 2.0 + room_needed and absf(way.z) < thing.size.z / 2.0 + room_needed:
+			return false
+	return not _room.get_node("World/Blocks").get_children().any(func(b: Node) -> bool:
+		return b is Block and not b.invisible and b.position.y > at.y + 0.1 \
+			and absf(at.x - b.position.x) < b.size.x / 2.0 + room_needed and absf(at.z - b.position.z) < b.size.z / 2.0 + room_needed)
+
+
+func _dirty(block: Block) -> void:
+	var area := block.size.x * block.size.z
+	for i in int(area / 13.0):
+		var stain: Array = STAINS[_random.randi() % STAINS.size()]
+		var at := block.position + Vector3(_random.randf_range(-0.46, 0.46) * block.size.x, 0, _random.randf_range(-0.42, 0.42) * block.size.z)
+		if not _is_free(at, 0.6):
+			continue
+		var decal := Decal.new()
+		var wide: float = stain[2] * _random.randf_range(0.6, 1.1)
+		decal.size = Vector3(wide, 0.5, wide)
+		decal.texture_albedo = Stoff.mask(stain[0])
+		decal.modulate = stain[1]
+		decal.cull_mask = 1
+		decal.position = at
+		decal.rotation.y = _random.randf() * TAU
+		decal.distance_fade_enabled = true
+		decal.distance_fade_begin = 34.0
+		add_child(decal)
+	for i in int(area / 16.0):
+		var at := block.position + Vector3(_random.randf_range(-0.45, 0.45) * block.size.x, 0, _random.randf_range(-0.4, 0.4) * block.size.z)
+		if _is_free(at, 0.5):
+			crumbs.add(at, _random.randi() % 3)
+
+
+## Schmückt die Wand links: Kräutertöpfe oben, Kellen und Tücher davor, Spinnweben.
+func _hang_on(wall: Block) -> void:
+	var front := wall.position.x + 0.5
+	var from := wall.position.z + wall.size.z / 2.0
+	var top := wall.position.y
+	var z := from - 1.4
+	while z > from - wall.size.z + 1.0:
+		match _random.randi() % 4:
+			0:
+				_herbs(Vector3(wall.position.x, top, z))
+			1:
+				_ladle(Vector3(front + 0.22, top - 0.35, z))
+				_ladle(Vector3(front + 0.22, top - 0.35, z - 0.8))
+			2:
+				_towel(Vector3(front + 0.14, top - 0.3, z))
+			3:
+				_herbs(Vector3(wall.position.x, top, z))
+				_ladle(Vector3(front + 0.22, top - 0.35, z - 0.9))
+		z -= _random.randf_range(2.6, 4.2)
+	var web := Shapes.add(self, _quad(1.5), _cutout("spinnennetz", Color(0.85, 0.85, 1.0, 0.55)), Vector3(front + 0.02, top - 0.78, from - 0.78))
+	web.rotation.y = PI / 2.0
+	web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _herbs(at: Vector3) -> void:
+	var pot := Node3D.new()
+	pot.position = at
+	add_child(pot)
+	Shapes.add(pot, Shapes.tube(0.46, 0.34, 0.62), Stoff.paint(Color("b5654a"), "stein", 1.6, 1.6), Vector3(0, 0.31, 0))
+	Shapes.add(pot, Shapes.ring(0.4, 0.52), Stoff.paint(Color("c47658"), "stein", 1.6, 1.6), Vector3(0, 0.6, 0))
+	Shapes.add(pot, Shapes.tube(0.42, 0.42, 0.04), Stoff.paint(Color("3a2430"), "zucker", 0.8), Vector3(0, 0.56, 0))
+	var leaf := PlaneMesh.new()
+	leaf.orientation = PlaneMesh.FACE_Z
+	leaf.size = Vector2(0.42, 0.62)
+	leaf.center_offset = Vector3(0, 0.31, 0)
+	leaf.subdivide_depth = 3
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = leaf
+	many.instance_count = 26
+	for i in many.instance_count:
+		var part := float(i) / many.instance_count
+		var turn := i * 2.4
+		var lean := lerpf(0.15, 1.25, part)
+		var tilt := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, lean)
+		many.set_instance_transform(i, Transform3D(tilt.scaled(Vector3.ONE * _random.randf_range(0.8, 1.25)), Vector3(sin(turn) * 0.16, 0.55 + (1.0 - part) * 0.5, cos(turn) * 0.16)))
+		many.set_instance_color(i, Color(1, 1, 1).lerp(Color(0.75, 0.95, 1.1), _random.randf()))
+	var bush := MultiMeshInstance3D.new()
+	bush.multimesh = many
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://scripts/look/blatt.gdshader")
+	paint.set_shader_parameter("maske", Stoff.mask("blatt"))
+	paint.set_shader_parameter("color", Color("4f9a5c"))
+	bush.material_override = paint
+	pot.add_child(bush)
+
+
+func _ladle(at: Vector3) -> void:
+	var metal := Stoff.paint(Color("b9b2d2"), "metall", 1.0, 0.7, 0.6)
+	Shapes.add(self, Shapes.ball(0.07), metal, at)
+	var swing := Swing.new()
+	swing.position = at
+	add_child(swing)
+	Shapes.add(swing, Shapes.box(Vector3(0.05, 1.05, 0.13)), metal, Vector3(0, -0.55, 0))
+	var bowl := Shapes.add(swing, Shapes.ball(0.3), metal, Vector3(0.06, -1.2, 0))
+	bowl.scale = Vector3(0.45, 1.0, 0.9)
+
+
+func _towel(at: Vector3) -> void:
+	var cloth := Shapes.add(self, Prop._curtain_mesh(Vector2(1.3, 1.6)), Prop._curtain([Color("b3445f"), Color("4b6fb8"), Color("c98a3a")][_random.randi() % 3]), at + Vector3.DOWN * 0.8)
+	cloth.rotation.y = PI / 2.0
+	var rod := Shapes.add(self, Shapes.tube(0.05, 0.05, 1.7), Stoff.paint(Color("b9b2d2"), "metall", 1.0, 0.7, 0.6), at)
+	rod.rotation.x = PI / 2.0
+
+
+## Schränke unter der Arbeitsplatte, Fliesenboden tief unten, warmes Licht aus dem Nebenzimmer.
+func _kitchen(low: float, high: float, width: float) -> void:
+	var long := high - low
+	var middle := (high + low) / 2.0
+	var ground := Block.make(Vector3(110, 1, long + 70.0), Vector3(20, FLOOR_Y, middle))
+	ground.color = Color("6a5794")
+	ground.pattern = 1
+	add_child(ground)
+	ground.collision_layer = 0
+	(ground.mesh_instance.mesh.material as ShaderMaterial).set_shader_parameter("tile", 22.0)
+	# Nur unter festem Boden, sonst sähe eine Lücke begehbar aus.
+	for block in _floors:
+		var under := block.position.y - block.size.y
+		var parts := maxi(roundi(block.size.z / 6.0), 1)
+		var deep := block.size.z / parts
+		for i in parts:
+			var middle_z := block.position.z + block.size.z / 2.0 - deep * (i + 0.5)
+			var door := Block.make(Vector3(width - 1.2, under - FLOOR_Y, deep - 0.15), Vector3(0, under, middle_z))
+			door.color = Color("4d3a78")
+			add_child(door)
+			door.collision_layer = 0
+			Shapes.add(self, Shapes.ball(0.28), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.7, 0.6), Vector3(width / 2.0 - 0.5, under - 2.0, middle_z))
+	for i in int(long / 30.0) + 1:
+		var spot := Vector3(17.0 + _random.randf_range(0, 5), 0, high - 14.0 - i * 30.0)
+		_chair(spot)
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(spot.x + 6.0, FLOOR_Y + 9.0, spot.z - 9.0)
+		lamp.light_color = Color("ff9a55")
+		lamp.light_energy = 6.0
+		lamp.omni_range = 26.0
+		add_child(lamp)
+
+
+func _chair(at: Vector3) -> void:
+	var wood := Stoff.paint(Color("7a5590"), "holz", 5.0)
+	var turned := Node3D.new()
+	turned.position = Vector3(at.x, FLOOR_Y, at.z)
+	turned.rotation.y = _random.randf_range(-0.6, 0.6)
+	add_child(turned)
+	Shapes.add(turned, Figure._rounded_box(Vector3(7, 0.7, 7), 0.3), wood, Vector3(0, 7, 0))
+	for x: float in [-2.9, 2.9]:
+		for z: float in [-2.9, 2.9]:
+			Shapes.add(turned, Shapes.tube(0.35, 0.28, 7.0), wood, Vector3(x, 3.5, z))
+		Shapes.add(turned, Shapes.tube(0.3, 0.35, 5.0), wood, Vector3(x, 9.5, -2.9))
+	Shapes.add(turned, Figure._rounded_box(Vector3(6.6, 1.8, 0.5), 0.2), wood, Vector3(0, 11, -2.9))
+
+
+## Fensterlicht alle paar Meter, und am Ende wartet die Katze.
+func _moonlight(low: float, high: float) -> void:
+	var z := high - 9.0
+	while z > low + 2.0:
+		var height := _floor_at(z)
+		Mood.window_light(self, Vector3(-15, height + 15.0, z + 5.0), Vector3(0.5, height, z))
+		z -= 21.0
+	var end := _room.get_node_or_null("World/Blocks/WandEnde") as Block
+	if end != null:
+		var cat := Cat.new()
+		cat.position = Vector3(3.6, end.position.y, end.position.z)
+		add_child(cat)
+
+
+func _floor_at(z: float) -> float:
+	var best := 0.0
+	for block in _floors:
+		if absf(block.position.z - z) <= block.size.z / 2.0:
+			best = maxf(best, block.position.y)
+	return best
+
+
+static func _quad(size: float) -> QuadMesh:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	return quad
+
+
+static func _cutout(mask: String, color: Color) -> StandardMaterial3D:
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = Stoff.mask(mask)
+	paint.albedo_color = color
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return paint

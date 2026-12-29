@@ -67,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_walk(delta)
 	_place_shadow()
+	RenderingServer.global_shader_parameter_set(&"funke_ort" if kind == Kind.FUNKE else &"eis_ort", global_position)
 
 
 ## Setzt die Figur um und vergisst jede Bewegung.
@@ -90,6 +91,8 @@ func stun(seconds: float, push: Vector3) -> void:
 	stunned = seconds
 	velocity += push
 	drop()
+	if input != null:
+		input.rumble(0.7, 0.25)
 
 
 func drop() -> void:

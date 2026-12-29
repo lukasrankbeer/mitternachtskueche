@@ -78,7 +78,7 @@ DECO=Path('game/scripts/look/prop.gd').exists()
 
 def zuckerdose():
     l=L('zuckerdose','1  Zuckerdose')
-    l.ground=HOLZ
+    l.ground=HOLZ; l.tone='0.47, 0.32, 0.45'
     l.floor(2,-8,0); l.floor(-8,-10,1,color=SUGAR); l.floor(-10,-14,2)
     l.pool('Puddle',-14,-23,2); l.floor(-23,-26,2); l.hot('Saucer',-26,-35,2); l.floor(-35,-47,2); l.floor(-47,-58,5.2)
     l.block('Tin',0,3.6,-41,2,1.6,2,'0.435, 0.525, 0.788',KERAMIK,parent='World',script='heavy',uniq=True,travel=n3(0,0,-5))
@@ -90,7 +90,7 @@ def zuckerdose():
     l.write()
 def glas():
     l=L('glas','2  Übergelaufenes Glas',ambient='0.5, 0.58, 0.9')
-    l.ground=STEIN; l.tone='0.29, 0.31, 0.5'
+    l.ground=STEIN; l.tone='0.36, 0.42, 0.6'
     l.floor(2,-6,0); l.pool('Puddle',-6,-15,0); l.floor(-15,-20,0); l.floor(-20,-23,0,True); l.floors.pop()
     l.block('StufenGrund',2,0,-21.5,2,2.2,3); l.thing('SteamPool',0,-3,0,-21.5,8,.4,3); l.block('Vorsprung',5,3,-21.5,4,4,3,l.tone,l.ground)
     l.group('Steps'); l.step('Stufe1',2,-20.63,1,1.96,1.24); l.step('Stufe2',2,-22.13,2,1.96,1.74)
@@ -106,7 +106,7 @@ def glas():
     l.write()
 def butterdose():
     l=L('butterdose','3  Butterdose',ambient='0.74, 0.58, 0.72')
-    l.ground=HOLZ; l.tone='0.4, 0.27, 0.42'
+    l.ground=HOLZ; l.tone='0.56, 0.36, 0.36'
     l.floor(2,-7,0); l.thing('Butter',1,0,0,-6,2,.9,1.5,flow_offset=n3(0,0,-4.25),flow_size=n3(6,.5,6.5)); l.gapwall(-7,-13.5,0)
     l.floor(-13.5,-27,0); l.thing('Cheese',1,-1.8,0,-23.4,2,3,2,cheese='true',flow_offset=n3(3,1.6,-2.4),flow_size=n3(3.4,1.6,2.4))
     l.floor(-27,-34,3.4); l.thing('Soft1',1,0,3.4,-33,2,.9,1.5,flow_offset=n3(0,0,-6),flow_size=n3(6,.5,10),remelt_time=5.0); l.gapwall(-34,-44,3.4)
@@ -120,7 +120,7 @@ def butterdose():
     l.write()
 def popcorn():
     l=L('popcorn','4  Popcornschüssel',ambient='0.72, 0.52, 0.8')
-    l.ground=HOLZ; l.tone='0.36, 0.25, 0.46'
+    l.ground=HOLZ; l.tone='0.46, 0.3, 0.5'
     l.floor(2,-12,0); l.floor(-12,-18,3.2); l.hot('Tray',-18,-27,3.2); l.floor(-27,-32,3.2)
     l.floor(-32,-38,6.4); l.pool('Spill',-38,-47,6.4); l.floor(-47,-52,6.4); l.gapwall(-52,-57,6.4); l.floor(-57,-67,8.2)
     l.group('Corns'); l.corn('Mais1',-1.5,0,-3); l.corn('Mais2',-1.5,3.2,-15); l.corn('Mais3',-1.5,6.4,-35.5)
@@ -132,7 +132,7 @@ def popcorn():
     l.write()
 def herdkante():
     l=L('herdkante','5  Herdkante',song='flucht',ambient='0.8, 0.5, 0.62',moon='0.95, 0.72, 0.75')
-    l.ground=METALL; l.tone='0.33, 0.29, 0.43'
+    l.ground=METALL; l.tone='0.42, 0.38, 0.5'
     l.group('Pools'); l.group('Burners'); l.group('Glasses')
     l.floor(2,-10,0); l.pool('Pfuetze1',-10,-19,0,'World/Pools',False); l.floor(-19,-23,0); l.hot('Platte1',-23,-32,0,'World/Burners',False); l.floor(-32,-44,0)
     l.thing('Glas1',4,0,0,-37,14,3,.6,'World/Glasses',False)
@@ -147,7 +147,7 @@ def herdkante():
     l.write()
 def toaster():
     l=L('toaster','Der Toaster',song='boss',width=12,wall=False,ambient='0.72, 0.46, 0.62')
-    l.ground=STEIN; l.tone='0.34, 0.24, 0.42'
+    l.ground=STEIN; l.tone='0.46, 0.34, 0.5'
     l.script='toasterkampf'
     l.floor(2,-13.8,0)
     l.n[-1]=l.n[-1].replace('Vector3(12, 1,','Vector3(12, 6,')

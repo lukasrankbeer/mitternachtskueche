@@ -22,3 +22,23 @@ enabled=PackedStringArray("res://addons/effekseer/plugin.cfg")
 renderer/rendering_method="forward_plus"
 anti_aliasing/quality/msaa_3d=1
 environment/defaults/default_clear_color=Color(0.114, 0.082, 0.2, 1)
+
+[importer_defaults]
+
+texture={
+"compress/high_quality": true,
+"compress/mode": 2,
+"detect_3d/compress_to": 0,
+"mipmaps/generate": true
+}
+
+[shader_globals]
+
+funke_ort={
+"type": "vec3",
+"value": Vector3(0, -100, 0)
+}
+eis_ort={
+"type": "vec3",
+"value": Vector3(0, -100, 0)
+}

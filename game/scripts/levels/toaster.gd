@@ -80,10 +80,16 @@ func hop_to(z: float) -> void:
 	_hop = create_tween()
 	var start := position.z
 	for i in 3:
-		_hop.tween_callback(Sfx.play.bind("toaster_huepft"))
+		_hop.tween_callback(_stomp)
 		_hop.tween_method(func(part: float) -> void:
 			position.z = lerpf(start, z, (i + part) / 3.0)
 			position.y = base_y + sin(part * PI) * 2.0, 0.0, 1.0, 0.5)
+
+
+func _stomp() -> void:
+	Sfx.play("toaster_huepft")
+	SharedCamera.shake(self, 0.45)
+	Sparkle.burst(get_parent(), global_position, {"mask": "wolke", "color": Color(0.7, 0.6, 0.85, 0.5), "amount": 24, "life": 0.9, "size": 2.2, "speed": 5.0, "spread": 85.0, "area": Vector3(1.6, 0.1, 2.8), "drag": 4.0, "grow": true})
 
 
 func fall_asleep() -> void:
@@ -94,6 +100,7 @@ func fall_asleep() -> void:
 ## Zielt zuerst auf geschmolzene Butter, sonst auf die Figuren.
 func _fire() -> void:
 	Sfx.play("toaster_schiesst")
+	Sparkle.burst(self, global_position + Vector3.UP * 5.2, {"mask": "punkt", "color": Color(2.4, 1.0, 0.3), "amount": 40, "life": 0.9, "size": 0.24, "speed": 9.0, "spread": 25.0, "gravity": -6.0, "add": true, "area": Vector3(0.6, 0.1, 1.8)})
 	var goals: Array[Vector3] = []
 	for slot in slots:
 		if slot.wants_toast():
@@ -118,8 +125,8 @@ func _ground_below(point: Vector3) -> Vector3:
 func _build() -> void:
 	_model = Node3D.new()
 	add_child(_model)
-	var skin := Shapes.paint(Palette.BOSS, 0.35)
-	var chrome := Shapes.paint(Color("8d86a8"), 0.25)
+	var skin := Stoff.paint(Palette.BOSS, "keramik", 3.0, 1.1)
+	var chrome := Stoff.paint(Color("a9a2c4"), "metall", 2.0, 0.7, 0.6)
 	var dark := Shapes.paint(Palette.FACE)
 	Shapes.add(_model, Figure._rounded_box(BODY, 0.7), skin, Vector3(0, 0.4 + BODY.y / 2.0, 0))
 	Shapes.add(_model, Shapes.box(Vector3(BODY.x + 0.1, 0.5, BODY.z - 0.8)), chrome, Vector3(0, 0.6, 0))

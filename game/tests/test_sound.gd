@@ -5,7 +5,7 @@ extends TestCase
 func test_every_sound_exists() -> void:
 	var finder := RegEx.create_from_string("Sfx\\.play(?:\\.bind)?\\((?:\"([a-z_]+)\")?(?:.*else \"([a-z_]+)\")?|: \"([a-z]+)\",? ?(?=.*Reaction|$)")
 	var found := 0
-	for folder: String in ["world", "player", "things", "levels"]:
+	for folder: String in ["world", "player", "things", "levels", "look"]:
 		for file in DirAccess.get_files_at("res://scripts/" + folder):
 			if not file.ends_with(".gd"):
 				continue
@@ -15,7 +15,7 @@ func test_every_sound_exists() -> void:
 						found += 1
 						check(ResourceLoader.exists("res://sound/%s.wav" % hit.get_string(i)), hit.get_string(i))
 	check(found > 20, "%d gefunden" % found)
-	for title: String in ["frieren", "dampf", "schmelzen", "fest", "zischen", "plopp", "knacken", "glas", "nacht", "titel", "flucht", "boss"]:
+	for title: String in ["frieren", "dampf", "schmelzen", "fest", "stern", "schritt", "landen", "zischen", "plopp", "knacken", "glas", "nacht", "titel", "flucht", "boss"]:
 		check(ResourceLoader.exists("res://sound/%s.wav" % title), title)
 
 
