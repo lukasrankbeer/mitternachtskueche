@@ -49,7 +49,7 @@ func _physics_process(_delta: float) -> void:
 func take() -> void:
 	hide_away()
 	Sfx.play("stern", -4.0)
-	Sparkle.burst(get_parent(), global_position + Vector3.UP * HEIGHT, {"mask": "glitzer", "color": Color(2.4, 1.9, 0.9), "amount": 22, "life": 0.8, "size": 0.5, "speed": 3.6, "spread": 180.0, "drag": 3.0, "add": true})
+	Efx.burst(get_parent(), "stern", global_position + Vector3.UP * (HEIGHT - 0.5))
 	collected.emit()
 
 

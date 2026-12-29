@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cjnjvqvldasce"
+path="res://.godot/imported/feuerwand.efkefc-3511c1baf1081210cce5b9bc9f8e839f.res"
+
+[deps]
+
+source_file="res://effects/feuerwand.efkefc"
+dest_files=["res://.godot/imported/feuerwand.efkefc-3511c1baf1081210cce5b9bc9f8e839f.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

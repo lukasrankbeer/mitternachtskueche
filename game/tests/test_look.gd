@@ -1,6 +1,5 @@
 extends TestCase
 
-const EFFECTS := ["funken", "dampf", "frost", "schmelzen"]
 
 
 func test_palette_matches_vault() -> void:
@@ -19,7 +18,15 @@ func test_palette_matches_vault() -> void:
 
 
 func test_effects_load() -> void:
-	for title: String in EFFECTS:
+	var used: Array[String] = ["funken", "frost", "sprudel", "glut"]
+	var finder := RegEx.create_from_string("Efx\\.(?:make|steady|burst|sweep)\\([^,\"]+, \"([a-z_]+)\"")
+	for folder: String in ["world", "player", "things", "levels", "look"]:
+		for file in DirAccess.get_files_at("res://scripts/" + folder):
+			if file.ends_with(".gd"):
+				for hit in finder.search_all(FileAccess.get_file_as_string("res://scripts/%s/%s" % [folder, file])):
+					used.append(hit.get_string(1))
+	check(used.size() > 18, "%d gefunden" % used.size())
+	for title in used:
 		var effect: Resource = load("res://effects/%s.efkefc" % title)
 		check(effect != null and effect.is_class("EffekseerEffect"), title)
 

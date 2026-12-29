@@ -100,7 +100,7 @@ func fall_asleep() -> void:
 ## Zielt zuerst auf geschmolzene Butter, sonst auf die Figuren.
 func _fire() -> void:
 	Sfx.play("toaster_schiesst")
-	Sparkle.burst(self, global_position + Vector3.UP * 5.2, {"mask": "punkt", "color": Color(2.4, 1.0, 0.3), "amount": 40, "life": 0.9, "size": 0.24, "speed": 9.0, "spread": 25.0, "gravity": -6.0, "add": true, "area": Vector3(0.6, 0.1, 1.8)})
+	Efx.burst(self, "toastschuss", global_position + Vector3.UP * 5.2, 1.3)
 	var goals: Array[Vector3] = []
 	for slot in slots:
 		if slot.wants_toast():

@@ -19,6 +19,9 @@
 [ext_resource type="Script" path="res://scripts/levels/toast_slot.gd" id="slot"]
 [ext_resource type="Script" path="res://scripts/look/prop.gd" id="prop"]
 [ext_resource type="Script" path="res://scripts/things/star.gd" id="star"]
+[ext_resource type="Script" path="res://scripts/hazards/drip.gd" id="drip"]
+[ext_resource type="Script" path="res://scripts/hazards/roller.gd" id="roller"]
+[ext_resource type="Script" path="res://scripts/hazards/gas_jet.gd" id="jet"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1

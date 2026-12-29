@@ -16,6 +16,10 @@ const SEE_THROUGH := {
 	Reaction.State.WATER: 0.88, Reaction.State.ICE: 0.88,
 	Reaction.State.GLASS: 0.42, Reaction.State.WARM: 0.6, Reaction.State.CHILLED: 0.5,
 }
+## Was auf der Fläche dauernd in Bewegung ist, solange sie ihren Anfangszustand hat.
+const SIMMER := { Reaction.Kind.WATER: "sprudel", Reaction.Kind.PLATE: "glut" }
+## So nah muss jemand sein, damit es sprudelt und glüht.
+const SIMMER_RANGE := 26.0
 const GONE := [Reaction.State.STEAM, Reaction.State.POPPED, Reaction.State.BROKEN]
 const COLORS := {
 	Reaction.State.WATER: Color("3f9fd8"), Reaction.State.ICE: Color("8fe3ff"),
@@ -42,6 +46,8 @@ const COLORS := {
 @export var cheese := false
 ## Nur Butter: Sekunden, bis die fertige Brücke wieder schmilzt. 0: bleibt fest.
 @export var remelt_time := 0.0
+## So lange hält Eis oder eine abgekühlte Platte. 0: wie üblich.
+@export var hold_time := 0.0
 
 var reaction: Reaction
 var _flowed := false
@@ -54,6 +60,8 @@ var _rim: Node3D
 var _edges: Node3D
 var _steam: Node3D
 var _melt: Node3D
+var _simmer: Array[Node3D] = []
+var _simmering := false
 var _change := 1.0
 var _shown := {}
 
@@ -84,9 +92,16 @@ func _ready() -> void:
 	add_child(_rim)
 	if not Engine.is_editor_hint():
 		if kind == Reaction.Kind.WATER:
-			_steam = _emitter("res://effects/dampf.efkefc", Vector3(size.x / 6.0, 1.0, size.z / 3.0))
+			_steam = Efx.make(self, "dampf")
+			if _steam != null:
+				_steam.scale = Vector3(size.x / 6.0, 1.0, size.z / 3.0)
 		elif kind == Reaction.Kind.BUTTER:
-			_melt = _emitter("res://effects/schmelzen.efkefc", Vector3.ONE)
+			_melt = Efx.make(self, "schmelzen")
+		if kind in SIMMER:
+			for spot in Efx.grid(Vector2(size.x, size.z)):
+				var emitter := Efx.make(self, SIMMER[kind], spot, minf(size.z / 3.6, 1.0))
+				if emitter != null:
+					_simmer.append(emitter)
 	_body.add_child(_shape)
 	add_child(_body)
 	add_child(_mesh)
@@ -104,6 +119,17 @@ func _physics_process(delta: float) -> void:
 	if _change < 1.0:
 		_change = minf(_change + delta / CHANGE_TIME, 1.0)
 		_material.set_shader_parameter("change", _change)
+
+
+func _process(_delta: float) -> void:
+	if _simmer.is_empty():
+		return
+	var on: bool = reaction.state == Reaction.START[kind] and get_tree().get_nodes_in_group("players").any(
+		func(p: Player) -> bool: return p.global_position.distance_to(global_position) < SIMMER_RANGE)
+	if on != _simmering:
+		_simmering = on
+		for emitter in _simmer:
+			emitter.call("play" if on else "stop_root")
 
 
 func reset() -> void:
@@ -176,6 +202,7 @@ func highlighted() -> bool:
 func _setup() -> void:
 	reaction = Reaction.new(kind)
 	reaction.remelt_time = remelt_time
+	reaction.hold_time = hold_time
 	reaction.changed.connect(_on_changed)
 	if _body != null:
 		_refresh()
@@ -219,21 +246,20 @@ func _show_change(state: Reaction.State) -> void:
 	_material.set_shader_parameter("change", _change)
 	var area := _area()
 	var on_top := global_position + _center() + Vector3.UP * (area.y if _stands() else 0.1)
-	var wide := Vector3(area.x * 0.45, 0.05, area.z * 0.45)
-	var many := clampi(int(area.x * area.z * 0.6), 14, 70)
+	var flat := Vector2(area.x, area.z)
 	match state:
-		Reaction.State.ICE, Reaction.State.CHILLED:
-			Sparkle.burst(self, on_top, {"mask": "glitzer", "color": Color(1.4, 1.9, 2.0), "amount": many, "life": 1.1, "size": 0.45, "speed": 1.6, "area": wide, "gravity": -1.0, "add": true, "sudden": 0.5})
+		Reaction.State.ICE, Reaction.State.CHILLED, Reaction.State.SOLID:
+			Efx.sweep(self, "gefrieren", on_top, flat, by)
 		Reaction.State.COOLED, Reaction.State.WATER:
-			Sparkle.burst(self, on_top, {"mask": "wolke", "color": Color(0.75, 0.7, 0.9, 0.35), "amount": many / 2, "life": 1.5, "size": 1.3, "speed": 1.4, "area": wide, "spread": 20.0, "grow": true, "sudden": 0.5})
+			Efx.sweep(self, "verpuffen", on_top, flat, by)
 		Reaction.State.HOT, Reaction.State.WARM:
-			Sparkle.burst(self, on_top, {"mask": "punkt", "color": Color(2.2, 0.9, 0.25), "amount": many, "life": 0.9, "size": 0.16, "speed": 2.4, "area": wide, "add": true, "sudden": 0.4})
+			Efx.sweep(self, "entflammen", on_top, flat, by)
 		Reaction.State.BROKEN:
 			SharedCamera.shake(self, 0.5)
-			Sparkle.burst(self, on_top + Vector3.DOWN * area.y * 0.5, {"mask": "glitzer", "color": Color(1.5, 1.7, 2.2), "amount": 90, "life": 1.4, "size": 0.5, "speed": 5.0, "area": Vector3(area.x * 0.45, area.y * 0.4, area.z * 0.5), "gravity": -9.0, "add": true})
+			Efx.sweep(self, "glasbruch", global_position + _center(), Vector2(area.x, 1.0), by, 0.15)
 		Reaction.State.POPPED:
 			SharedCamera.shake(self, 0.45)
-			Sparkle.burst(self, on_top, {"mask": "wolke", "color": Color(1.0, 0.95, 0.85, 0.9), "amount": 26, "life": 0.9, "size": 1.1, "speed": 6.0, "spread": 80.0, "drag": 5.0})
+			Efx.burst(self, "plopp", on_top)
 
 
 func _refresh() -> void:
@@ -314,17 +340,6 @@ func _build_edges(color: Color, shown: bool) -> void:
 			Shapes.add(_edges, Shapes.box(Vector3(size.x, 0.07, 0.07)), paint, Vector3(0, (a + 0.5) * size.y, b * size.z))
 			Shapes.add(_edges, Shapes.box(Vector3(0.07, size.y, 0.07)), paint, Vector3(a * size.x, size.y / 2.0, b * size.z))
 			Shapes.add(_edges, Shapes.box(Vector3(0.07, 0.07, size.z)), paint, Vector3(a * size.x, (b + 0.5) * size.y, 0))
-
-
-func _emitter(path: String, stretch: Vector3) -> Node3D:
-	if not ClassDB.class_exists("EffekseerEmitter3D"):
-		return null
-	var emitter: Node3D = ClassDB.instantiate("EffekseerEmitter3D")
-	emitter.set("autoplay", false)
-	emitter.set("effect", load(path))
-	emitter.scale = stretch
-	add_child(emitter)
-	return emitter
 
 
 ## Steht auf dem Boden, statt in ihm zu liegen.

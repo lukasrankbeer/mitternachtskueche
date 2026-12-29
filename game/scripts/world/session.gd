@@ -76,6 +76,7 @@ func _watch_danger(p: Player, delta: float) -> void:
 		_slide_to_edge(p)
 	elif was_helpless and not p.in_danger and not p.is_gliding():
 		Sfx.play("gerettet")
+		Efx.burst(p, "rettung", p.global_position)
 		p.danger.rescue()
 	if p.is_on_floor() and not p.in_danger and not p.on_ice and not _on_any_thing(p):
 		_last_safe[p] = p.global_position

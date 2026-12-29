@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://tjc3xpljh8ds"
+path="res://.godot/imported/glut.efkefc-3aad1e461793fa09a953e5dc50a8c491.res"
+
+[deps]
+
+source_file="res://effects/glut.efkefc"
+dest_files=["res://.godot/imported/glut.efkefc-3aad1e461793fa09a953e5dc50a8c491.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

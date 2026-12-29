@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://2g4682gq47qm"
+path="res://.godot/imported/noten.efkefc-3bb9b827bf82c0395f4580bf1b455566.res"
+
+[deps]
+
+source_file="res://effects/noten.efkefc"
+dest_files=["res://.godot/imported/noten.efkefc-3bb9b827bf82c0395f4580bf1b455566.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

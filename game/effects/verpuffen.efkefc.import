@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://c5rkfeexs87sa"
+path="res://.godot/imported/verpuffen.efkefc-04353205e02bc335fdd2345df5e4b248.res"
+
+[deps]
+
+source_file="res://effects/verpuffen.efkefc"
+dest_files=["res://.godot/imported/verpuffen.efkefc-04353205e02bc335fdd2345df5e4b248.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

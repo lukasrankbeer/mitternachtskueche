@@ -103,7 +103,9 @@ func _rules(_delta: float) -> void:
 		_deck_shown = not below
 		for part in _deck:
 			part.visible = _deck_shown and not (part is Star and part.taken)
-	toaster.interval = [3.2, 4.5, 4.5][phase]
+	toaster.interval = [3.4, 3.8, 3.4][phase]
+	# Ab der zweiten Runde zielt er auf beide zugleich.
+	toaster.shots = [1, 2, 2][phase]
 
 
 func _on_checkpoint() -> void:

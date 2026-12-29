@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://d0s3hwvd7saim"
+path="res://.godot/imported/stern.efkefc-ce610bf6ab23fb01a0e5d471d979c0a1.res"
+
+[deps]
+
+source_file="res://effects/stern.efkefc"
+dest_files=["res://.godot/imported/stern.efkefc-ce610bf6ab23fb01a0e5d471d979c0a1.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

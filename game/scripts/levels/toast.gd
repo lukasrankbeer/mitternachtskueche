@@ -60,8 +60,7 @@ func _land() -> void:
 			return
 	Sfx.play("toast")
 	SharedCamera.shake(self, 0.4)
-	Sparkle.ring(get_parent(), global_position, Color(1.0, 0.8, 0.5, 0.8), 4.0)
-	Sparkle.burst(get_parent(), global_position + Vector3.UP * 0.1, {"mask": "kruemel", "color": CRUMB, "amount": 22, "life": 0.8, "size": 0.7, "speed": 5.0, "gravity": -11.0, "area": Vector3(0.7, 0.05, 0.7)})
+	Efx.burst(get_parent(), "aufschlag", global_position)
 	for p: Player in get_tree().get_nodes_in_group("players"):
 		var way := p.global_position - global_position
 		if p.fallen or absf(way.y) > 1.5 or Vector2(way.x, way.z).length() > HIT_RADIUS:

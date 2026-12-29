@@ -8,7 +8,7 @@ const JUMP_SPEED := 4.0
 
 enum Mood { NORMAL, POWER, HELPLESS }
 
-const EFFECTS := { Player.Kind.FUNKE: "res://effects/funken.efkefc", Player.Kind.EIS: "res://effects/frost.efkefc" }
+const EFFECTS := { Player.Kind.FUNKE: "funken", Player.Kind.EIS: "frost" }
 
 var mood := Mood.NORMAL
 var _body: Node3D
@@ -31,7 +31,9 @@ var _fall_speed := 0.0
 var _blink := 2.0
 var _lean := Vector3.ZERO
 var _trail: Trail
-var _wake: GPUParticles3D
+var _wake: Node3D
+var _was_wet := false
+var _wade := 0.0
 
 @onready var player: Player = get_parent()
 
@@ -54,11 +56,7 @@ func _ready() -> void:
 	_light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	add_child(_light)
 	_build_life()
-	if ClassDB.class_exists("EffekseerEmitter3D"):
-		_emitter = ClassDB.instantiate("EffekseerEmitter3D")
-		_emitter.set("autoplay", false)
-		_emitter.set("effect", load(EFFECTS[player.kind]))
-		add_child(_emitter)
+	_emitter = Efx.make(self, EFFECTS[player.kind])
 
 
 func _process(delta: float) -> void:
@@ -166,18 +164,32 @@ func _build_life() -> void:
 	_trail = Trail.make(player)
 	add_child(_trail)
 	if player.kind == Player.Kind.FUNKE:
-		_wake = Sparkle.steady(self, Vector3(0, 0.7, 0), {"mask": "punkt", "color": Color(2.4, 1.1, 0.3), "color_end": Color(1.2, 0.15, 0.05), "amount": 16, "life": 1.1, "size": 0.1, "speed": 1.1, "spread": 30.0, "area": Vector3(0.16, 0.25, 0.16), "gravity": 1.0, "drift": 1.2, "add": true})
+		_wake = Efx.steady(self, "aura_funke")
 		for i in 2:
 			add_child(Moth.new())
 	else:
-		_wake = Sparkle.steady(self, Vector3(0, 0.45, 0), {"mask": "wolke", "color": Color(0.75, 0.93, 1.0, 0.16), "amount": 12, "life": 1.3, "size": 0.75, "speed": 0.35, "spread": 80.0, "area": Vector3(0.3, 0.2, 0.3), "gravity": -0.5, "fade_in": 0.25})
+		_wake = Efx.steady(self, "aura_eis")
 	for part in find_children("*", "GeometryInstance3D", true, false):
 		(part as GeometryInstance3D).layers = 2
 	for part in player.get_node("Shadow").get_children() + [player.get_node("Shadow")]:
 		(part as GeometryInstance3D).layers = 2
 
 
+## Spritzer beim Hineinfallen und beim Waten.
+func _splash(delta: float) -> void:
+	var speed := player.velocity.slide(Vector3.UP).length()
+	_wade = _wade - delta if player.in_water and speed > 0.8 else maxf(_wade, 0.2)
+	if player.in_water and not _was_wet:
+		Efx.burst(player, "spritzer", player.global_position, 1.15)
+		Sfx.play("platsch", -4.0)
+	elif player.in_water and _wade <= 0.0:
+		_wade = 0.4
+		Efx.burst(player, "spritzer", player.global_position + player.facing * 0.3, 0.5)
+	_was_wet = player.in_water
+
+
 func _live(delta: float) -> void:
+	_splash(delta)
 	_blink -= delta
 	if _blink < -0.13:
 		_blink = randf_range(1.2, 4.5)
@@ -192,7 +204,12 @@ func _live(delta: float) -> void:
 
 
 func _puff(many: int) -> void:
-	Sparkle.burst(player, player.global_position + Vector3.UP * 0.08, {"mask": "wolke", "color": Color(0.75, 0.68, 0.9, 0.3), "amount": many, "life": 0.55, "size": 0.55, "speed": 1.4, "spread": 80.0, "drag": 3.0, "area": Vector3(0.15, 0.02, 0.15), "grow": true})
+	if player.in_water:
+		return
+	if many > 4:
+		Efx.burst(player, "staub", player.global_position)
+	else:
+		Sparkle.burst(player, player.global_position + Vector3.UP * 0.08, {"mask": "wolke", "color": Color(0.75, 0.68, 0.9, 0.3), "amount": many, "life": 0.55, "size": 0.55, "speed": 1.4, "spread": 80.0, "drag": 3.0, "area": Vector3(0.15, 0.02, 0.15), "grow": true})
 
 
 func _land() -> void:
@@ -210,6 +227,7 @@ func _land() -> void:
 func _build_flame() -> void:
 	_flame = ShaderMaterial.new()
 	_flame.shader = load("res://scripts/look/flame.gdshader")
+	_flame.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
 	var profile := PackedVector2Array([
 		Vector2(0.0, 0.04), Vector2(0.17, 0.05), Vector2(0.29, 0.13), Vector2(0.355, 0.27), Vector2(0.345, 0.42),
 		Vector2(0.28, 0.57), Vector2(0.2, 0.7), Vector2(0.13, 0.83), Vector2(0.075, 0.96), Vector2(0.03, 1.07), Vector2(0.0, 1.15)])

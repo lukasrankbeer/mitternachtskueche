@@ -52,10 +52,15 @@ func _aim_at(next: Thing) -> void:
 		target.set_highlight(true)
 
 
+## Was vor der Figur liegt, geht vor dem, worauf sie steht. Sonst taut Funke auf dem Eis sein eigenes Eis.
 func _find() -> Thing:
+	var beneath: Thing
 	for step in 7:
 		var point := player.global_position + player.facing * RANGE * step / 6.0
 		for thing: Thing in get_tree().get_nodes_in_group("things"):
 			if thing.covers(point) and thing.reaction.would_change(power()):
-				return thing
-	return null
+				if not thing.touches(player.global_position):
+					return thing
+				if beneath == null:
+					beneath = thing
+	return beneath

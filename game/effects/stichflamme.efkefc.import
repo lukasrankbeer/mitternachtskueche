@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dm05nt3p0t0v8"
+path="res://.godot/imported/stichflamme.efkefc-89935850928d18d2d03af268b9807a4d.res"
+
+[deps]
+
+source_file="res://effects/stichflamme.efkefc"
+dest_files=["res://.godot/imported/stichflamme.efkefc-89935850928d18d2d03af268b9807a4d.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -9,6 +9,8 @@ const S := Reaction.State
 var room: Level
 ## Spielt im laufenden Spiel weiter, statt den Abschnitt selbst zu laden.
 var in_game := false
+## Weicht Gefahren aus.
+var careful := true
 
 
 func open_level(title: String) -> void:
@@ -47,6 +49,8 @@ func steer_to(kind: int, x: float, z: float) -> bool:
 	var way := Vector2(x - p.position.x, z - p.position.z)
 	var near := way.length() < 0.25
 	var dir := Vector2.ZERO if near else way.normalized() * clampf(way.length(), 0.3, 1.0)
+	if _should_wait(p, dir):
+		dir = Vector2.ZERO
 	var stick := Vector3(dir.x, 0, dir.y).rotated(Vector3.UP, -Player.VIEW_YAW)
 	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
 		var e := InputEventJoypadMotion.new()
@@ -55,6 +59,22 @@ func steer_to(kind: int, x: float, z: float) -> bool:
 		e.axis_value = stick.x if axis == JOY_AXIS_LEFT_X else stick.z
 		p.input.feed(e)
 	return near
+
+
+## Wie ein aufmerksamer Mensch: stehen bleiben, wenn der nächste Schritt in eine Gefahr führt.
+func _should_wait(p: Player, dir: Vector2) -> bool:
+	if not careful or dir == Vector2.ZERO:
+		return false
+	var step := Vector3(dir.x, 0, dir.y) * Player.SPEED
+	var ahead := false
+	for hazard: Hazard in get_tree().get_nodes_in_group("hazards"):
+		if absf(hazard.global_position.z - p.global_position.z) > 6.0:
+			continue
+		for i in 9:
+			if hazard.hits(p.global_position, p.kind, i * 0.09, 0.2):
+				return false
+			ahead = ahead or hazard.hits(p.global_position + step * i * 0.09, p.kind, i * 0.09, 0.3)
+	return ahead
 
 
 func button(kind: int, which: JoyButton, down: bool) -> void:
@@ -75,6 +95,16 @@ func go(goals: Dictionary, seconds := 12.0) -> bool:
 			return true
 		await frames(1)
 	return false
+
+
+## Eis und Platte ohne Land dazwischen: auf dem ersten Stück stehend das nächste sichern.
+func cross_baths(baths: Array) -> void:
+	for bath: Thing in baths:
+		var edge := bath.position.z + bath.size.z / 2.0
+		var water := bath.kind == Reaction.Kind.WATER
+		var worker := EIS if water else FUNKE
+		check(await go({worker: Vector2(worker * 2 - 1, edge + 0.8), 1 - worker: Vector2(1 - worker * 2, edge + 1.6)}), "an den Rand von %s" % bath.name)
+		check(await use_power(worker, bath, S.ICE if water else S.COOLED), "%s sicher" % bath.name)
 
 
 func use_power(kind: int, thing: Thing, wanted: Reaction.State) -> bool:

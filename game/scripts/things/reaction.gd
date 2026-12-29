@@ -29,6 +29,8 @@ var kind: Kind
 var state: State
 ## Weiche Butter: Wieder fest geworden, schmilzt sie nach dieser Zeit erneut. 0: nie.
 var remelt_time := 0.0
+## Ersetzt die übliche Dauer von Eis und abgekühlten Platten. 0: unverändert.
+var hold_time := 0.0
 ## Nichts wirkt mehr, zum Beispiel wenn eine Toaststufe fertig ist.
 var locked := false
 ## Hat seit dem Zurücksetzen jemand darauf eingewirkt?
@@ -77,6 +79,8 @@ func reset() -> void:
 func _fade() -> Array:
 	if state == State.SOLID and _melted_once and remelt_time > 0.0:
 		return [remelt_time, State.MELTED]
+	if hold_time > 0.0 and state in [State.ICE, State.COOLED]:
+		return [hold_time, FADES[state][1]]
 	return FADES.get(state, [])
 
 

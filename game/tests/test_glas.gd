@@ -10,6 +10,9 @@ func test_playable_from_start_to_goal() -> void:
 
 ## Spielt ab diesem Kontrollpunkt bis ins Ziel.
 func play_from(point: int) -> void:
+	if point >= 3:
+		await last_part()
+		return
 	if point <= 0:
 		check(await go({EIS: Vector2(1, -5.2), FUNKE: Vector2(-1, -4)}), "ans Wasser")
 		check(await use_power(EIS, room.puddle, S.ICE), "Pfütze")
@@ -33,7 +36,14 @@ func play_from(point: int) -> void:
 	button(EIS, JOY_BUTTON_B, false)
 	check_eq(room.last_pool.reaction.state, S.ICE, "von drüben gefroren")
 	check(await go({FUNKE: Vector2(-1, -62)}), "Funke kommt nach")
-	check(await go({FUNKE: Vector2(-1, -66), EIS: Vector2(1, -66)}), "Ziel")
+	await last_part()
+
+
+func last_part() -> void:
+	check(await go({FUNKE: Vector2(-1, -63.6), EIS: Vector2(1, -63.6)}), "vor die Tropfen")
+	await frames(10)
+	check_eq(room.checkpoint, 3, "Kontrollpunkt")
+	check(await go({FUNKE: Vector2(-1, -79), EIS: Vector2(1, -79)}, 30), "zwischen den Tropfen hindurch ins Ziel")
 	check(await is_finished(), "geschafft")
 
 

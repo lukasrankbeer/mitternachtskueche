@@ -2,6 +2,7 @@ extends Level
 ## Abschnitt 4: Eiswürfel trägt Mais, Funke lässt ihn ploppen, beide fliegen.
 
 @onready var corns: Array[Node] = %Corns.get_children()
+@onready var _baths: Array[Node] = [%Bad1, %Bad2]
 @onready var tray: Thing = %Tray
 @onready var spill: Thing = %Spill
 
@@ -9,8 +10,10 @@ extends Level
 func tip(p: Player, partner: Player, power: String) -> String:
 	var floor_number := _floor_of(p)
 	if floor_number == 3:
-		return "Zusammen ins Mondlicht!" if _floor_of(partner) == 3 \
-			else "%s fehlt noch. Spring zurück, dann versucht ihr es gemeinsam." % Tips.NAMES[partner.kind]
+		if _floor_of(partner) == 3:
+			var bath := bath_tip(p, partner, power, _baths)
+			return bath if bath != "" else "Zusammen ins Mondlicht!"
+		return "%s fehlt noch. Spring zurück, dann versucht ihr es gemeinsam." % Tips.NAMES[partner.kind]
 	if _floor_of(partner) > floor_number:
 		return "Zu früh geploppt! %s kommt zurück, dann noch einmal zu zweit." % Tips.NAMES[partner.kind]
 	if _floor_of(partner) < floor_number:

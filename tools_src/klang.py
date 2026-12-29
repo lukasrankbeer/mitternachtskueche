@@ -77,6 +77,15 @@ def effects():
     do('toaster_schiesst', .6, T(0, 140, .15, .9, 520, parts=BUZZ), *[T(.05, f, .5, .3, parts=BELL) for f in (880, 1230)])
     do('toaster_huepft', .45, T(0, 90, .3, 1, 45), N(.02, .25, .7, .2, 6), T(.03, 510, .3, .2, parts=BELL))
     do('toaster_schlaeft', 2.0, T(0, 220, 1.0, .5, 70, parts=BUZZ, decay=1.5, attack=.05), T(1.0, 1047, .9, .3, parts=BELL))
+    do('tropfen', .35, T(0, 900, .12, .6, 380, decay=2), T(.07, 620, .2, .5, 1250, decay=3))
+    do('rollen', .7, *[N(i * .05, .07, .5, .12, 3, seed=i) for i in range(12)], T(0, 95, .65, .5, 80, attack=.1))
+    do('gas', .8, N(0, .75, .8, .35, 3, .03, high=.05), T(0, 70, .5, .5, 130))
+    do('quak', .42, T(0, 620, .13, .7, 980, parts=BUZZ, decay=1.5), T(.15, 900, .22, .7, 560, parts=BUZZ, decay=2))
+    do('piep', .3, T(0, 2300, .08, .4, 2900, decay=2), T(.12, 2500, .12, .4, 3200, decay=2))
+    do('schnurren', 1.8, *[N(i * .042, .036, .5 + .3 * math.sin(i * .3), .12, 3, seed=i) for i in range(42)], T(0, 52, 1.75, .5, parts=SOFT, attack=.2, decay=1))
+    do('klatsch', .5, N(0, .07, 1, .8, 6), *[T(.03 + i * .06, f, .35, .3, parts=BELL) for i, f in enumerate((1047, 1568))])
+    do('tor', 1.2, *[T(i * .1, f, .5, .4, parts=BUZZ, decay=3) for i, f in enumerate((523, 523, 659, 784))], N(0, 1.1, .25, .5, 2, .1, high=.2))
+    do('schnarchen', 1.3, N(0, .6, .5, .1, 1.5, .25), T(.7, 700, .5, .25, 420, parts=SOFT, attack=.1, decay=2))
 
 A = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'H': 11}
 def hz(n):

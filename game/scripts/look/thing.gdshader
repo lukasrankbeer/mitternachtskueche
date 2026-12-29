@@ -25,6 +25,7 @@ global uniform vec3 eis_ort;
 varying vec3 world;
 varying vec3 local;
 varying vec3 face;
+varying vec3 seen; // Blickrichtung in der Welt, für Tiefe unter der Oberfläche
 
 struct Skin { vec3 c; vec3 glow; float rough; float a; vec2 n; };
 
@@ -54,9 +55,21 @@ Skin skin(int which, vec3 tint, float see, vec2 at) {
 		s.n += ring.xy;
 		float foam = smoothstep(0.34, 0.0, rim + (texture(rauschen, at / 1.7 + TIME * 0.02).g - 0.5) * 0.5 + sin(TIME * 1.4 + at.x + at.y) * 0.05);
 		foam = clamp(foam * 0.7 + ring.z * 0.5, 0.0, 1.0);
-		s.c = mix(tint * mix(0.38, 0.75, noise.r), vec3(0.5, 0.85, 1.0), light * 0.6);
-		s.c = mix(s.c, vec3(0.85, 0.96, 1.0), foam);
-		s.glow = vec3(0.1, 0.32, 0.42) * light * 0.5;
+		// Grund mit Lichtnetz, das unter der Oberfläche liegt und sich beim Vorbeigehen verschiebt
+		vec2 under = at + seen.xz / max(-seen.y, 0.3) * 0.55 + s.n * 0.22;
+		float net_a = 1.0 - abs(texture(wellen, under / 2.3 + vec2(TIME * 0.02, -TIME * 0.016)).r * 2.0 - 1.0);
+		float net_b = 1.0 - abs(texture(wellen, under / 2.9 - vec2(TIME * 0.017, TIME * 0.023) + 0.4).r * 2.0 - 1.0);
+		float net = pow(clamp(min(net_a, net_b), 0.0, 1.0), 5.0);
+		float depth = smoothstep(0.0, 1.7, rim + (noise.g - 0.5) * 0.7);
+		s.c = mix(vec3(0.30, 0.66, 0.80), tint * mix(0.30, 0.55, noise.r), depth);
+		s.c = mix(s.c, vec3(0.5, 0.85, 1.0), light * 0.42);
+		// Schaum aus einzelnen Bläschen statt glatter Kante
+		vec2 cell = floor(at * 5.0); vec2 spot = fract(at * 5.0) - 0.5 - (vec2(hash(cell), hash(cell + 7.0)) - 0.5) * 0.5;
+		float bubble = smoothstep(0.05, 0.0, abs(length(spot) - 0.13 - 0.14 * hash(cell + 3.0)));
+		foam = max(foam * (0.55 + 0.45 * noise.b), bubble * smoothstep(0.05, 0.4, foam));
+		s.c = mix(s.c, vec3(0.88, 0.97, 1.0), foam);
+		float glint = pow(max(texture(wellen, at / 1.9 + s.n * 0.2 + TIME * 0.05).r - 0.55, 0.0) * 2.2, 4.0) * step(0.8, hash(floor(at * 3.0) + floor(TIME * 1.5)));
+		s.glow = vec3(0.12, 0.42, 0.52) * net * 0.75 * depth + vec3(0.1, 0.3, 0.4) * light * 0.3 + vec3(0.8, 0.9, 1.0) * glint;
 		s.rough = 0.06 + foam * 0.5;
 		s.a = mix(see * 0.9, 1.0, foam);
 	} else if (which == 2) {
@@ -64,8 +77,19 @@ Skin skin(int which, vec3 tint, float see, vec2 at) {
 		vec4 r = texture(eis_n, at / 4.0);
 		float deep = texture(eis, at / 4.0 + 0.13).r;
 		float frost = smoothstep(0.7, 0.0, rim + (noise.g - 0.5) * 0.9);
+		// Risse und Luftbläschen in zwei Tiefen
+		vec2 slope = seen.xz / max(-seen.y, 0.3);
+		float lines = 0.0; float air = 0.0;
+		for (int i = 0; i < 2; i++) {
+			float below = 0.22 + 0.4 * float(i);
+			vec2 p = at + slope * below + float(i) * 2.7;
+			lines += (1.0 - smoothstep(0.0, 0.028, abs(texture(rauschen, p / 4.2).g - 0.5))) * (0.75 - 0.35 * float(i));
+			vec2 cell = floor(p * 2.6); float pick = hash(cell);
+			vec2 spot = fract(p * 2.6) - 0.5 - (vec2(pick, hash(cell + 5.0)) - 0.5) * 0.6;
+			air += step(0.62, pick) * smoothstep(0.035, 0.0, abs(length(spot) - 0.03 - pick * 0.07)) * (0.8 - 0.35 * float(i));
+		}
 		s.n = (r.rg - 0.5) * 2.0;
-		s.c = mix(tint * (0.3 + deep * 0.5), vec3(0.95, 1.0, 1.0), clamp(t.r * t.r * 0.7 + frost * 0.6, 0.0, 1.0));
+		s.c = mix(tint * (0.3 + deep * 0.5), vec3(0.95, 1.0, 1.0), clamp(t.r * t.r * 0.5 + frost * 0.6 + lines * 0.5 + air * 0.6, 0.0, 1.0));
 		float torn = smoothstep(0.52, 0.72, texture(eis, at / 2.2 + 0.4).r);
 		s.c = mix(s.c, tint * 0.25, torn * cracks);
 		float spark = hash(floor(at * 9.0));
@@ -77,11 +101,21 @@ Skin skin(int which, vec3 tint, float see, vec2 at) {
 		s.n = vec2(0.0, cos(at.y * 6.2832 + sin(at.x * 1.2) * 0.8) * 0.45);
 		if (which == 3) {
 			s.glow = mix(vec3(0.12, 0.012, 0.008), tint * mix(0.55, 1.5, flow), coil) * (0.95 + 0.12 * sin(TIME * 3.0 + at.x));
+			// Verkrustete Schollen, dazwischen quillt Glut
+			float crust = smoothstep(0.38, 0.62, texture(rauschen, at / 1.6 + vec2(TIME * 0.012, 0.0)).g);
+			float seam = 1.0 - smoothstep(0.0, 0.07, abs(texture(rauschen, at / 2.4 + 0.2).r - 0.5));
+			s.glow *= mix(1.15, 0.5, crust * coil);
+			s.glow += vec3(1.0, 0.55, 0.12) * seam * coil * (0.45 + 0.35 * sin(TIME * 4.0 + noise.b * 20.0));
 			s.glow += vec3(1.0, 0.6, 0.15) * smoothstep(0.62, 0.78, flow) * coil * 0.8;
+			vec2 cell = floor(at * 6.0); float ember = hash(cell + floor(TIME * 1.3 + hash(cell) * 5.0));
+			s.glow += vec3(1.6, 1.0, 0.4) * step(0.975, ember) * smoothstep(0.22, 0.04, length(fract(at * 6.0) - 0.5)) * abs(sin((TIME * 1.3 + hash(cell) * 5.0) * 3.1416));
 			s.c = vec3(0.02);
 		} else {
 			s.c = mix(tint * 0.5, tint * 1.5, coil) * mix(0.7, 1.2, noise.g);
 			s.glow = vec3(1.0, 0.2, 0.01) * coil * cracks * 0.6;
+			// Asche und letzte Glutpunkte
+			s.c = mix(s.c, vec3(0.42, 0.38, 0.5), smoothstep(0.58, 0.8, texture(rauschen, at / 1.4).g) * 0.35);
+			s.glow += vec3(1.0, 0.22, 0.02) * step(0.985, hash(floor(at * 7.0))) * (0.5 + 0.5 * sin(TIME * 2.0 + at.x * 9.0)) * 0.6;
 			s.rough = 0.35;
 		}
 	} else if (which == 5 || which == 8) {
@@ -106,6 +140,7 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	local = VERTEX;
 	face = NORMAL;
+	seen = normalize(world - CAMERA_POSITION_WORLD);
 }
 
 void fragment() {

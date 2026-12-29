@@ -27,6 +27,7 @@ var can_act := true
 ## Steht in Wasser (Funke) oder auf Hitze (Eiswürfel).
 var in_danger := false
 var on_ice := false
+var in_water := false
 var danger := Danger.new()
 ## Abgestürzt und gerade nicht im Raum.
 var fallen := false
@@ -41,6 +42,8 @@ var carrying: Corn
 var anchored := false
 ## So lange noch benommen, zum Beispiel vom Toast getroffen.
 var stunned := 0.0
+## So lange kann keine Gefahr mehr treffen.
+var guarded := 0.0
 
 var _air_time := 0.0
 var _jump_wish := 1.0
@@ -56,6 +59,7 @@ var _pull_length := PULL_UP_TIME
 
 func _physics_process(delta: float) -> void:
 	stunned = maxf(stunned - delta, 0.0)
+	guarded = maxf(guarded - delta, 0.0)
 	_sense()
 	if input != null and input.take_pressed(&"grab") and can_act:
 		_grab_or_drop()
@@ -120,10 +124,12 @@ func _grab_or_drop() -> void:
 func _sense() -> void:
 	in_danger = false
 	on_ice = false
+	in_water = false
 	lift_to = NAN
 	for thing: Thing in get_tree().get_nodes_in_group("things"):
 		if thing.touches(global_position):
 			in_danger = in_danger or thing.hurts(kind)
+			in_water = in_water or thing.reaction.state == Reaction.State.WATER
 			on_ice = on_ice or thing.reaction.state == Reaction.State.ICE
 		if thing.lifts(global_position, kind):
 			lift_to = thing.steam_top()

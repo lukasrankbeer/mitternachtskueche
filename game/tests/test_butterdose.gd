@@ -29,7 +29,10 @@ func play_from(point: int) -> void:
 		check(await go({FUNKE: Vector2(-1.6, part[2])}), "zur Kante")
 		check(await use_power(EIS, part[0], S.SOLID), "fest")
 		check(await go({FUNKE: Vector2(-1, part[3]), EIS: Vector2(1, part[3])}), "rechtzeitig hinüber")
-	check(await go({FUNKE: Vector2(-1, -66), EIS: Vector2(1, -66)}), "Ziel")
+	check(await go({FUNKE: Vector2(-1, -63), EIS: Vector2(1, -63)}), "vor die Walnüsse")
+	await frames(10)
+	check_eq(room.checkpoint, 4, "Kontrollpunkt")
+	check(await go({FUNKE: Vector2(-1, -82), EIS: Vector2(1, -82)}, 40), "zwischen den Walnüssen hindurch ins Ziel")
 	check(await is_finished(), "geschafft")
 
 

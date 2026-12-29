@@ -4,7 +4,10 @@ extends Node3D
 
 signal caught
 
-const SPEED := 1.3
+## Am Anfang gemütlich, am Ende drängend.
+const SPEED := 1.2
+const END_SPEED := 1.65
+const END_Z := -115.0
 ## So breit wie der Abschnitt.
 const WIDTH := 14.0
 const FAST := 5.0
@@ -26,6 +29,7 @@ func _ready() -> void:
 	var ground := PlaneMesh.new()
 	ground.size = Vector2(WIDTH, 24.0)
 	_flames(ground, Vector3(0, 0.06, 12.0), 1.0, 0.0)
+	Efx.steady(self, "feuerwand")
 	var light := OmniLight3D.new()
 	light.light_color = Palette.HEAT
 	light.light_energy = 5.0
@@ -43,8 +47,13 @@ func _flames(mesh: Mesh, at: Vector3, carpet: float, shift: float) -> void:
 	material.shader = HEAT
 	material.set_shader_parameter("carpet", carpet)
 	material.set_shader_parameter("shift", shift)
+	material.set_shader_parameter("rauschen", Stoff.mask("rauschen"))
 	var drawn := Shapes.add(self, mesh, material, at)
 	drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func speed() -> float:
+	return lerpf(SPEED, END_SPEED, clampf(position.z / END_Z, 0.0, 1.0))
 
 
 func place(z: float) -> void:
@@ -57,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	if not running or players.is_empty():
 		return
 	var last: float = players.map(func(p: Player) -> float: return p.position.z).max()
-	position.z -= (FAST if position.z - last > MAX_LEAD else SPEED) * delta
+	position.z -= (FAST if position.z - last > MAX_LEAD else speed()) * delta
 	if last > position.z:
 		running = false
 		caught.emit()

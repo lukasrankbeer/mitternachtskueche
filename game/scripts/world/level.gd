@@ -17,6 +17,7 @@ var checkpoint := 0
 var _done_age := -1.0
 var stars: Array[Node] = []
 var _star_count: StarCount
+var _effects: Array[Resource] = []
 
 @onready var session: Session = %Session
 @onready var camera: SharedCamera = %Camera
@@ -43,6 +44,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joypad)
 	pause_menu.chosen.connect(_on_menu_chosen)
 	Sfx.music(song)
+	_effects = Efx.all()
 	_make_pretty()
 	_lay_out_stars()
 	go_to_checkpoint(mini(Game.start_point, _spots.size() - 1) if _is_current() else 0)
@@ -93,7 +95,14 @@ func _physics_process(delta: float) -> void:
 			_done_label.text += "\nSternenzucker %d von %d" % [stars_taken(), stars.size()]
 		_done_label.show()
 		Sfx.play("geschafft")
+		_celebrate()
 		finished.emit()
+
+
+func _celebrate() -> void:
+	for i in 5:
+		var p := session.players[i % 2]
+		Efx.burst(self, "konfetti", p.global_position + Vector3([0, 0, -2.5, 2.5, 0][i], 0.2, [0, 0, -1, -1, -2.5][i]), 1.2, i * 0.35)
 
 
 func go_to_checkpoint(number: int) -> void:
@@ -111,6 +120,34 @@ func is_done() -> bool:
 
 ## Was diese Figur gerade tun kann. Jeder Abschnitt schreibt seine eigenen Hinweise.
 func tip(_p: Player, _partner: Player, _power: String) -> String:
+	return ""
+
+
+## Hinweise für Becken und heiße Platten, auch wenn sie ohne Land dazwischen aufeinander folgen.
+func bath_tip(p: Player, partner: Player, power: String, baths: Array[Node]) -> String:
+	var z := p.position.z
+	var funke := p.kind == Player.Kind.FUNKE
+	for i in baths.size():
+		var bath: Thing = baths[i]
+		var from := bath.position.z + bath.size.z / 2.0
+		var end := bath.position.z - bath.size.z / 2.0
+		var water := bath.kind == Reaction.Kind.WATER
+		var safe := bath.reaction.state in [S.ICE, S.COOLED]
+		if z <= end and z > end - 4.0 and partner.position.z > end and not safe:
+			if water != funke:
+				return "%s fehlt noch. Schau zurück und halte %s." % [Tips.NAMES[partner.kind], power]
+		if z <= end or z > from + 5.0:
+			continue
+		if not safe:
+			if water:
+				return "Eiswürfel, schnell zufrieren!" if funke else "Wasser zufrieren: %s halten!" % power
+			return "Hitze aufsaugen: %s halten!" % power if funke else "Funke, schnell abkühlen!"
+		var next: Thing = baths[i + 1] if i + 1 < baths.size() else null
+		if next != null and next.position.z + next.size.z / 2.0 > end - 0.1 and z < end + 4.5 and not next.reaction.state in [S.ICE, S.COOLED]:
+			if next.kind == Reaction.Kind.WATER:
+				return "Schnell, das Wasser vor euch: Eiswürfel friert es zu!" if funke else "Gleich das nächste Wasser: %s halten!" % power
+			return "Gleich die Platte davor abkühlen: %s halten!" % power if funke else "Bleib auf dem Eis, bis Funke die Platte abgekühlt hat."
+		return "Los, rüber! Das hält nicht lange."
 	return ""
 
 

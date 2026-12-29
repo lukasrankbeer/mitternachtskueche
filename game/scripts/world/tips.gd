@@ -19,7 +19,10 @@ static func for_player(room: Level, p: Player) -> String:
 		return "%s braucht dich! Geh hin, schau zur Gefahr und halte %s." % [NAMES[partner.kind], power]
 	if p.in_danger:
 		return "Schnell raus hier, das schwächt dich!"
-	return room.tip(p, partner, power)
+	if p.stunned > 0.0 and room.get("toaster") == null:
+		return "Autsch! Kurz schütteln, gleich geht es weiter."
+	var warning := Hazard.tip_for(p)
+	return warning if warning != "" else room.tip(p, partner, power)
 
 
 ## Hinweise im Übungsraum.
