@@ -11,5 +11,8 @@ Verrät alles.
 - **Erbsentor:** in der Butterdose steht ein Tor aus Streichhölzern. Eine Erbse hineinkicken.
 - **Schlaf:** 12 s nichts tun, dann nickt die Figur ein.
 - **Zettel:** zwei je Abschnitt, geschrieben von den Riesen.
+- **Memory-Maus:** Wer ihr Paar findet, erschreckt sie. Sie vertauscht zwei Deckel.
+- **Falsche Tasse:** Im Vorratsschrank sitzt dort auch die Maus.
+- **Verschlafener Kuckuck:** Ruft nur einer, schnarcht er weiter.
 - **Uhr:** zeigt die echte Uhrzeit.
 - **Toast:** etwa jeder fünfte hat ein eingebranntes Lächeln.

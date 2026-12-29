@@ -7,7 +7,8 @@ const TEXTS := {
 	"2": ["Wasserhahn\nreparieren!\n(seit März)", "Glas NICHT\nzu voll\nmachen!!"],
 	"3": ["Butter\nweich stellen\nfür Sonntag", "Die Nüsse\nrollen schon\nwieder weg"],
 	"4": ["Filmabend\num acht!\nPopcorn: ich", "Murmeln\ngefunden.\nIn der Suppe."],
-	"5": ["Herd aus?\nHerd aus??\nHERD AUS???", "Toaster\nNICHT\nwecken!!"],
+	"5": ["Schrank klemmt.\nEinfach\nabwarten!", "Der Vogel\nmacht mich\nWAHNSINNIG"],
+	"6": ["Herd aus?\nHerd aus??\nHERD AUS???", "Toaster\nNICHT\nwecken!!"],
 }
 
 

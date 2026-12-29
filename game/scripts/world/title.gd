@@ -22,6 +22,8 @@ var _steps: Array[StringName] = []
 
 func _ready() -> void:
 	MenuPage.add_controls()
+	Game.upgrade_save()
+	Pace.keep(self)
 	Sfx.music("titel", "titel")
 	show_main()
 	_line_up_ducks.call_deferred()
@@ -67,7 +69,7 @@ func _line_up_ducks() -> void:
 	for i in Game.LEVELS.size():
 		if not Game.has_duck(i):
 			continue
-		var at := view * Vector2(0.56 + i * 0.075, 0.87 + (i % 2) * 0.03)
+		var at := view * Vector2(0.52 + i * 0.07, 0.87 + (i % 2) * 0.03)
 		var from := camera.project_ray_origin(at)
 		var way := camera.project_ray_normal(at)
 		var duck := Duck.new()

@@ -36,7 +36,7 @@ func test_hints_come_late_and_step_by_step() -> void:
 
 
 func test_every_riddle_has_hints_for_both() -> void:
-	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "herdkante"]:
+	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante"]:
 		await open_level("levels/" + title)
 		var riddles := get_tree().get_nodes_in_group("riddles")
 		check(not riddles.is_empty(), title + " hat ein Rätsel")
@@ -156,7 +156,7 @@ func test_cat_sees_tiny_steps() -> void:
 
 ## Tür, Anzeige und beide Figuren gehören ins Bild, wo auch immer sie im Raum stehen.
 func test_camera_shows_the_riddle() -> void:
-	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "herdkante"]:
+	for title: String in ["zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante"]:
 		await open_level("levels/" + title)
 		unleash()
 		if room.get("front") != null:

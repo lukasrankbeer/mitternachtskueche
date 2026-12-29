@@ -17,7 +17,7 @@ func test_playing_alone_is_enough() -> void:
 		var scene: Node = load("res://scenes/levels/%s.tscn" % title).instantiate()
 		riddles += scene.get_node("World").get_children().filter(func(n: Node) -> bool: return n is Riddle).size()
 		scene.free()
-	var least := riddles * Growth.RIDDLE + 5 * Growth.LEVEL
+	var least := riddles * Growth.RIDDLE + (Game.LEVELS.size() - 1) * Growth.LEVEL
 	check(Growth.level_for(least) >= 4, "Stufe %d mit %d" % [Growth.level_for(least), least])
 	var most := least + Growth.LEVEL + Game.LEVELS.size() * (Growth.DUCK + Game.STARS * Growth.STAR)
 	check_eq(Growth.level_for(most), Growth.TOP, "alles gesammelt: höchste Stufe")

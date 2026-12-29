@@ -246,6 +246,7 @@ func _make_pretty() -> void:
 	Mood.light((get_node("World/Night") as WorldEnvironment).environment)
 	Mood.vignette(self)
 	Dressing.furnish(self)
+	Pace.keep(self)
 
 
 ## Was in diesem Abschnitt schon einmal gesammelt wurde, bleibt gesammelt.

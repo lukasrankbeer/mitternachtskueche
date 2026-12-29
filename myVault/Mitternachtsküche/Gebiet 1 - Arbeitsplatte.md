@@ -3,7 +3,7 @@ tags: [spiel, level]
 ---
 # Gebiet 1: Arbeitsplatte
 
-Etwa 20 bis 30 Minuten. Bogen: entdecken, kombinieren, Druck, Boss.
+Etwa 30 bis 45 Minuten. Bogen: entdecken, kombinieren, Druck, Boss.
 
 ## Testraum (kommt zuerst)
 Schlichte Blöcke ohne fertige Grafik. Er prüft Laufen, Springen, Hochziehen, beide Kräfte, Rettung und Kamera.
@@ -11,16 +11,17 @@ Schlichte Blöcke ohne fertige Grafik. Er prüft Laufen, Springen, Hochziehen, b
 2. Funke hebt Eiswürfel mit Dampf hoch. Eiswürfel steht oben auf einer Platte und hebt damit Stufen für Funke.
 3. Funke schmilzt Butter in eine Lücke, Eiswürfel macht sie zur Brücke fest.
 
-## Die fünf Abschnitte
+## Die sechs Abschnitte
 | Nr. | Ort | Neu | Kernaufgabe |
 |---|---|---|---|
 | 1 | Zuckerdose | Laufen, Klettern, Rettung (kleine Pfütze, lauwarme Untertasse) | Über Zuckerwürfel hinauf, zusammen eine Dose verschieben |
 | 2 | Übergelaufenes Glas | Wasser | Rutschbahn und Dampf abwechselnd nutzen, bevor das Eis bricht |
 | 3 | Butterdose | Butter, Käse | Schmelzen und Festmachen, um eigene Stufen zu bauen |
 | 4 | Popcornschüssel | Popcornmais | Eiswürfel trägt Mais an die richtige Stelle, Funke schleudert damit beide hoch |
-| 5 | Herdkante | Glühende Flächen, Glas | **Flucht:** Die Platte heizt auf, Funke saugt den Weg frei, zusammen zersprengt ihr ein Glas |
+| 5 | Vorratsschrank | Fluchtraum | Die Klappe fällt zu. Drei Teile für die Kuckucksuhr finden, dann Mitternacht einstellen, siehe [[Spielmechanik#Vorratsschrank]] |
+| 6 | Herdkante | Glühende Flächen, Glas | **Flucht:** Die Platte heizt auf, Funke saugt den Weg frei, zusammen zersprengt ihr ein Glas |
 
-Seit dem 29.12.2026 ersetzen [[Spielmechanik#Rätselräume|Rätselräume]] die meisten Becken und heißen Platten: Fensterbotschaft (1), Gläsermelodie und Doppelregler (2), Schokolade temperieren (3), Schwammwaage und Katzenwache (4), Doppelregler und Teekessel auf der Flucht (5).
+Seit dem 29.12.2026 ersetzen [[Spielmechanik#Rätselräume|Rätselräume]] die meisten Becken und heißen Platten: Fensterbotschaft (1), Gläsermelodie und Doppelregler (2), Schokolade temperieren (3), Schwammwaage und Katzenwache (4), Doppelregler und Teekessel auf der Flucht (6). Dazu kommen Topfdeckel-Memory (2) und „Was ist anders?“ (3).
 
 Jeder Abschnitt beginnt mit einem Kontrollpunkt und hat weitere vor jedem neuen Teil. Ab Abschnitt 2 folgt am Ende ein Stück mit Gefahren, siehe [[Spielmechanik#Gefahren]].
 

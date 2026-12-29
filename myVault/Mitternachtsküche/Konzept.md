@@ -30,7 +30,7 @@ Ein Spiel für zwei Leute auf einem Sofa, das von Teamwork lebt. Es gibt kein Du
 
 ## Umfang der ersten Version
 1. **Testraum:** Bewegung, beide Kräfte, Rettung, drei kleine Rätsel.
-2. **[[Gebiet 1 - Arbeitsplatte]]:** fünf Abschnitte und der Toaster-Boss, etwa 20 bis 30 Minuten.
+2. **[[Gebiet 1 - Arbeitsplatte]]:** sechs Abschnitte und der Toaster-Boss, etwa 30 bis 45 Minuten.
 
 Dazu gehören ein Startmenü, die Figurenwahl, Pause, Tastenbelegung, Lautstärke und das Speichern des letzten Abschnitts.
 

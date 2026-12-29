@@ -6,10 +6,10 @@ const PRACTICE := -1
 ## Sternenzucker je Abschnitt.
 const STARS := 10
 const LEVELS: Array[String] = [
-	"zuckerdose", "glas", "butterdose", "popcorn", "herdkante", "toaster",
+	"zuckerdose", "glas", "butterdose", "popcorn", "vorratsschrank", "herdkante", "toaster",
 ]
 const TITLES: Array[String] = [
-	"Zuckerdose", "Übergelaufenes Glas", "Butterdose", "Popcornschüssel", "Herdkante", "Der Toaster",
+	"Zuckerdose", "Übergelaufenes Glas", "Butterdose", "Popcornschüssel", "Der Vorratsschrank", "Herdkante", "Der Toaster",
 ]
 
 static var current := 0
@@ -17,6 +17,17 @@ static var current := 0
 static var start_point := 0
 ## Beim nächsten Start beginnt auch das Sammeln von vorn.
 static var _fresh := false
+
+
+## Der Vorratsschrank kam später dazu. In älteren Spielständen rückt alles ab Abschnitt 5 eins weiter.
+static func upgrade_save() -> void:
+	if Settings.value("spiel", "fassung", 1) >= 2:
+		return
+	for key: String in ["offen", "aktuell"]:
+		var number: int = Settings.value("spiel", key, -1)
+		if number >= 4:
+			Settings.store("spiel", key, number + 1)
+	Settings.store("spiel", "fassung", 2)
 
 
 static func unlocked() -> int:

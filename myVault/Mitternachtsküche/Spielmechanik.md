@@ -56,8 +56,9 @@ Alle laufen in festem Takt. Ein Treffer macht 0,8 s benommen und stößt zurück
 | 2 Glas | 10 s | Tropfen |
 | 3 Butterdose | bleibt fest | Walnüsse |
 | 4 Popcorn | 7,5 s | Katzenwache, Murmeln |
-| 5 Herdkante | 7 s | Gasflammen, Wechselbad, die Hitze wird schneller (1,2 bis 1,65) |
-| 6 Toaster | 8 s | ab Runde 2 zwei Toasts zugleich |
+| 5 Vorratsschrank | | Denken statt Eile, keine Gefahren |
+| 6 Herdkante | 7 s | Gasflammen, Wechselbad, die Hitze wird schneller (1,2 bis 1,65) |
+| 7 Toaster | 8 s | ab Runde 2 zwei Toasts zugleich |
 
 ## Stufen
 Beide wachsen gemeinsam durch Sternenstaub: Stern 10, Ente 20, Rätsel 30, Abschnitt 40, jedes nur einmal. „Neues Spiel“ setzt die Stufen zurück.
@@ -82,6 +83,20 @@ Auch ohne einen Stern erreicht man vor dem Boss Stufe 4. Kein Rätsel setzt eine
 | Topf | Zeiger je 2 s im grünen Feld halten: warm, kalt, dazwischen. Auf der Flucht heizt er von selbst weiter | Butterdose, Herdkante |
 | Schwammwaage | gefroren zählt ein Schwamm seine Punkte, trocken nichts. Ziel 5 | Popcorn |
 | Katzenwache | sie schaut zu dem, der ruft. Wen sie ansieht, der muss stillstehen | Popcorn |
+| Topfdeckel-Memory | jeder hält einen Deckel offen, fünf Paare. Beim Mäusepaar werden zwei Deckel vertauscht | Glas |
+| Was ist anders? | 5, 6, dann 7 Sachen merken, ein Tuch fällt davor. Danach ist eine neu, zwei sind vertauscht oder eine Farbe ist anders. Beide wählen gemeinsam | Butterdose |
+
+## Vorratsschrank
+Ein Fluchtraum. Drei Ecken in beliebiger Reihenfolge, jede liefert ein Teil der Kuckucksuhr. Alles wird bei jedem Neustart neu gewürfelt.
+
+1. **Eislinse:** Eiswürfel friert den Ring zur Linse, Funke ist die Lampe dahinter. Je nach Standort zeigt das Tuch Form, Guss oder Zahl der Streusel. Einer von acht Keksen passt, beide knacken ihn zusammen. Darin steckt der Zeiger.
+2. **Lügende Tassen:** Drei Sätze, nur einer ist wahr. Es gibt immer genau eine Lösung. Darunter sitzt der Kuckuck. Nach dem ersten Fund entwischt er, man muss ihn zweimal hintereinander finden.
+3. **Korken im Glas:** Funke hält den Hahn warm, Eiswürfel friert abwechselnd zwei Löcher zu. Oben schwimmt das Pendel.
+4. **Mitternacht:** Die Uhr geht 2 bis 5 Stunden vor. Rufen beide gleichzeitig, ruft der Kuckuck die wahre Stunde. Funke stellt eine Stunde vor, Eiswürfel eine zurück. Bei zwölf Rufen geht die Tür auf.
+
+Falsch geraten kostet nur neue Kekse oder neue Zettel. Hinweise kommen hier nach 40, 80 und 125 s und gehören zu der Ecke, vor der man steht.
+
+**Übernommen aus echten Fluchträumen:** mehrere offene Wege und ein gemeinsames Schlussrätsel, jede Rätselart nur einmal, keine falschen Fährten, beide wissen oder können Verschiedenes, Hinweise erst beim Festsitzen.
 
 ## Hinweise
 - Zuerst steht nur da, worum es geht. Im Rätselraum folgen Hinweise nach 22, 45 und 70 s, auf der Flucht nach 6, 11 und 16 s. Erst der dritte nennt die Lösung.

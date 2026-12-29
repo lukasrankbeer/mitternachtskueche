@@ -10,6 +10,9 @@ func test_playable_from_start_to_goal() -> void:
 
 ## Spielt ab diesem Kontrollpunkt bis ins Ziel.
 func play_from(point: int) -> void:
+	if point >= 4:
+		await memory_part()
+		return
 	if point >= 3:
 		await last_part()
 		return
@@ -42,7 +45,16 @@ func last_part() -> void:
 	check(await go({FUNKE: Vector2(-1, -63.6), EIS: Vector2(1, -63.6)}), "vor die Tropfen")
 	await frames(10)
 	check_eq(room.checkpoint, 3, "Kontrollpunkt")
-	check(await go({FUNKE: Vector2(-1, -79), EIS: Vector2(1, -79)}, 30), "zwischen den Tropfen hindurch ins Ziel")
+	check(await go({FUNKE: Vector2(-1, -79), EIS: Vector2(1, -79)}, 30), "zwischen den Tropfen hindurch")
+	await memory_part()
+
+
+func memory_part() -> void:
+	check(await go({FUNKE: Vector2(-1, -81.6), EIS: Vector2(1, -81.6)}), "vor das Memory")
+	await frames(10)
+	check_eq(room.checkpoint, 4, "Kontrollpunkt")
+	check(await solve(room.memory), "Memory")
+	check(await go({FUNKE: Vector2(-1, -96), EIS: Vector2(1, -96)}), "ins Ziel")
 	check(await is_finished(), "geschafft")
 
 
@@ -51,3 +63,5 @@ func test_not_alone() -> void:
 	check(await farthest_alone(LEVEL, 0, EIS, 14) > -15.0, "Eiswürfel an der Melodie")
 	check(await farthest_alone(LEVEL, 2, FUNKE, 14) > -43.0, "Funke an den Reglern")
 	check(await farthest_alone(LEVEL, 2, EIS, 20) > -43.0, "Eiswürfel an den Reglern")
+	for kind: int in [FUNKE, EIS]:
+		check(await farthest_alone(LEVEL, 4, kind, 10) > -93.0, "nicht am Memory vorbei")

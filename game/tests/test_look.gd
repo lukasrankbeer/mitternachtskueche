@@ -20,7 +20,7 @@ func test_palette_matches_vault() -> void:
 func test_effects_load() -> void:
 	var used: Array[String] = ["funken", "frost", "sprudel", "glut"]
 	var finder := RegEx.create_from_string("Efx\\.(?:make|steady|burst|sweep)\\([^,\"]+, \"([a-z_]+)\"")
-	for folder: String in ["world", "player", "things", "levels", "look", "hazards", "fun"]:
+	for folder: String in ["world", "player", "things", "levels", "look", "hazards", "fun", "riddles"]:
 		for file in DirAccess.get_files_at("res://scripts/" + folder):
 			if file.ends_with(".gd"):
 				for hit in finder.search_all(FileAccess.get_file_as_string("res://scripts/%s/%s" % [folder, file])):

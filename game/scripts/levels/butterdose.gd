@@ -4,6 +4,7 @@ extends Level
 @onready var butter: Thing = %Butter
 @onready var cheese: Thing = %Cheese
 @onready var chocolate: Kettle = %Schokolade
+@onready var change: SpotChange = %WasIstAnders
 @onready var soft_2: Thing = %Soft2
 
 
@@ -14,6 +15,7 @@ func _ready() -> void:
 		[-27.0, "Zu hoch. Der Käse steht da nicht ohne Grund.", "Zu hoch. Der Käse steht da nicht ohne Grund."],
 		[-44.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 		[-60.0, "Diese Butter sieht viel weicher aus als die erste.", "Diese Butter sieht viel weicher aus als die erste."],
+		[-96.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 	]
 
 
@@ -29,6 +31,8 @@ func tip(p: Player, partner: Player, power: String) -> String:
 		return _soft(soft_2, p, partner, power, -60.0)
 	if partner.position.z > -60.0:
 		return _soft(soft_2, p, partner, power, -60.0)
+	if z > -96.0:
+		return "Die Tür ist offen, weiter!" if change.solved else "Wartet aufeinander, hier braucht es euch beide."
 	return "Zusammen ins Mondlicht!"
 
 

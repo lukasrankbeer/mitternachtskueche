@@ -1,7 +1,7 @@
 # Musik-Prompts
 
 Für eine Musik-KI (Suno, Udio, Stable Audio und ähnliche). Alle Lieder ohne Gesang.
-Im Spiel: Datei mit dem genannten Namen nach `game/sound/musik/` legen, als `.ogg`, `.mp3` oder `.wav`. Kein Import nötig. Fehlt eine Datei, läuft das eingebaute Lied.
+Im Spiel: Datei mit dem genannten Namen nach `game/sound/musik/` legen, als `.ogg`, `.mp3` oder `.wav`. Kein Import nötig. Fehlt eine Datei, läuft das eingebaute Lied. Alle neun Lieder liegen seit dem 29.12.2026 als MP3 im Ordner. Das Spiel blendet den Anfang in das Ausklingen, darum gibt es beim Wiederholen keine Lücke.
 
 Gemeinsame Klangwelt: Celesta und Spieluhr für Eiswürfel, warme Klarinette und Kontrabass für Funke, Küchengeräusche als Schlagwerk. Tempo und Dichte steigen von Abschnitt zu Abschnitt.
 
@@ -16,6 +16,9 @@ Instrumental video game music, slippery sneaky jazz waltz, muted trumpet and cla
 
 ## popcorn
 Instrumental video game music, bouncy electro-swing in a giant popcorn bowl, popping staccato synth and xylophone melody, muted brass stabs, plucky banjo, upright bass, swinging drums with popping corn and pot-lid percussion, 122 BPM, F major, joyful hopping energy, sudden cheerful jumps in the melody, constant tempo, no intro, no fade-out, seamless loop, 2 minutes, no vocals
+
+## vorratsschrank
+Instrumental video game music, locked inside a giant old pantry at midnight, clever escape-room puzzle mood, ticking grandfather clock as steady rhythm, pizzicato strings and bassoon tiptoeing, celesta and music box answering a warm clarinet, wooden cuckoo-clock calls used sparingly as a melodic hook, tin cans and jar lids as light percussion, 104 BPM, E minor with sudden sunny major turns like an idea lighting up, curious, witty and a little spooky, leaves room to think, constant tempo, no intro, no fade-out, seamless loop, 3 minutes, no vocals
 
 ## herdkante
 Instrumental video game music, urgent chase along a hot stove, driving low strings ostinato, fast clarinet runs, gypsy-jazz guitar, timpani and frying-pan percussion, hissing steam hi-hats, celesta flashes as icy contrast, 142 BPM, D minor, rising tension but still playful and adventurous, constant tempo, no intro, no fade-out, seamless loop, 2 minutes, no vocals

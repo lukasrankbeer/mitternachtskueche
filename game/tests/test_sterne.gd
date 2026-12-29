@@ -51,6 +51,10 @@ func test_popcorn() -> void:
 	await collect_all("popcorn")
 
 
+func test_vorratsschrank() -> void:
+	await collect_all("vorratsschrank")
+
+
 func test_herdkante() -> void:
 	await collect_all("herdkante")
 

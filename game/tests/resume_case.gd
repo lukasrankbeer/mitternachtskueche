@@ -41,6 +41,7 @@ func finish_from_every_point(number: int) -> void:
 	while point < points:
 		var place := "%s Punkt %d" % [Game.LEVELS[number], point]
 		Settings.use_file(file)
+		Settings.store("spiel", "fassung", 2)
 		Settings.store("spiel", "aktuell", number)
 		Settings.store("spiel", "offen", number)
 		Settings.store("spiel", "punkt", point)

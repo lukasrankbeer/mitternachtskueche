@@ -4,13 +4,21 @@ extends Node
 
 const FOLDER := "res://sound/"
 const VOICES := 10
-## Eigene Lieder: zuckerdose, glas, butterdose, popcorn, herdkante, toaster, titel, abspann als ogg, mp3 oder wav.
+## Eigene Lieder klingen am Ende aus. Damit keine Lücke entsteht, beginnt das Lied so viele Sekunden vorher neu.
+const OVERLAP := 2.4
+## Eigene Lieder sind lauter gemischt als die eingebauten. So bleiben Kuckuck, Töne und Hinweise gut hörbar.
+const OWN_VOLUME := -5.0
+## Eigene Lieder: zuckerdose, glas, butterdose, popcorn, vorratsschrank, herdkante, toaster, titel, abspann als ogg, mp3 oder wav.
 static var own_folder := "res://sound/musik"
 
 static var _node: Sfx
+## Einmal geladene Geräusche bleiben im Speicher, sonst ruckelt es beim Abspielen.
+var _kept := {}
 
 var _voices: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
+## Spielt beim Wiederholen das Ausklingen zu Ende.
+var _tail: AudioStreamPlayer
 var _song := ""
 var _next := 0
 
@@ -23,7 +31,7 @@ func _ready() -> void:
 
 ## Laufende Töne beim Beenden loslassen.
 func _exit_tree() -> void:
-	for player: AudioStreamPlayer in _voices + [_music]:
+	for player: AudioStreamPlayer in _voices + [_music, _tail]:
 		player.stop()
 		player.stream = null
 
@@ -31,14 +39,28 @@ func _exit_tree() -> void:
 static func play(title: String, volume_db := 0.0) -> void:
 	var node := _get_node()
 	var path := FOLDER + title + ".wav"
-	if node == null or not node.is_inside_tree() or not ResourceLoader.exists(path):
+	if node == null or not node.is_inside_tree():
+		return
+	if not node._kept.has(path):
+		node._kept[path] = load(path) if ResourceLoader.exists(path) else null
+	if node._kept[path] == null:
 		return
 	var voice := node._voices[node._next]
 	node._next = (node._next + 1) % VOICES
-	voice.stream = load(path)
+	voice.stream = node._kept[path]
 	voice.volume_db = volume_db
 	voice.pitch_scale = randf_range(0.95, 1.06)
 	voice.play()
+
+
+## Lädt alle Geräusche vorab.
+static func warm_up() -> void:
+	var node := _get_node()
+	if node == null or not node._kept.is_empty():
+		return
+	for file in ResourceLoader.list_directory(FOLDER):
+		if file.ends_with(".wav"):
+			node._kept[FOLDER + file] = load(FOLDER + file)
 
 
 ## Genau in der Tonhöhe, für Melodien.
@@ -58,6 +80,8 @@ static func music(title: String, own := "") -> void:
 	if node._song == wanted:
 		return
 	node._song = wanted
+	node._tail.stop()
+	node._music.volume_db = 0.0
 	var stream := _open_song(file) if file != "" else null
 	if stream == null:
 		var path := FOLDER + title + ".wav"
@@ -65,9 +89,31 @@ static func music(title: String, own := "") -> void:
 			node._music.stop()
 			return
 		stream = _endless(load(path))
+	else:
+		node._music.volume_db = OWN_VOLUME
+		if stream.get_length() > OVERLAP * 4.0:
+			stream.set("loop", false)
 	node._music.stream = stream
 	if node.is_inside_tree():
 		node._music.play()
+
+
+func _process(delta: float) -> void:
+	if _tail.playing:
+		_tail.volume_db -= delta * 6.0
+	if _music.playing and _music.stream != null and _music.stream.get("loop") == false \
+			and _music.get_playback_position() >= _music.stream.get_length() - OVERLAP:
+		_repeat()
+
+
+## Tauscht die beiden Spieler: Der alte klingt aus, der neue beginnt von vorn.
+func _repeat() -> void:
+	var fresh := _tail
+	_tail = _music
+	_music = fresh
+	_music.stream = _tail.stream
+	_music.volume_db = _tail.volume_db
+	_music.play()
 
 
 ## Pfad zum eigenen Lied oder leer.
@@ -124,6 +170,7 @@ static func _get_node() -> Sfx:
 	for i in VOICES:
 		_node._voices.append(_node._add_player("Geräusche"))
 	_node._music = _node._add_player("Musik")
+	_node._tail = _node._add_player("Musik")
 	Settings.apply_volume()
 	tree.root.add_child.call_deferred(_node)
 	return _node

@@ -41,17 +41,22 @@ static func make(parent: Node3D, at: Vector3, area: Vector3, accepts: Array, sol
 	(part.reaction as Pulse).on_hit = part.hit.emit
 	parent.add_child(part)
 	if solid > 0.0:
-		var body := StaticBody3D.new()
-		body.collision_layer = Block.INVISIBLE_LAYER
-		body.collision_mask = 0
-		var shape := CollisionShape3D.new()
-		shape.shape = CylinderShape3D.new()
-		shape.shape.radius = solid
-		shape.shape.height = 4.0
-		shape.position.y = 2.0
-		body.add_child(shape)
-		part.add_child(body)
+		wall(part, solid)
 	return part
+
+
+## Unsichtbare Säule, die Figuren aufhält.
+static func wall(parent: Node3D, radius: float) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = Block.INVISIBLE_LAYER
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	shape.shape = CylinderShape3D.new()
+	shape.shape.radius = radius
+	shape.shape.height = 4.0
+	shape.position.y = 2.0
+	body.add_child(shape)
+	parent.add_child(body)
 
 
 func _init() -> void:

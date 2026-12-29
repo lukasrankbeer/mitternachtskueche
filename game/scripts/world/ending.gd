@@ -11,6 +11,7 @@ var _age := 0.0
 
 func _ready() -> void:
 	MenuPage.add_controls()
+	Pace.keep(self)
 	Sfx.music("titel", "abspann")
 	%Toaster.fall_asleep()
 	var total := Game.STARS * Game.LEVELS.size()

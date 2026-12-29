@@ -92,6 +92,7 @@ def effects():
     do('stufe', 1.8, *[T(i * .11, f, .9, .32, parts=SOFT, decay=3) for i, f in enumerate((392, 523, 659, 784, 1047))], *[T(.6 + i * .05, f, .9, .2, parts=BELL) for i, f in enumerate((1568, 2093, 2637))])
     do('schild', .5, T(0, 1200, .4, .4, 700, parts=BELL), N(0, .15, .4, .7, 6))
     do('miau', .6, T(0, 520, .2, .5, 820, parts=BUZZ, attack=.05, decay=1), T(.2, 820, .36, .5, 430, parts=BUZZ, decay=2))
+    do('kuckuck', .52, T(0, 784, .2, .6, 776, parts=SOFT, attack=.02, decay=1.5), T(.21, 622, .3, .6, 616, parts=SOFT, attack=.02, decay=1.8))
     do('fauchen', .7, N(0, .65, .9, .7, 3, .06, high=.25))
     do('schnarchen', 1.3, N(0, .6, .5, .1, 1.5, .25), T(.7, 700, .5, .25, 420, parts=SOFT, attack=.1, decay=2))
 

@@ -29,6 +29,9 @@
 [ext_resource type="Script" path="res://scripts/riddles/kettle.gd" id="kettle"]
 [ext_resource type="Script" path="res://scripts/riddles/twin_dials.gd" id="dials"]
 [ext_resource type="Script" path="res://scripts/riddles/cat_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://scripts/riddles/lid_memory.gd" id="lids"]
+[ext_resource type="Script" path="res://scripts/riddles/spot_change.gd" id="change"]
+[ext_resource type="Script" path="res://scripts/riddles/pantry.gd" id="pantry"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -194,18 +197,24 @@ size = Vector3(14, 0.4, 9)
 hold_time = 10.0
 
 [node name="Boden5" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 3, -71.0)
+position = Vector3(0, 3, -79.5)
 script = ExtResource("block")
-size = Vector3(14, 4, 22)
+size = Vector3(14, 4, 39)
 color = Color(0.36, 0.42, 0.6, 1)
 pattern = 6
 
 [node name="Wand5" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.5, -71.0)
+position = Vector3(-7.5, 5.5, -79.5)
 script = ExtResource("block")
-size = Vector3(1, 7, 22)
+size = Vector3(1, 7, 39)
 color = Color(0.227, 0.176, 0.376, 1)
 pattern = 1
+
+[node name="Memory" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0, 3, -93)
+script = ExtResource("lids")
+length = 10.5
 
 [node name="FarPlate" parent="World" instance=ExtResource("plate")]
 unique_name_in_owner = true
@@ -377,16 +386,16 @@ rotation_degrees = Vector3(0, 40, 0)
 script = ExtResource("duck")
 
 [node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 30, -40.0)
+position = Vector3(-7.5, 30, -48.5)
 script = ExtResource("block")
-size = Vector3(1, 40, 88)
+size = Vector3(1, 40, 105)
 color = Color(0.341, 0.267, 0.475, 1)
 invisible = true
 
 [node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(7.5, 30, -40.0)
+position = Vector3(7.5, 30, -48.5)
 script = ExtResource("block")
-size = Vector3(1, 40, 88)
+size = Vector3(1, 40, 105)
 color = Color(0.341, 0.267, 0.475, 1)
 invisible = true
 
@@ -398,14 +407,14 @@ color = Color(0.341, 0.267, 0.475, 1)
 invisible = true
 
 [node name="GrenzeHinten" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 30, -82.5)
+position = Vector3(0, 30, -99.5)
 script = ExtResource("block")
 size = Vector3(16, 40, 1)
 color = Color(0.341, 0.267, 0.475, 1)
 invisible = true
 
 [node name="WandEnde" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 5.5, -82.5)
+position = Vector3(0, 5.5, -99.5)
 script = ExtResource("block")
 size = Vector3(16, 7, 1)
 color = Color(0.227, 0.176, 0.376, 1)
@@ -469,9 +478,12 @@ position = Vector3(0, 3, -30)
 [node name="Punkt4" type="Marker3D" parent="World/Checkpoints"]
 position = Vector3(0, 3, -63)
 
+[node name="Punkt5" type="Marker3D" parent="World/Checkpoints"]
+position = Vector3(0, 3, -80)
+
 [node name="Goal" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 3, -79)
+position = Vector3(0, 3, -96)
 
 [node name="Funke" parent="World" instance=ExtResource("player")]
 unique_name_in_owner = true

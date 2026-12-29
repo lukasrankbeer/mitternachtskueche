@@ -222,6 +222,12 @@ func solve(riddle: Riddle) -> bool:
 		await _solve_dials(riddle, z)
 	elif riddle is CatWatch:
 		await _solve_cat(riddle, z)
+	elif riddle is LidMemory:
+		await _solve_memory(riddle, z)
+	elif riddle is SpotChange:
+		await _solve_change(riddle, z)
+	elif riddle is Pantry:
+		await _solve_pantry(riddle, z)
 	if riddle is FrostWindow:
 		await _walk_out(z, 8.0, 0.0, 2.0)
 	elif riddle is Kettle:
@@ -325,6 +331,135 @@ func _solve_dials(r: TwinDials, z: float) -> void:
 			break
 	for kind: int in [FUNKE, EIS]:
 		button(kind, JOY_BUTTON_B, false)
+
+
+## Beide wirken zugleich auf dasselbe Ding, links Funke, rechts Eiswürfel.
+func both_at(x: float, stand: float, done: Callable, gap := 0.42) -> bool:
+	if not await go({FUNKE: Vector2(x - gap, stand), EIS: Vector2(x + gap, stand)}):
+		return false
+	for kind: int in [FUNKE, EIS]:
+		look_ahead(kind)
+		button(kind, JOY_BUTTON_B, true)
+	for i in 90:
+		await frames(1)
+		if done.call():
+			break
+	for kind: int in [FUNKE, EIS]:
+		button(kind, JOY_BUTTON_B, false)
+	return done.call()
+
+
+## Kennt die Bilder schon. Menschen brauchen ein paar Fehlversuche mehr.
+func _solve_memory(r: LidMemory, z: float) -> void:
+	for sign: int in [4, 0, 1, 2, 3]:
+		var pair := range(10).filter(func(i: int) -> bool: return r.signs[i] == sign)
+		for i in 200:
+			await frames(1)
+			if r.is_ready():
+				break
+		var at := pair.map(func(i: int) -> Vector3: return r.lids[i].global_position)
+		check(await go({FUNKE: Vector2(at[0].x, at[0].z + 1.35), EIS: Vector2(at[1].x + 0.1, at[1].z + 1.35)}), "vor Paar %d" % sign)
+		for kind: int in [FUNKE, EIS]:
+			look_ahead(kind)
+			button(kind, JOY_BUTTON_B, true)
+		for i in 120:
+			await frames(1)
+			if r.done[pair[0]]:
+				break
+		for kind: int in [FUNKE, EIS]:
+			button(kind, JOY_BUTTON_B, false)
+		check(r.done[pair[0]], "Paar %d offen" % sign)
+	check(r.solved, "alle Paare")
+
+
+func _solve_change(r: SpotChange, z: float) -> void:
+	for round_number in 3:
+		await go({FUNKE: Vector2(-1, z + 7.0), EIS: Vector2(1, z + 7.0)})
+		for i in 900:
+			await frames(1)
+			if r.phase == SpotChange.Phase.ASK:
+				break
+		var spot := r.spots[r.changed[0]].global_position
+		check(await both_at(spot.x, z + SpotChange.Z + 1.25, func() -> bool: return r.round_number > round_number), "Runde %d" % (round_number + 1))
+	await go({FUNKE: Vector2(-0.88, z + 5.3), EIS: Vector2(0.88, z + 5.3)})
+	await go({FUNKE: Vector2(-0.88, z + 1.8), EIS: Vector2(0.88, z + 1.8)})
+
+
+func _solve_pantry(r: Pantry, z: float) -> void:
+	await _solve_lens(r.lens, z)
+	await _solve_cups(r.cups, z)
+	await _solve_jar(r.jar, z)
+	await frames(120)
+	check(r.is_ready(), "Uhr vollständig")
+	check(await go({FUNKE: Vector2(0, z + 5.5), EIS: Vector2(1.2, z + 5.5)}), "vor die Uhr")
+	check(await go({FUNKE: Vector2(-1.85, z + 2.6), EIS: Vector2(1.85, z + 2.6)}), "an die Gewichte")
+	look_ahead(EIS)
+	button(EIS, JOY_BUTTON_B, true)
+	for i in 900:
+		await frames(1)
+		if r.true_hour() == 12:
+			break
+	button(EIS, JOY_BUTTON_B, false)
+	check_eq(r.true_hour(), 12, "auf Mitternacht gestellt")
+	for kind: int in [FUNKE, EIS]:
+		await tap_button(kind, CALL)
+	for i in 700:
+		await frames(1)
+		if r.solved:
+			break
+
+
+func _solve_lens(r: LensNook, z: float) -> void:
+	var x := r.global_position.x
+	check(await go({EIS: Vector2(x + 1.7, z + 6.6), FUNKE: Vector2(x, z + 6.3)}), "zur Linse")
+	check(await go({EIS: Vector2(x + 0.3, z + 4.0), FUNKE: Vector2(x, z + 5.6)}), "an die Linse")
+	look_ahead(EIS)
+	button(EIS, JOY_BUTTON_B, true)
+	await frames(50)
+	check(r.is_frosted(), "Linse aus Eis")
+	for i in 3:
+		check(await go({FUNKE: Vector2(x + LensNook.STANDS[i], z + 5.6)}), "Platz %d" % i)
+		await frames(45)
+		check(r._clear[i] > 0.6, "Bild %d scharf: %.2f" % [i, r._clear[i]])
+	button(EIS, JOY_BUTTON_B, false)
+	var number := r.cookies.find(r.wanted)
+	var plate := r.plates[number].global_position
+	check(await both_at(plate.x, plate.z + 1.1, func() -> bool: return r.solved, 0.35), "Keks %d" % number)
+
+
+func _solve_cups(r: CupNook, z: float) -> void:
+	check(await go({FUNKE: Vector2(0, z + 5.8), EIS: Vector2(1.2, z + 5.8)}), "zu den Tassen")
+	for time in CupNook.NEEDED:
+		var cup := r.cups[r.hidden].global_position
+		check(await both_at(cup.x, cup.z + 1.2, func() -> bool: return r.found > time), "Kuckuck %d gefunden" % (time + 1))
+		await frames(130)
+	check(r.solved, "Kuckuck gefangen")
+
+
+func _solve_jar(r: JarNook, z: float) -> void:
+	var at := r.global_position
+	check(await go({FUNKE: Vector2(at.x + 1.9, at.z - 2.4), EIS: Vector2(at.x - 1.7, at.z - 1.6)}), "zum Glas")
+	check(await go({FUNKE: Vector2(at.x + 1.9, at.z + 0.6), EIS: Vector2(at.x - 1.75, at.z)}), "Hahn und Leck")
+	look_ahead(FUNKE)
+	button(FUNKE, JOY_BUTTON_B, true)
+	var goal := 0
+	for i in 60 * 40:
+		if r.frozen[goal] > 4.0 and r.frozen[1 - goal] < 3.4:
+			goal = 1 - goal
+		var spot := at + (Vector3(-1.75, 0, 0) if goal == 0 else Vector3(-0.2, 0, 1.75))
+		if goal == 1 and person(EIS).position.z < at.z + 1.3 and person(EIS).position.x < at.x - 1.0 or goal == 0 and person(EIS).position.x > at.x - 1.3 and person(EIS).position.z > at.z + 1.0:
+			var corner := at + Vector3(-1.75, 0, 1.75)
+			if Vector2(person(EIS).position.x - corner.x, person(EIS).position.z - corner.z).length() > 0.5:
+				spot = corner
+		steer_to(EIS, spot.x, spot.z)
+		button(EIS, JOY_BUTTON_B, true)
+		await frames(1)
+		if r.solved:
+			break
+	for kind: int in [FUNKE, EIS]:
+		button(kind, JOY_BUTTON_B, false)
+	steer_to(EIS, person(EIS).position.x, person(EIS).position.z)
+	check(r.solved, "Korken oben: %.2f" % r.level)
 
 
 func _solve_cat(r: CatWatch, z: float) -> void:

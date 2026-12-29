@@ -7,6 +7,8 @@ signal solved_now
 
 const HINT_TIMES := [22.0, 45.0, 70.0]
 const HURRY_TIMES := [6.0, 11.0, 16.0]
+## So kurz hintereinander zählen Hitze und Kälte als gemeinsam.
+const TOGETHER := 1.6
 const DOOR := Vector3(14, 3, 0.5)
 const H := Reaction.Power.HEAT
 const C := Reaction.Power.COLD
@@ -23,6 +25,7 @@ var door: Door
 var front: Node3D
 var _told := 0
 var _random := RandomNumberGenerator.new()
+var _clock := 0.0
 
 
 func _ready() -> void:
@@ -51,7 +54,8 @@ func _physics_process(delta: float) -> void:
 	if solved:
 		_after(delta)
 		return
-	if _players().all(_is_inside):
+	_clock += delta
+	if _counts():
 		waiting += delta
 		if stage() > _told:
 			_told = stage()
@@ -68,7 +72,31 @@ func reset() -> void:
 
 ## 0: nur das Ziel. 1 bis 3: so viele Hinweise sind schon gefallen.
 func stage() -> int:
-	return (HURRY_TIMES if hurry else HINT_TIMES).filter(func(t: float) -> bool: return waiting >= t).size()
+	return times().filter(func(t: float) -> bool: return waiting >= t).size()
+
+
+## Wann die drei Hinweise fallen.
+func times() -> Array:
+	return HURRY_TIMES if hurry else HINT_TIMES
+
+
+## Läuft die Zeit bis zum nächsten Hinweis?
+func _counts() -> bool:
+	return _players().all(_is_inside)
+
+
+## Ruft what erst auf, wenn Hitze und Kälte kurz hintereinander auf dasselbe Ding wirken.
+func together(part: RiddlePart, what: Callable) -> void:
+	var last := {H: -9.0, C: -9.0}
+	part.hit.connect(func(power: Reaction.Power) -> void:
+		if solved:
+			return
+		last[power] = _clock
+		Sparkle.ring(self, part.global_position + Vector3.UP * 0.1, Palette.HEAT if power == H else Palette.COLD, 2.0)
+		if absf(last[H] - last[C]) <= TOGETHER:
+			last[H] = -9.0
+			last[C] = -9.0
+			what.call())
 
 
 func solve() -> void:
@@ -144,7 +172,7 @@ func _after(_delta: float) -> void:
 
 ## Ein Schritt in die richtige Richtung: Der nächste Hinweis kann warten.
 func _progress() -> void:
-	waiting = maxf(waiting - 6.0, 0.0 if stage() == 0 else (HURRY_TIMES if hurry else HINT_TIMES)[stage() - 1])
+	waiting = maxf(waiting - 6.0, 0.0 if stage() == 0 else times()[stage() - 1])
 
 
 func _is_inside(p: Player) -> bool:

@@ -23,10 +23,10 @@ stand: 2026-12-29
 - [[Spielmechanik]]: Kräfte, Kombinationen, Rettung, Klettern
 - [[Steuerung und Kamera]]
 - [[Look und Farben]]: Farbwerte, Licht, Formen, Effekte, Ton
-- [[Gebiet 1 - Arbeitsplatte]]: Testraum, fünf Abschnitte, Toaster-Boss
+- [[Gebiet 1 - Arbeitsplatte]]: Testraum, sechs Abschnitte, Toaster-Boss
 - [[Technik]]: Engine, Tools, Risiken
 - [[Bauplan Testraum]]: der Übungsraum
-- [[Bauplan Gebiet 1]]: fünf Abschnitte, Boss, Menü und Prüfergebnisse
+- [[Bauplan Gebiet 1]]: sechs Abschnitte, Boss, Menü und Prüfergebnisse
 - [[Probespiel]]: Start, Tasten und Fragen an euch beide
 - [[Musik-Prompts]]: Texte für die Musik-KI und Dateinamen
 - [[Eastereggs]]: alle Geheimnisse (Achtung, verrät alles)

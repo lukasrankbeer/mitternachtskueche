@@ -4,6 +4,7 @@ extends Level
 @onready var song_room: GlassSong = %Melodie
 @onready var steam_pool: Thing = %SteamPool
 @onready var dials: TwinDials = %Doppelregler
+@onready var memory: LidMemory = %Memory
 @onready var last_pool: Thing = %LastPool
 @onready var gate: Door = %Gate
 @onready var near_plate: PressurePlate = %NearPlate
@@ -20,6 +21,7 @@ func _ready() -> void:
 		[-34.0, "Eine Platte im Boden. Was bewegt sich, wenn jemand darauf steht?", "Eine Platte im Boden. Was bewegt sich, wenn jemand darauf steht?"],
 		[-43.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 		[-60.0, "Ein Tor, Wasser und zwei Platten. Eine liegt drüben.", "Ein Tor, Wasser und zwei Platten. Eine liegt drüben."],
+		[-93.0, "Geht zusammen weiter.", "Geht zusammen weiter."],
 	]
 
 
@@ -52,7 +54,11 @@ func tip(p: Player, partner: Player, power: String) -> String:
 			else "Funke öffnet dir das Tor mit der Platte. Geh schon mal ans Tor."
 	if not funke and partner.position.z > -60.0:
 		return "Bleib auf der Platte, sie hält das Tor auf. Schau zurück zum Wasser und halte %s." % power
-	return "Schnell weiter, das Eis taut!" if z > -60.0 else "Zusammen ins Mondlicht!"
+	if z > -60.0:
+		return "Schnell weiter, das Eis taut!"
+	if z > -93.0:
+		return "Die Tür ist offen, weiter!" if memory.solved else "Wartet aufeinander, hier braucht es euch beide."
+	return "Zusammen ins Mondlicht!"
 
 
 func _rules(_delta: float) -> void:

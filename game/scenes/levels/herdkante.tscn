@@ -29,6 +29,9 @@
 [ext_resource type="Script" path="res://scripts/riddles/kettle.gd" id="kettle"]
 [ext_resource type="Script" path="res://scripts/riddles/twin_dials.gd" id="dials"]
 [ext_resource type="Script" path="res://scripts/riddles/cat_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://scripts/riddles/lid_memory.gd" id="lids"]
+[ext_resource type="Script" path="res://scripts/riddles/spot_change.gd" id="change"]
+[ext_resource type="Script" path="res://scripts/riddles/pantry.gd" id="pantry"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -55,7 +58,7 @@ size = Vector3(13.6, 0.04, 3)
 [node name="Level" type="Node3D"]
 process_mode = 3
 script = ExtResource("room")
-title = "5  Herdkante"
+title = "6  Herdkante"
 song = "flucht"
 
 [node name="World" type="Node3D" parent="."]
