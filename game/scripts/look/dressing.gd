@@ -221,8 +221,12 @@ func _moonlight(low: float, high: float) -> void:
 	var end := _room.get_node_or_null("World/Blocks/WandEnde") as Block
 	if end != null:
 		var cat := Cat.new()
-		cat.position = Vector3(3.6, end.position.y, end.position.z)
+		cat.position = Vector3(4.9, end.position.y - 2.5, end.position.z + 1.6)
+		cat.rotation.y = -0.35
 		add_child(cat)
+		var body := Block.make(Vector3(1.9, 2.4, 1.6), cat.position + Vector3.UP * 2.4)
+		body.invisible = true
+		add_child(body)
 
 
 func _floor_at(z: float) -> float:

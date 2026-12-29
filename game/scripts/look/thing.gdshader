@@ -65,11 +65,11 @@ Skin skin(int which, vec3 tint, float see, vec2 at) {
 		float deep = texture(eis, at / 4.0 + 0.13).r;
 		float frost = smoothstep(0.7, 0.0, rim + (noise.g - 0.5) * 0.9);
 		s.n = (r.rg - 0.5) * 2.0;
-		s.c = mix(tint * (0.45 + deep * 0.5), vec3(0.95, 1.0, 1.0), clamp(t.r * 0.75 + frost * 0.6, 0.0, 1.0));
+		s.c = mix(tint * (0.3 + deep * 0.5), vec3(0.95, 1.0, 1.0), clamp(t.r * t.r * 0.7 + frost * 0.6, 0.0, 1.0));
 		float torn = smoothstep(0.52, 0.72, texture(eis, at / 2.2 + 0.4).r);
 		s.c = mix(s.c, tint * 0.25, torn * cracks);
 		float spark = hash(floor(at * 9.0));
-		s.glow = vec3(0.7, 0.95, 1.0) * step(0.985, spark) * pow(max(sin(TIME * 2.5 + spark * 900.0), 0.0), 8.0) * 2.4 + tint * 0.1;
+		s.glow = vec3(0.7, 0.95, 1.0) * step(0.985, spark) * smoothstep(0.35, 0.05, length(fract(at * 9.0) - 0.5)) * pow(max(sin(TIME * 2.5 + spark * 900.0), 0.0), 8.0) * 2.4 + tint * 0.1;
 		s.rough = r.b + frost * 0.5;
 	} else if (which == 3 || which == 4) {
 		float coil = smoothstep(-0.3, 0.6, sin(at.y * 6.2832 + sin(at.x * 1.2) * 0.8));
@@ -88,7 +88,7 @@ Skin skin(int which, vec3 tint, float see, vec2 at) {
 		vec2 uv = at / 2.6 + (which == 8 ? texture(wellen_n, at / 4.0 + TIME * 0.03).rg * 0.12 : vec2(0.0));
 		vec4 t = texture(stoff, uv);
 		vec4 r = texture(stoff_n, uv);
-		s.c = tint * t.rgb * 1.45;
+		s.c = tint * t.rgb * 1.2;
 		s.n = (r.rg - 0.5) * (which == 8 ? 0.8 : 1.8);
 		s.rough = which == 8 ? 0.06 : r.b;
 		s.glow = tint * 0.05;

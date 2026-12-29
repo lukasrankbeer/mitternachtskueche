@@ -9,7 +9,7 @@ tags: [spiel, technik]
 | Physik | Jolt, in Godot eingebaut | keine eigene Installation |
 | Effekte | Effekseer-Editor | 1.80.8 |
 | Effekte in Godot | EffekseerForGodot4 | 1.80.5.1 (stabil), 1.80.7 (Vorabversion) |
-| Oberflächen | Material Maker | 1.8 |
+| Oberflächen | eigene Texturbäckerei `tools_src/texturen` | Material Maker 1.8 ist da, sein Export über die Kommandozeile schrieb am 29.12.2026 aber keine Dateien |
 
 **Nicht dabei:** Terrain3D (macht Landschaften, hier gibt es nur Innenräume) und Wicked Engine (eigene Engine, passt nicht zu Godot).
 
@@ -49,6 +49,7 @@ Intel i7-4790, 16 GB RAM, GTX 1060 mit 6 GB, Windows 10. Ziel: 60 Bilder pro Sek
 Alle Tests: `bash test.sh` im Ordner `newGame`.
 
 Automatische Spieler spielen jeden Abschnitt und das ganze Spiel über echte Eingaben durch.
+Texturen und Masken neu rechnen: Aufruf steht oben in `tools_src/texturen/backen.gd`. Abschnitte neu schreiben: `python tools_src/abschnitte.py` (Änderungen an Abschnitten dort machen, nicht in der Szene).
 Musik und Geräusche: `python tools_src/klang.py` erzeugt alles neu in `game/sound/`.
 
 Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß macht, prüft ihr zu zweit.

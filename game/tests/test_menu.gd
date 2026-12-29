@@ -126,3 +126,17 @@ func test_controller_buttons_can_be_changed() -> void:
 	check(title._title.visible, "rechte Taste geht zurück bis ins Hauptmenü")
 	PlayerInput.reset_buttons()
 	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_A)
+
+
+func test_graphics_switch() -> void:
+	Settings.use_file("user://test_menu.cfg")
+	Game.to_title()
+	check(await scene_is("res://scenes/title.tscn"), "Hauptmenü")
+	var title := get_tree().current_scene
+	var air: Environment = title.get_node("Kitchen/Night").environment
+	check(air.ssao_enabled, "schön ist der Anfang")
+	title.show_settings()
+	title._toggle_graphics()
+	check(not Mood.is_rich() and not air.ssao_enabled and not air.volumetric_fog_enabled, "schnell")
+	title._toggle_graphics()
+	check(Mood.is_rich() and air.ssao_enabled, "wieder schön")

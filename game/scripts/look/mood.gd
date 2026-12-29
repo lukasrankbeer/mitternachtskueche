@@ -3,9 +3,18 @@ extends RefCounted
 ## Licht, Nebel, Tiefenunschärfe und dunkle Bildecken für jede Szene gleich.
 
 
+## Schön: Nebel, Raumschatten, Tiefenunschärfe. Schnell: ohne, für schwächere Rechner.
+static func is_rich() -> bool:
+	return Settings.value("grafik", "schön", true)
+
+
+static func set_rich(on: bool) -> void:
+	Settings.store("grafik", "schön", on)
+
+
 static func light(env: Environment) -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled = true
+	env.ssao_enabled = is_rich()
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 2.2
 	env.ssao_power = 1.4
@@ -17,7 +26,7 @@ static func light(env: Environment) -> void:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.06
 	env.adjustment_saturation = 1.14
-	env.volumetric_fog_enabled = true
+	env.volumetric_fog_enabled = is_rich()
 	env.volumetric_fog_density = 0.008
 	env.volumetric_fog_albedo = Color("8f7fd0")
 	env.volumetric_fog_emission = Color("1d1533")
@@ -30,7 +39,7 @@ static func lens(camera: Camera3D, sharp_until: float) -> void:
 	var lens_look := camera.attributes as CameraAttributesPractical
 	if lens_look == null:
 		lens_look = CameraAttributesPractical.new()
-		lens_look.dof_blur_far_enabled = true
+		lens_look.dof_blur_far_enabled = is_rich()
 		lens_look.dof_blur_far_transition = 14.0
 		lens_look.dof_blur_amount = 0.07
 		camera.attributes = lens_look

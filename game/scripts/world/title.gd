@@ -72,11 +72,18 @@ func show_settings() -> void:
 		_page.add_slider(bus, Settings.volume(bus), func(amount: float) -> void:
 			Settings.set_volume(bus, amount)
 			Sfx.play("klick"))
+	_page.add_button("Grafik:   %s" % ("schön" if Mood.is_rich() else "schnell"), _toggle_graphics)
 	_page.add_button("Tasten Person 1", show_keys.bind(1))
 	_page.add_button("Tasten Person 2", show_keys.bind(2))
 	_page.add_button("Tasten Controller", show_keys.bind(PAD))
 	_page.add_button("Zurück", show_main)
 	_page.focus_first()
+
+
+func _toggle_graphics() -> void:
+	Mood.set_rich(not Mood.is_rich())
+	Mood.light(($Kitchen.get_node("%Night") as WorldEnvironment).environment)
+	show_settings()
 
 
 func show_keys(person: int, focus: StringName = &"") -> void:

@@ -152,3 +152,12 @@ func test_not_alone() -> void:
 		check(await farthest_alone(LEVEL, 0, kind, 10) > -13.8, "nicht hinauf")
 		check(await farthest_alone(LEVEL, 1, kind, 10) > -40.6, "nicht durchs zweite Tor")
 		check(await farthest_alone(LEVEL, 2, kind, 12) > -59.5, "nicht zum Stecker")
+
+
+func test_deck_hides_only_while_both_are_below() -> void:
+	await open_level(LEVEL)
+	check(room.lever.visible, "am Anfang sichtbar")
+	await start_at(1)
+	check(not room.lever.visible, "unten ist die Sicht frei")
+	await start_at(0)
+	check(room.lever.visible, "nach dem Neustart wieder da")

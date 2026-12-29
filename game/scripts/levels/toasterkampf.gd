@@ -3,7 +3,13 @@ extends Level
 
 const PLACES: Array[float] = [-8.0, -29.0, -51.0]
 
+## Hebel-Ebene: verdeckt später die Sicht und verschwindet, sobald beide unten sind.
+const DECK_HEIGHT := 5.0
+const DECK_END := -18.3
+
 var phase := 0
+var _deck: Array[Node3D] = []
+var _deck_shown := true
 
 @onready var toaster: Toaster = %Toaster
 @onready var lever: Handle = %Lever
@@ -25,6 +31,9 @@ func _ready() -> void:
 		if state == S.BROKEN:
 			_next_phase(2))
 	toaster.active = true
+	for part: Node3D in [%Lever, _gates[0]] + $World/Schmuck.crumbs.get_children() + $World/Blocks.get_children() + %Stars.get_children() + $World/Schmuck.get_children():
+		if part.position.y >= DECK_HEIGHT and part.position.z > DECK_END and not part is SpotLight3D and not (part is Block and part.invisible):
+			_deck.append(part)
 
 
 func go_to_checkpoint(number: int) -> void:
@@ -89,6 +98,11 @@ func _rules(_delta: float) -> void:
 			_gates[i].open()
 		else:
 			_gates[i].close()
+	var below := phase > 0 and session.players.all(func(p: Player) -> bool: return p.position.z < DECK_END and p.position.y < DECK_HEIGHT)
+	if below == _deck_shown:
+		_deck_shown = not below
+		for part in _deck:
+			part.visible = _deck_shown and not (part is Star and part.taken)
 	toaster.interval = [3.2, 4.5, 4.5][phase]
 
 

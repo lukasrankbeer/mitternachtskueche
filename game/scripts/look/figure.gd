@@ -51,6 +51,7 @@ func _ready() -> void:
 	_light.light_color = Palette.HEAT.lightened(0.25) if player.kind == Player.Kind.FUNKE else Palette.COLD
 	_light.omni_range = 6.5
 	_light.shadow_enabled = true
+	_light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	add_child(_light)
 	_build_life()
 	if ClassDB.class_exists("EffekseerEmitter3D"):

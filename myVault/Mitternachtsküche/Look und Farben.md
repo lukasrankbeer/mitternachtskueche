@@ -43,6 +43,9 @@ Funke und Eiswürfel sind immer die hellsten Punkte im Bild. Leuchtet sonst etwa
 - Kein Bereich, in den man laufen kann, ist ganz schwarz.
 
 ## Formen und Oberflächen
+- **Texturen** (nahtlos, je Farbe und Relief): Holz, Fliesen, Zucker, Keramik, Metall, Toast, Terrazzo, Papier, Käse, Butter, Wellen, Eis. Sie sind grau gehalten und werden mit den Farben oben eingefärbt.
+- **Alphamasken:** Flecken, Mehl, Krümel, Risse, Kaffeeränder, Blätter, Spitzenvorhang, Spinnweben, Fensterlicht, Spuren, Partikel. Auch der Wechsel zwischen Wasser und Eis oder heiß und kalt läuft über eine ausgefranste Maske.
+- **Leben:** Kräuter weichen den Figuren aus, Kellen pendeln, Tücher wehen, Falter folgen Funke, Krümel lassen sich kicken, die Katze schaut am Ziel zu.
 - Runde Kanten, einfache Formen, wie Spielzeug. Kein Fotorealismus.
 - Matte Oberflächen, damit das Leuchten auffällt. Glänzend sind nur Eis, Wasser, Glas, Metall und Klebriges.
 - Alles Alltägliche wirkt riesig: Zuckerwürfel sind Treppen, eine Tasse ist ein Turm.

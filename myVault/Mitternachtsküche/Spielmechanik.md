@@ -35,7 +35,8 @@ Vorschläge aus dem Testraum, nach dem [[Probespiel]] änderbar:
 - Die abgekühlte Platte wird nach 8 s wieder heiß.
 - Die Figuren laufen durcheinander durch und können nicht aufeinander klettern.
 - Weiter als 14 Körperhöhen könnt ihr euch nicht trennen, damit beide im Bild bleiben.
-- Figuren drehen sich nie ganz von der Kamera weg, damit man ihr Gesicht sieht.
+- Figuren drehen sich beim Laufen in Laufrichtung. Stehen sie, schauen sie zur Kamera.
+- **Sternenzucker:** zehn Stück je Abschnitt, abseits des Wegs. Freiwillig, der Spielstand merkt sie sich. „Neues Spiel“ beginnt auch beim Sammeln von vorn.
 
 ## Klettern
 - Kanten bis zur eigenen Körperhöhe: davorlaufen, die Figur zieht sich automatisch hoch.

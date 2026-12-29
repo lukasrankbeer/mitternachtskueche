@@ -15,9 +15,12 @@ tags: [spiel, entscheidungen]
 | Stimmung | Mitternachtsküche | Sonntagmorgen, Retro-Diner |
 | Erste Version | Arbeitsplatte mit Toaster, Testraum zuerst | nur ein Raum, ganzes Spiel |
 | Hilfe | beide brauchen sich gegenseitig, in beide Richtungen (nach dem ersten Probespiel) | Funke hebt beide allein hoch |
+| Laufen | frei in alle Richtungen, gerade Kamera (29.12.2026) | schräger, schmaler Weg |
 | Bauweise | Godot, Effekseer, Material Maker | Terrain3D, Wicked Engine |
 
 ## Vorschläge, die du kippen kannst
+- Sternenzucker zum Sammeln, die Katze und die Krümel
+- Schalter „Grafik: schön / schnell“ in den Einstellungen
 - Arbeitstitel „Mitternachtsküche“
 - Geschichte: beide wollen vor Sonnenaufgang nach Hause
 - Rettung: Man beseitigt die Gefahr unter der anderen Figur
