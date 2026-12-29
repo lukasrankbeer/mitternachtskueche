@@ -41,4 +41,4 @@ Mit jeder Stufe werden beide etwas größer und leuchten weiter.
 
 Es gibt keine Lebensbalken. Wie es einer Figur geht, zeigen nur Größe, Leuchten und Gesicht.
 
-Gesichtslinien und Augen: `#2A1430`.
+Gesichtslinien und Augen: `#2A1214`.

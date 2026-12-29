@@ -33,7 +33,7 @@ Vorschläge aus dem Testraum, nach dem [[Probespiel]] änderbar:
 - In der Gefahr läuft man mit 25 % Tempo und kann weder springen noch die eigene Kraft nutzen. Sonst käme man allein durch jede Pfütze.
 - Die Kraft wirkt nach 0,4 s Halten, beim Retten nach 1,5 s.
 - Die Kraft trifft zuerst, was vor der Figur liegt, erst dann den Boden unter ihr.
-- Die Figuren laufen durcheinander durch und können nicht aufeinander klettern.
+- Die Figuren schieben sich und gleiten aneinander vorbei, aufeinander klettern können sie nicht.
 - Weiter als 14 Körperhöhen könnt ihr euch nicht trennen, damit beide im Bild bleiben.
 - Figuren drehen sich beim Laufen in Laufrichtung. Stehen sie, schauen sie zur Kamera.
 - **Sternenzucker:** zehn Stück je Abschnitt, abseits des Wegs. Freiwillig, der Spielstand merkt sie sich. „Neues Spiel“ beginnt auch beim Sammeln von vorn.
