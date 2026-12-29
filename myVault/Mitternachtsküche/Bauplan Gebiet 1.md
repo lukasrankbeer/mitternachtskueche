@@ -29,16 +29,16 @@ stand: 2026-12-29
 ## Bildrate (1920 × 1080, Grafik „schön“, 29.12.2026)
 | Abschnitt | Schnitt | langsamstes Prozent |
 |---|---|---|
-| Zuckerdose | 82 | 68 |
-| Übergelaufenes Glas | 88 | 76 |
-| Butterdose | 90 | 79 |
-| Popcornschüssel | 87 | 75 |
-| Herdkante | 77 | 56 |
-| Toaster | 89 | 63 |
+| Zuckerdose | 80 | 67 |
+| Übergelaufenes Glas | 79 | 67 |
+| Butterdose | 82 | 66 |
+| Popcornschüssel | 81 | 68 |
+| Herdkante | 71 | 57 |
+| Toaster | 87 | 65 |
 
 ## Beim Bauen festgelegt
 - Trennen könnt ihr euch höchstens 14 Einheiten. Wasser und heiße Flächen sind mindestens 9 lang, sonst käme man allein hindurch.
-- Die Hitze an der Herdkante ist mit 1,3 deutlich langsamer als ihr (5). Erreicht sie jemanden, geht es für beide am Kontrollpunkt weiter.
+- Die Hitze an der Herdkante ist mit 1,2 bis 1,65 deutlich langsamer als ihr (5). Erreicht sie jemanden, geht es für beide am Kontrollpunkt weiter.
 - Ein Toast trifft nach 1,4 s, der Schatten zeigt den Landepunkt. Wer getroffen wird, ist 1 s benommen.
 - Mais ploppt nur für beide sinnvoll, wenn beide dicht dabeistehen.
 - Der Spielstand merkt sich Abschnitt und Kontrollpunkt. Von jedem Kontrollpunkt aus ist der Abschnitt nach einem Neustart schaffbar (getestet).

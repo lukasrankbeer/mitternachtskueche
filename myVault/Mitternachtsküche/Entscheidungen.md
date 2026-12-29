@@ -16,6 +16,8 @@ tags: [spiel, entscheidungen]
 | Erste Version | Arbeitsplatte mit Toaster, Testraum zuerst | nur ein Raum, ganzes Spiel |
 | Hilfe | beide brauchen sich gegenseitig, in beide Richtungen (nach dem ersten Probespiel) | Funke hebt beide allein hoch |
 | Laufen | frei in alle Richtungen, gerade Kamera (29.12.2026) | schräger, schmaler Weg |
+| Musik der Abschnitte | mit einer anderen Musik-KI, hier nur Prompts (29.12.2026) | aus Code erzeugte Lieder |
+| Schwierigkeit | steigt von Abschnitt zu Abschnitt (29.12.2026) | |
 | Bauweise | Godot, Effekseer, Material Maker | Terrain3D, Wicked Engine |
 
 ## Vorschläge, die du kippen kannst
@@ -29,7 +31,8 @@ tags: [spiel, entscheidungen]
 - Kräfte schaden der anderen Figur nicht
 - Tastenbelegung und die Taste zum Rufen
 - „Weiterspielen“ beginnt am letzten Kontrollpunkt, „Abschnitt wählen“ am Anfang
-- Musik und Geräusche sind aus Code erzeugt
+- Geräusche sind aus Code erzeugt, ebenso die Lieder, bis eigene im Ordner liegen
+- Die drei Gefahren und ihre Zeiten, die Hüte und ihre Preise, alle [[Eastereggs]]
 - Inhalt der fünf Abschnitte und die drei Boss-Phasen
 - Der Toaster schläft am Ende ein, statt kaputtzugehen
 - Alle Zeiten in [[Spielmechanik]] und die Regeln unter „Beim Bauen festgelegt“

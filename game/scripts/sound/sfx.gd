@@ -4,6 +4,8 @@ extends Node
 
 const FOLDER := "res://sound/"
 const VOICES := 10
+## Eigene Lieder: zuckerdose, glas, butterdose, popcorn, herdkante, toaster, titel, abspann als ogg, mp3 oder wav.
+static var own_folder := "res://sound/musik"
 
 static var _node: Sfx
 
@@ -39,21 +41,61 @@ static func play(title: String, volume_db := 0.0) -> void:
 	voice.play()
 
 
-static func music(title: String) -> void:
+## own: Name eines eigenen Lieds. Liegt es in sound/musik, läuft es statt des eingebauten.
+static func music(title: String, own := "") -> void:
 	var node := _get_node()
-	if node == null or node._song == title:
+	if node == null:
 		return
-	node._song = title
-	var path := FOLDER + title + ".wav"
-	if title == "" or not ResourceLoader.exists(path):
-		node._music.stop()
+	var file := own_song(own)
+	var wanted := file if file != "" else title
+	if node._song == wanted:
 		return
-	var stream: AudioStreamWAV = load(path)
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	node._song = wanted
+	var stream := _open_song(file) if file != "" else null
+	if stream == null:
+		var path := FOLDER + title + ".wav"
+		if title == "" or not ResourceLoader.exists(path):
+			node._music.stop()
+			return
+		stream = _endless(load(path))
 	node._music.stream = stream
 	if node.is_inside_tree():
 		node._music.play()
+
+
+## Pfad zum eigenen Lied oder leer.
+static func own_song(own: String) -> String:
+	if own != "":
+		for ending: String in ["ogg", "mp3", "wav"]:
+			var path := "%s/%s.%s" % [own_folder, own, ending]
+			if FileAccess.file_exists(path):
+				return path
+	return ""
+
+
+## Direkt aus der Datei, ohne Import im Editor.
+static func _open_song(path: String) -> AudioStream:
+	var stream: AudioStream
+	match path.get_extension():
+		"ogg":
+			stream = AudioStreamOggVorbis.load_from_file(path)
+		"mp3":
+			stream = AudioStreamMP3.load_from_file(path)
+		"wav":
+			stream = AudioStreamWAV.load_from_file(path)
+	if stream == null or stream.get_length() <= 0.0:
+		push_warning("Lied nicht lesbar: " + path)
+		return null
+	return _endless(stream)
+
+
+static func _endless(stream: AudioStream) -> AudioStream:
+	if stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	else:
+		stream.set("loop", true)
+	return stream
 
 
 static func current_song() -> String:

@@ -50,6 +50,8 @@ Alle Tests: `bash test.sh` im Ordner `newGame`.
 
 Automatische Spieler spielen jeden Abschnitt und das ganze Spiel über echte Eingaben durch.
 Texturen und Masken neu rechnen: Aufruf steht oben in `tools_src/texturen/backen.gd`. Abschnitte neu schreiben: `python tools_src/abschnitte.py` (Änderungen an Abschnitten dort machen, nicht in der Szene).
+Effekte neu bauen: `python tools_src/effekte.py`. Farben müssen dort ganze Zahlen sein, sonst bleibt alles unsichtbar.
+Eigene Lieder: Datei nach `game/sound/musik/` legen, Namen und Prompts in [[Musik-Prompts]].
 Musik und Geräusche: `python tools_src/klang.py` erzeugt alles neu in `game/sound/`.
 
 Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß macht, prüft ihr zu zweit.

@@ -17,6 +17,8 @@ var checkpoint := 0
 var _done_age := -1.0
 var stars: Array[Node] = []
 var _star_count: StarCount
+## Wann wer zuletzt gerufen hat, für das Einschlagen.
+var _called: Array[float] = [-9.0, -9.0]
 var _effects: Array[Resource] = []
 
 @onready var session: Session = %Session
@@ -43,10 +45,12 @@ func _ready() -> void:
 	session.restarted.connect(camera.snap)
 	Input.joy_connection_changed.connect(_on_joypad)
 	pause_menu.chosen.connect(_on_menu_chosen)
-	Sfx.music(song)
+	Sfx.music(song, scene_file_path.get_file().get_basename())
 	_effects = Efx.all()
 	_make_pretty()
 	_lay_out_stars()
+	_set_up_duck()
+	add_to_group("ears")
 	go_to_checkpoint(mini(Game.start_point, _spots.size() - 1) if _is_current() else 0)
 	_show_title()
 
@@ -214,6 +218,40 @@ func _on_star(number: int) -> void:
 	_star_count.show_count(stars_taken(), stars.size(), true)
 	if _is_current():
 		Game.store_star(Game.current, number)
+		var hat := Hats.earned(Game.all_stars())
+		if hat != Hats.Kind.NONE:
+			Hats.wear(hat)
+			Sfx.play("geschafft")
+			for p in session.players:
+				p.figure.call_out("Neuer Hut!")
+				Efx.burst(p, "konfetti", p.global_position)
+
+
+func _set_up_duck() -> void:
+	var duck := get_node_or_null("%Ente") as Duck
+	if duck == null:
+		return
+	duck.known = _is_current() and Game.has_duck(Game.current)
+	duck.found.connect(func() -> void:
+		if _is_current():
+			Game.store_duck(Game.current)
+		var words := "Quak!  Ente %d von %d" % [maxi(Game.all_ducks(), 1), Game.LEVELS.size()]
+		_star_count.shout(words))
+
+
+## Rufen beide fast gleichzeitig dicht beieinander, klatschen sie sich ab.
+func hear(p: Player) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	_called[p.kind] = now
+	var other := session.players[1 - p.kind]
+	if now - _called[other.kind] > 0.8 or p.position.distance_to(other.position) > 2.0 or not p.is_on_floor() or not other.is_on_floor():
+		return
+	_called = [-9.0, -9.0]
+	for who: Player in [p, other]:
+		who.launch(0.6)
+		who.figure.call_out("Juhu!")
+	Sfx.play("klatsch")
+	Efx.burst(self, "stern", (p.global_position + other.global_position) / 2.0 + Vector3.UP * 0.4)
 
 
 func _show_title() -> void:

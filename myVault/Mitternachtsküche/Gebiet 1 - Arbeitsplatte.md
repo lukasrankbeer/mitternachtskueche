@@ -20,7 +20,7 @@ Schlichte Blöcke ohne fertige Grafik. Er prüft Laufen, Springen, Hochziehen, b
 | 4 | Popcornschüssel | Popcornmais | Eiswürfel trägt Mais an die richtige Stelle, Funke schleudert damit beide hoch |
 | 5 | Herdkante | Glühende Flächen, Glas | **Flucht:** Die Platte heizt auf, Funke saugt den Weg frei, zusammen zersprengt ihr ein Glas |
 
-Jeder Abschnitt beginnt mit einem Kontrollpunkt, die Mitte hat einen weiteren.
+Jeder Abschnitt beginnt mit einem Kontrollpunkt und hat weitere vor jedem neuen Teil. Ab Abschnitt 2 folgt am Ende ein Stück mit Gefahren, siehe [[Spielmechanik#Gefahren]].
 
 ## Boss: Der Toaster
 Er trägt die Bossfarbe (`#C9506B`), ist so groß wie ein Haus und schlecht gelaunt. Vor jedem Angriff kündigt er sich an: Der Hebel ruckt, die Schlitze glühen.

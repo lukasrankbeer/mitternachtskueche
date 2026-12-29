@@ -33,3 +33,14 @@ func show_count(have: int, all: int, jump: bool) -> void:
 		var hop := create_tween()
 		hop.tween_property(self, "scale", Vector2.ONE * 1.35, 0.09)
 		hop.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Kurze Meldung statt des Zählers.
+func shout(text: String) -> void:
+	var before := _label.text
+	_label.text = text
+	var time := create_tween()
+	time.tween_interval(2.6)
+	time.tween_callback(func() -> void:
+		if _label.text == text:
+			_label.text = before)

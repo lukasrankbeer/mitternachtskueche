@@ -48,6 +48,8 @@ class L:
         a,b,y=next((f for f in s.floors if f[0]>=z>=f[1]),(0,0,0)); s.stars.append((x,y+up,z)); return s
     def hazard(s,script,x,z,every,shift=0.0,**p):
         y=next(f[2] for f in s.floors if f[0]>=z>=f[1]); s.hz.append((script,z)); return s.node(f'{script.capitalize()}{len(s.hz)}','Node3D','World',position=n3(x,y,z),script=f'ExtResource("{script}")',every=float(every),shift=float(shift),**p)
+    def duck(s,x,z,turn):
+        y=next(f[2] for f in s.floors if f[0]>=z>=f[1]); return s.node('Ente','Node3D','World',True,position=n3(x,y,z),rotation_degrees=n3(0,turn,0),script='ExtResource("duck")')
     def cp(s,y,z): s.cps.append((y,z))
     def write(s):
         end=min(b for a,b,y in s.floors); L=2-end; mid=(2+end)/2; h=s.w/2
@@ -60,7 +62,7 @@ class L:
         assert len(s.stars)==10,(s.name,len(s.stars))
         ext=src[:src.index('[sub_resource')]
         ext=ext.replace('res://scripts/world/test_room.gd',f'res://scripts/levels/{getattr(s,"script",s.name)}.gd')
-        extra=[('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet')]
+        extra=[('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet'),('duck','fun/duck')]
         ext=ext.rstrip()+'\n'+''.join(f'[ext_resource type="Script" path="res://scripts/{p}.gd" id="{i}"]\n' for i,p in extra if Path(f'game/scripts/{p}.gd').exists())+'\n'
         subs=src[src.index('[sub_resource'):src.index('[node name="TestRoom"')].replace('Color(0.66, 0.54, 0.82, 1)',f'Color({s.ambient}, 1)').replace('size = Vector3(13.6, 0.04, 3)',f'size = Vector3({s.w-.4}, 0.04, 3)')
         head=f'[node name="Level" type="Node3D"]\nprocess_mode = 3\nscript = ExtResource("room")\ntitle = "{s.title}"\nsong = "{s.song}"\n\n[node name="World" type="Node3D" parent="."]\nprocess_mode = 1\n\n[node name="Blocks" type="Node3D" parent="World"]\n\n'
@@ -90,6 +92,7 @@ def zuckerdose():
         deco(l,'Fenster',WINDOW,-12,8,-14,3.2,90); deco(l,'Zuckerdose',BOWL,-11.2,0,-36,2.6); deco(l,'Tasse',CUP,-11,0,-2,2.4); deco(l,'Wuerfel',CUBES,5.4,5.2,-50,1); deco(l,'Loeffel',SPOON,9.5,-1,-28,2.4,10); deco(l,'Regal',SHELF,-13,10,-48,3,90)
     l.extra('Zuckerwuerfel',5.6,-3,1.4,1,1.4); l.extra('Zuckerwuerfel',5.6,-4.4,1.4,2,1.4); l.extra('Buch',-5,-2.5,3,.6,2.2); l.extra('Untersetzer',5,-37.6,2.6,.5,2.6); l.extra('Dose',-5.6,-38,1.6,1,1.6)
     l.star(5.6,-4.4,2).star(-5,-2.5,.6).star(-6,-12).star(6,-12.6).star(5.4,-18.5).star(-6,-24.6).star(-5.4,-30.5).star(5,-37.6,.5).star(-5.6,-38,1).star(6,-55)
+    l.duck(-6.2,1.3,30)
     l.write()
 def glas():
     l=L('glas','2  Übergelaufenes Glas',ambient='0.5, 0.58, 0.9'); l.hold=10
@@ -108,6 +111,7 @@ def glas():
         deco(l,'Glas',GLASS,-11,0,-10,3); deco(l,'Fenster',WINDOW,-12,10,-34,3.4,90); deco(l,'Tasse',CUP,-11,0,-50,3,40); deco(l,'Krug',JAR,-11.5,0,-24,2.8)
     l.extra('Untersetzer',-5,-2,2.8,.5,2.8); l.extra('Brett',5.2,-1.6,3,.5,2); l.extra('Schachtel',5.4,-28,2.2,1,1.6); l.extra('Schachtel',5.4,-29.6,2.2,2,1.6); l.extra('Dose',-5.6,-31,1.5,1,1.5); l.extra('Zuckerwuerfel',-5.5,-64.5,1.4,1,1.4)
     l.star(-5,-2,.5).star(5.2,-1.6,.5).star(-5.5,-10.5).star(-5.8,-17).star(5,-21.5,3).star(5.4,-29.6,2).star(-5.6,-31,1).star(5.6,-38.5).star(5.5,-72.5).star(-5.5,-64.5,1)
+    l.duck(-6.2,-81.2,40)
     l.write()
 def butterdose():
     l=L('butterdose','3  Butterdose',ambient='0.74, 0.58, 0.72')
@@ -123,6 +127,8 @@ def butterdose():
         deco(l,'Butterdose',BOWL,-11.4,0,-8,2.8,0,'1.0, 0.81, 0.27'); deco(l,'Fenster',WINDOW,-12,9,-30,3.2,90); deco(l,'Messer',SPOON,9.6,-1,-20,2.6,0); deco(l,'Glas',GLASS,-11.2,0,-52,3)
     l.extra('Brett',5.2,-2.4,2.8,.6,3); l.extra('Knaecke',-5.4,-1.6,2.2,.4,2.2); l.extra('Schachtel',5.4,-16.4,2,1,1.6); l.extra('Dose',5.4,-18.2,1.6,2,1.6); l.extra('Buch',-5.2,-17,3,.6,2.2); l.extra('Untersetzer',5,-29.4,2.6,.5,2.6); l.extra('Zuckerwuerfel',-5.6,-64,1.4,1,1.4); l.extra('Zuckerwuerfel',-5.6,-65.4,1.4,2,1.4)
     l.star(5.2,-2.4,.6).star(-5.4,-1.6,.4).star(6,-15).star(5.4,-18.2,2).star(-5.2,-17,.6).star(-6,-25).star(5,-29.4,.5).star(-5.6,-32).star(-5.4,-75.8).star(-5.6,-65.4,2)
+    l.duck(6.2,-26.3,-60)
+    l.node('Tor','Marker3D','World',True,position=n3(-5,0,-21.6))
     l.write()
 def popcorn():
     l=L('popcorn','4  Popcornschüssel',ambient='0.72, 0.52, 0.8'); l.hold=7.5
@@ -137,6 +143,7 @@ def popcorn():
         deco(l,'Schuessel',BOWL,-12,0,-6,3.4,0,'0.788, 0.314, 0.42'); deco(l,'Fenster',WINDOW,-12,12,-26,3.4,90); deco(l,'Topf',PAN,-12.5,2,-46,3); deco(l,'Krug',JAR,-11.4,4,-60,2.6)
     l.extra('Dose',5.6,-1,1.5,1,1.5); l.extra('Dose',5.6,-2.5,1.5,2,1.5); l.extra('Brett',-5.4,-4.6,2.4,.5,3); l.extra('Untersetzer',5.2,-34,2.6,.5,2.6); l.extra('Knaecke',-5.4,-34,2.2,.4,2.2); l.extra('Schachtel',5.4,-60,2.2,1,1.6)
     l.star(5.6,-2.5,2).star(-5.4,-4.6,.5).star(6,-9).star(-6,-14).star(5.6,-16).star(-5.4,-22.5).star(5.2,-34,.5).star(5.5,-42.5).star(5.6,-81.5).star(5.4,-60,1)
+    l.duck(6.2,-31.3,-50)
     l.write()
 def herdkante():
     l=L('herdkante','5  Herdkante',song='flucht',ambient='0.8, 0.5, 0.62',moon='0.95, 0.72, 0.75'); l.hold=7
@@ -154,6 +161,7 @@ def herdkante():
         deco(l,'Pfanne',PAN,-12.5,0,-20,3.4); deco(l,'Topf',PAN,-12.5,0,-46,3,0,'0.788, 0.314, 0.42'); deco(l,'Fenster',WINDOW,-12,9,-66,3.2,90); deco(l,'Tasse',CUP,-11,0,-80,2.6)
     l.extra('Untersetzer',5,-1,2.6,.5,2.6); l.extra('Dose',-5.4,-20.8,1.6,1,1.6); l.extra('Schachtel',5.4,-20.8,2,.8,1.6); l.extra('Dose',5.4,-41,1.6,1,1.6); l.extra('Knaecke',-5.4,-40,2.2,.4,2.2); l.extra('Buch',5,-121,3,.6,2.2)
     l.star(5,-1,.5).star(-5.6,-6).star(4.6,-14.5).star(-5.4,-20.8,1).star(5.4,-20.8,.8).star(4.6,-27.5).star(5.4,-41,1).star(-5.4,-40,.4).star(-5,-103.5).star(5,-121,.6)
+    l.duck(6.2,-56.3,-70)
     l.write()
 def toaster():
     l=L('toaster','Der Toaster',song='boss',width=12,wall=False,ambient='0.72, 0.46, 0.62')
@@ -182,6 +190,7 @@ def toaster():
     l.cp(0,0); l.cp(0,-19.8); l.cp(0,-42.6); l.goal=(3.4,-90)
     if DECO: deco(l,'Fenster',WINDOW,-20,7,-26,4,90); deco(l,'Tasse',CUP,-17.5,-2.4,-40,2.6); deco(l,'Regal',SHELF,-19,10,-56,3,90)
     l.star(-4.8,-1).star(4.8,-1).star(-4.6,-11).star(4.6,-16).star(-4.8,-19.6).star(4,-28).star(-4,-33.6).star(4.6,-37).star(4.4,-49.5).star(-4.6,-57)
+    l.duck(5.3,-58.8,-40)
     l.write()
 if __name__=='__main__':
     for f in (zuckerdose,glas,butterdose,popcorn,herdkante,toaster): f()

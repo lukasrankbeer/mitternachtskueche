@@ -1,7 +1,7 @@
 ---
 tags: [spiel, übersicht]
 status: Gebiet 1 spielbar, Probespiel offen
-stand: 2026-12-27
+stand: 2026-12-29
 ---
 # Mitternachtsküche (Arbeitstitel)
 
@@ -28,4 +28,6 @@ stand: 2026-12-27
 - [[Bauplan Testraum]]: der Übungsraum
 - [[Bauplan Gebiet 1]]: fünf Abschnitte, Boss, Menü und Prüfergebnisse
 - [[Probespiel]]: Start, Tasten und Fragen an euch beide
+- [[Musik-Prompts]]: Texte für die Musik-KI und Dateinamen
+- [[Eastereggs]]: alle Geheimnisse (Achtung, verrät alles)
 - [[Entscheidungen]]: was du entschieden hast und was mein Vorschlag ist

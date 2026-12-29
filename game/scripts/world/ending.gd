@@ -11,7 +11,7 @@ var _age := 0.0
 
 func _ready() -> void:
 	MenuPage.add_controls()
-	Sfx.music("titel")
+	Sfx.music("titel", "abspann")
 	%Toaster.fall_asleep()
 	var total := Game.STARS * Game.LEVELS.size()
 	_text.text += "\nSternenzucker: %d von %d%s" % [Game.all_stars(), total, "  Alle!" if Game.all_stars() == total else ""]
@@ -34,6 +34,7 @@ func _process(delta: float) -> void:
 			var p: Player = [%Funke, %Eis][i % 2]
 			p.launch(0.9)
 			p.figure.call_out("Juhu!")
+			Efx.burst(self, "konfetti", p.global_position + Vector3(0, 0.3, -0.4), 1.3)
 
 
 func _unhandled_input(event: InputEvent) -> void:

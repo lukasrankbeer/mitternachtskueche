@@ -49,6 +49,19 @@ static func store_star(level: int, number: int) -> void:
 		Settings.store("sterne", LEVELS[level], Settings.value("sterne", LEVELS[level], 0) | (1 << number))
 
 
+static func has_duck(level: int) -> bool:
+	return level != PRACTICE and Settings.value("enten", LEVELS[level], false)
+
+
+static func store_duck(level: int) -> void:
+	if level != PRACTICE:
+		Settings.store("enten", LEVELS[level], true)
+
+
+static func all_ducks() -> int:
+	return range(LEVELS.size()).filter(has_duck).size()
+
+
 static func stars_in(level: int) -> int:
 	return range(STARS).filter(func(i: int) -> bool: return has_star(level, i)).size()
 
@@ -83,6 +96,8 @@ static func resume() -> void:
 static func start() -> void:
 	if _fresh:
 		_fresh = false
+		# Verdiente Hüte und gefundene Enten bleiben.
+		Settings.store("spiel", "rekord", maxi(all_stars(), Settings.value("spiel", "rekord", 0)))
 		Settings.erase("sterne")
 	if current != PRACTICE:
 		Settings.store("spiel", "aktuell", current)

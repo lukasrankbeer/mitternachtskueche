@@ -15,6 +15,7 @@ var _random := RandomNumberGenerator.new()
 var _room: Level
 var _floors: Array[Block] = []
 var _motes: GPUParticles3D
+var _walls := 0
 
 
 static func furnish(room: Level) -> Dressing:
@@ -46,6 +47,12 @@ func _ready() -> void:
 			_hang_on(block)
 	_kitchen(low, high, width)
 	_moonlight(low, high)
+	var spot := _room.get_node_or_null("%Tor") as Node3D
+	if spot != null:
+		var goal := PeaGoal.new()
+		goal.crumbs = crumbs
+		goal.position = spot.position
+		add_child(goal)
 	_motes = Sparkle.steady(self, Vector3.ZERO, {"mask": "punkt", "color": Color(0.9, 0.85, 1.3, 0.55), "amount": 90, "life": 9.0, "size": 0.075, "speed": 0.25, "spread": 180.0, "area": Vector3(10, 4, 9), "drift": 0.6, "fade_in": 0.3, "add": true})
 
 
@@ -94,7 +101,13 @@ func _hang_on(wall: Block) -> void:
 	var from := wall.position.z + wall.size.z / 2.0
 	var top := wall.position.y
 	var z := from - 1.4
+	var slot := 0
+	_walls += 1
 	while z > from - wall.size.z + 1.0:
+		slot += 1
+		if _surprise(wall, front, z, slot):
+			z -= _random.randf_range(2.6, 3.4)
+			continue
 		match _random.randi() % 4:
 			0:
 				_herbs(Vector3(wall.position.x, top, z))
@@ -110,6 +123,66 @@ func _hang_on(wall: Block) -> void:
 	var web := Shapes.add(self, _quad(1.5), _cutout("spinnennetz", Color(0.85, 0.85, 1.0, 0.55)), Vector3(front + 0.02, top - 0.78, from - 0.78))
 	web.rotation.y = PI / 2.0
 	web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Zettel, Uhr, Kerzen und die Maus haben feste Plätze, damit jeder Abschnitt seine Überraschungen hat.
+func _surprise(wall: Block, front: float, z: float, slot: int) -> bool:
+	var low := wall.position.y - 2.5
+	var notes: Array = Note.TEXTS.get(_room.title.left(1), [])
+	if notes.is_empty():
+		return false
+	if slot == 1 and _walls in [1, 5]:
+		var note := Note.make(notes[0 if _walls == 1 else 1], _random.randf_range(-0.08, 0.08))
+		note.position = _spot(wall, front + 1.2, low, z - (3.0 if _walls == 1 else 0.0), 0.9) + Vector3.UP * 0.7
+		add_child(note)
+		return true
+	if slot == 1 and _walls == 3:
+		var clock := KitchenClock.new()
+		clock.position = _spot(wall, front + 0.95, low, z, 0.9) + Vector3.UP * 0.85
+		clock.rotation = Vector3(-0.35, 0.3, 0)
+		clock.scale = Vector3.ONE * 1.25
+		add_child(clock)
+		return true
+	if slot == 2 and _walls == 3 or slot == 1 and _walls == 4 and get_tree().get_nodes_in_group("mice").is_empty():
+		var mouse := Mouse.new()
+		mouse.add_to_group("mice")
+		mouse.position = Vector3(front, low, z)
+		add_child(mouse)
+		return true
+	if slot == 2 or slot == 1 and _walls % 2 == 0:
+		_candle(_spot(wall, front + 0.55, low, z, 0.5))
+		return true
+	return false
+
+
+## Freier Platz unten an der Wand, sonst oben auf der Mauer.
+func _spot(wall: Block, x: float, low: float, z: float, room: float) -> Vector3:
+	var half := wall.size.z / 2.0 - room
+	for shift: float in [0.0, -1.5, 1.5, -3.0, 3.0, -4.5, 4.5]:
+		var at := Vector3(x, low, z + shift)
+		if absf(at.z - wall.position.z) < half and _has_room(at, room):
+			return at
+	return Vector3(wall.position.x, wall.position.y, z)
+
+
+func _has_room(at: Vector3, room: float) -> bool:
+	for thing: Node3D in _room.find_children("*", "Block", true, false) + get_tree().get_nodes_in_group("things"):
+		var size: Vector3 = thing.get("size")
+		var way := thing.position - at
+		var over := thing is Thing or thing.position.y > at.y + 0.2 and thing.position.y - size.y < at.y + 0.2
+		if over and absf(way.x) < size.x / 2.0 + room and absf(way.z) < size.z / 2.0 + room:
+			return false
+	for other in _room.find_children("*", "Node3D", true, false):
+		if (other is Duck or other is Mouse or other is Star or other is Candle) and other.global_position.distance_to(at) < room + 0.9:
+			return false
+	return true
+
+
+func _candle(at: Vector3) -> void:
+	var candle := Candle.new()
+	candle.tall = _random.randf_range(0.5, 0.95)
+	candle.position = at
+	add_child(candle)
 
 
 func _herbs(at: Vector3) -> void:

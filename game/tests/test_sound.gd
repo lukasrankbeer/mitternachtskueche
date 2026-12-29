@@ -5,7 +5,7 @@ extends TestCase
 func test_every_sound_exists() -> void:
 	var finder := RegEx.create_from_string("Sfx\\.play(?:\\.bind)?\\((?:\"([a-z_]+)\")?(?:.*else \"([a-z_]+)\")?|: \"([a-z]+)\",? ?(?=.*Reaction|$)")
 	var found := 0
-	for folder: String in ["world", "player", "things", "levels", "look"]:
+	for folder: String in ["world", "player", "things", "levels", "look", "hazards", "fun"]:
 		for file in DirAccess.get_files_at("res://scripts/" + folder):
 			if not file.ends_with(".gd"):
 				continue

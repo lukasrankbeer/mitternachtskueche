@@ -19,6 +19,8 @@ var _shadow: MeshInstance3D
 func _ready() -> void:
 	add_to_group("resettable")
 	_slab = slab(self)
+	if randi() % 5 == 0:
+		_burn_a_smile()
 	_shadow = Shapes.add(self, Shapes.tube(HIT_RADIUS, HIT_RADIUS, 0.02), Shapes.paint(Color(0.79, 0.31, 0.42, 0.55)), Vector3(0, 0.05, 0))
 	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_move(0.0)
@@ -44,6 +46,13 @@ static func slab(parent: Node3D) -> Node3D:
 	Shapes.add(node, Shapes.box(Vector3(1.9, 0.34, 1.9)), Stoff.paint(CRUST, "toast", 1.4))
 	Shapes.add(node, Shapes.box(Vector3(1.6, 0.38, 1.6)), Stoff.paint(CRUMB, "toast", 1.4))
 	return node
+
+
+## Ab und zu ist ein Gesicht eingebrannt.
+func _burn_a_smile() -> void:
+	var burnt := Shapes.paint(Color("4a2415"))
+	for at: Vector2 in [Vector2(-0.3, -0.25), Vector2(0.3, -0.25), Vector2(-0.42, 0.18), Vector2(-0.24, 0.36), Vector2(0, 0.42), Vector2(0.24, 0.36), Vector2(0.42, 0.18)]:
+		Shapes.add(_slab, Shapes.tube(0.12, 0.12, 0.02), burnt, Vector3(at.x, 0.2, at.y))
 
 
 func _move(part: float) -> void:

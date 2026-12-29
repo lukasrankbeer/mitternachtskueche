@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/hazards/drip.gd" id="drip"]
 [ext_resource type="Script" path="res://scripts/hazards/roller.gd" id="roller"]
 [ext_resource type="Script" path="res://scripts/hazards/gas_jet.gd" id="jet"]
+[ext_resource type="Script" path="res://scripts/fun/duck.gd" id="duck"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -340,6 +341,12 @@ script = ExtResource("block")
 size = Vector3(2.2, 1, 1.6)
 color = Color(0.62, 0.36, 0.24, 1)
 pattern = 7
+
+[node name="Ente" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(6.2, 3.2, -31.3)
+rotation_degrees = Vector3(0, -50, 0)
+script = ExtResource("duck")
 
 [node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 30, -48.5)

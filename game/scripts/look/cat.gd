@@ -8,7 +8,16 @@ var _eyes: Array[MeshInstance3D] = []
 var _blink := 2.0
 
 
+## Ruft jemand in der Nähe, schnurrt sie.
+func hear(p: Player) -> void:
+	if p.global_position.distance_to(global_position) < 7.0:
+		Sfx.play("schnurren")
+		Efx.burst(self, "herzen", global_position + Vector3.UP * 2.6, 1.6)
+		_blink = 0.0
+
+
 func _ready() -> void:
+	add_to_group("ears")
 	var fur := Stoff.paint(Color("2b2140"), "papier", 1.4)
 	var glow := Shapes.paint(Color("ffd35a"), 0.4, 1.6)
 	Shapes.add(self, Shapes.ball(1.0), fur, Vector3(0, 0.85, 0)).scale = Vector3(0.95, 1.05, 0.8)

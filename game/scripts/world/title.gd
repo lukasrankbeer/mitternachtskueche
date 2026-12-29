@@ -7,11 +7,14 @@ const ACTIONS := {
 }
 ## Steht statt einer Person für die Tasten aller Controller.
 const PAD := 0
+## Alte Tastenfolge aus einer anderen Zeit.
+const SECRET: Array[StringName] = [&"ui_up", &"ui_up", &"ui_down", &"ui_down", &"ui_left", &"ui_right", &"ui_left", &"ui_right"]
 
 var _page: MenuPage
 var _waiting_for: StringName = &""
 var _waiting_person := 0
 var _back: Callable
+var _steps: Array[StringName] = []
 
 @onready var _center: CenterContainer = %Center
 @onready var _title: Label = %Title
@@ -19,16 +22,60 @@ var _back: Callable
 
 func _ready() -> void:
 	MenuPage.add_controls()
-	Sfx.music("titel")
+	Sfx.music("titel", "titel")
 	show_main()
+	_line_up_ducks.call_deferred()
 
 
 func _input(event: InputEvent) -> void:
 	if _waiting_for != &"":
 		_take_key(event)
-	elif _is_back(event) and _back.is_valid():
+		return
+	_listen_for_secret(event)
+	if _is_back(event) and _back.is_valid():
 		get_viewport().set_input_as_handled()
 		_back.call()
+
+
+func _listen_for_secret(event: InputEvent) -> void:
+	for step: StringName in [&"ui_up", &"ui_down", &"ui_left", &"ui_right"]:
+		if event.is_action_pressed(step):
+			_steps.append(step)
+			_steps = _steps.slice(-SECRET.size())
+			if _steps == SECRET:
+				_steps.clear()
+				_party()
+
+
+func _party() -> void:
+	Settings.store("spiel", "party", true)
+	Hats.wear(Hats.Kind.PARTY)
+	Sfx.play("tor")
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		p.figure.call_out("Party!")
+		Efx.burst($Kitchen, "konfetti", p.global_position, 1.6)
+	for duck: Duck in get_tree().get_nodes_in_group("ducks"):
+		duck.squeak()
+
+
+## Gefundene Quietscheenten stehen vorn auf der Arbeitsplatte.
+func _line_up_ducks() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var view := get_viewport().get_visible_rect().size
+	for i in Game.LEVELS.size():
+		if not Game.has_duck(i):
+			continue
+		var at := view * Vector2(0.56 + i * 0.075, 0.87 + (i % 2) * 0.03)
+		var from := camera.project_ray_origin(at)
+		var way := camera.project_ray_normal(at)
+		var duck := Duck.new()
+		duck.known = true
+		$Kitchen.add_child(duck)
+		duck.global_position = from + way * (from.y / -way.y)
+		duck.rotation.y = 0.5 - i * 0.18
+		duck.scale = Vector3.ONE * 0.8
 
 
 func _is_back(event: InputEvent) -> bool:
@@ -54,6 +101,8 @@ func show_levels() -> void:
 	_back = show_main
 	_page.add_text("Abschnitt wählen", 56)
 	_page.add_text("Sternenzucker: %d von %d" % [Game.all_stars(), Game.STARS * Game.LEVELS.size()])
+	if Game.all_ducks() > 0:
+		_page.add_text("Quietscheenten: %d von %d" % [Game.all_ducks(), Game.LEVELS.size()])
 	for i in Game.LEVELS.size():
 		var button := _page.add_button("%d   %s   ·   %d / %d" % [i + 1, Game.TITLES[i], Game.stars_in(i), Game.STARS], Game.choose_figures.bind(i))
 		button.disabled = i > Game.unlocked()
@@ -73,6 +122,9 @@ func show_settings() -> void:
 			Settings.set_volume(bus, amount)
 			Sfx.play("klick"))
 	_page.add_button("Grafik:   %s" % ("schön" if Mood.is_rich() else "schnell"), _toggle_graphics)
+	_page.add_button("Hüte:   %s" % Hats.NAMES[Hats.worn()], func() -> void:
+		Hats.wear(Hats.next())
+		show_settings())
 	_page.add_button("Tasten Person 1", show_keys.bind(1))
 	_page.add_button("Tasten Person 2", show_keys.bind(2))
 	_page.add_button("Tasten Controller", show_keys.bind(PAD))

@@ -53,6 +53,11 @@ Funke und Eiswürfel sind immer die hellsten Punkte im Bild. Leuchtet sonst etwa
 ## Effekte
 Funkenflug, Dampf, Schneesterne, Frost, der sich ausbreitet, Popcorn-Ploppen, Glassplitter. Kurz und deutlich, sie dürfen die Figuren nie verdecken.
 
+26 Effekseer-Effekte, gebaut mit `tools_src/effekte.py`. Flammen, Rauch und Spritzer sind Bildfolgen aus der eigenen Bäckerei.
+- **Wasser:** Lichtnetz am Grund, tiefere Mitte, Schaum am Rand, Bläschen, Ringe und Spritzer beim Hineinlaufen.
+- **Eis:** Risse und Luftblasen unter der Oberfläche, Frost breitet sich als Welle aus.
+- **Platten:** dunkle Kruste, glühende Fugen, kleine Flammen. Abgekühlt liegt Asche darauf.
+
 ## Auftritt
 - **Ton des Spiels:** gemütlich, etwas unheimlich, viel Humor. Niemand stirbt.
 - **Musik:** leise Nachtmusik, bei Bossen kommen Töpfe und Besteck als Schlagzeug dazu.

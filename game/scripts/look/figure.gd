@@ -3,6 +3,8 @@ extends Node3D
 ## Körper, Gesicht und Licht einer Figur. Zeigt ihren Zustand ohne Anzeige.
 
 const CALL_TIME := 1.2
+## So lange ohne Eingabe, dann nickt die Figur ein.
+const SLEEP_AFTER := 12.0
 ## Schneller geht es nur aufwärts, wenn die Figur abspringt.
 const JUMP_SPEED := 4.0
 
@@ -33,6 +35,10 @@ var _lean := Vector3.ZERO
 var _trail: Trail
 var _wake: Node3D
 var _was_wet := false
+var _hat: Node3D
+var _rest := 0.0
+var _dream: Node3D
+var asleep := false
 var _wade := 0.0
 
 @onready var player: Player = get_parent()
@@ -55,6 +61,7 @@ func _ready() -> void:
 	_light.shadow_enabled = true
 	_light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	add_child(_light)
+	dress()
 	_build_life()
 	_emitter = Efx.make(self, EFFECTS[player.kind])
 
@@ -175,6 +182,44 @@ func _build_life() -> void:
 		(part as GeometryInstance3D).layers = 2
 
 
+## Setzt den gewählten Hut auf.
+func dress() -> void:
+	if _hat != null:
+		_hat.queue_free()
+		_hat = null
+	if Hats.worn() == Hats.Kind.NONE:
+		return
+	_hat = Hats.build(Hats.worn())
+	_hat.position = Vector3(0, 0.88, 0.02) if player.kind == Player.Kind.FUNKE else Vector3(0.1, 0.74, 0.05)
+	_hat.rotation.z = 0.0 if player.kind == Player.Kind.FUNKE else -0.16
+	_hat.scale = Vector3.ONE * (0.95 if player.kind == Player.Kind.FUNKE else 1.15)
+	_body.add_child(_hat)
+	for part in _hat.find_children("*", "GeometryInstance3D", true, false):
+		(part as GeometryInstance3D).layers = 2
+		(part as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Wer lange nichts tut, schläft ein und träumt Blasen. Jede Eingabe weckt.
+func _doze(delta: float) -> void:
+	var busy := player.velocity.length() > 0.3 or mood != Mood.NORMAL or _call_left > 0.0 or not player.is_on_floor() \
+		or player.wish_direction().length() > 0.1
+	var before := _rest
+	_rest = 0.0 if busy else _rest + delta
+	if asleep and busy:
+		asleep = false
+		_squash = 0.25
+		if _dream != null:
+			_dream.call("stop_root")
+	elif not asleep and _rest >= SLEEP_AFTER:
+		asleep = true
+		if _dream == null:
+			_dream = Efx.make(self, "zzz")
+		if _dream != null:
+			_dream.call("play")
+	if asleep and fmod(_rest, 5.0) < fmod(before, 5.0):
+		Sfx.play("schnarchen", -16.0)
+
+
 ## Spritzer beim Hineinfallen und beim Waten.
 func _splash(delta: float) -> void:
 	var speed := player.velocity.slide(Vector3.UP).length()
@@ -190,12 +235,13 @@ func _splash(delta: float) -> void:
 
 func _live(delta: float) -> void:
 	_splash(delta)
+	_doze(delta)
 	_blink -= delta
 	if _blink < -0.13:
 		_blink = randf_range(1.2, 4.5)
 	if mood != Mood.HELPLESS:
 		for eye in _eyes:
-			eye.scale.y = 0.1 if _blink < 0.0 else 1.0
+			eye.scale.y = 0.1 if _blink < 0.0 or asleep else 1.0
 	var speed := player.velocity.slide(Vector3.UP).length()
 	if player.is_on_floor() and speed > 1.0 and not player.on_ice and not player.in_danger:
 		if _trail.walk(player.global_position, player.facing):
