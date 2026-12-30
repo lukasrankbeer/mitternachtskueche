@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _show_result() -> void:
-	var known := _is_current() and Game.current >= 0
+	var known := _is_current() and Game.current != Game.PRACTICE
 	var before := Game.best_time(Game.current) if known else 0.0
 	var record := known and _timed and Game.store_time(Game.current, play_time)
 	var found: Array[bool] = []
@@ -332,7 +332,7 @@ func _set_up_growth() -> void:
 
 ## Sternenstaub für eine Leistung in diesem Abschnitt.
 func earn(what: String, dust: int) -> void:
-	if not _is_current() or Game.current < 0:
+	if not _is_current() or Game.current == Game.PRACTICE:
 		return
 	var before := Growth.level()
 	Growth.earn("%s_%s" % [Game.LEVELS[Game.current], what], dust)

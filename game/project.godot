@@ -8,7 +8,6 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 [autoload]
 
 Blende="*res://scripts/ui/curtain.gd"
-Klangtafel="*res://scripts/sound/sound_board.gd"
 
 [display]
 window/size/viewport_width=1920

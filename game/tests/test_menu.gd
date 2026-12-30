@@ -198,3 +198,23 @@ func test_trying_out_keeps_the_real_save() -> void:
 	real.load("user://test_echt.cfg")
 	check_eq(real.get_value("spiel", "aktuell"), 3, "das Original bleibt")
 	Settings.use_file(before)
+
+
+## Die unsichtbare Ladeschrift liegt immer über allem und darf die Maus nicht schlucken.
+func test_mouse_works_in_the_menu() -> void:
+	Settings.use_file("user://test_menu.cfg")
+	Game.to_title()
+	check(await scene_is("res://scenes/title.tscn"), "Hauptmenü")
+	await frames(20)
+	var page: MenuPage = get_tree().current_scene._page
+	var button: Button = page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Einstellungen")[0]
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = button.get_global_rect().get_center()
+		e.global_position = e.position
+		get_viewport().push_input(e, true)
+		await get_tree().process_frame
+	await frames(3)
+	check(get_tree().current_scene._page != page, "Klick öffnet die Einstellungen")

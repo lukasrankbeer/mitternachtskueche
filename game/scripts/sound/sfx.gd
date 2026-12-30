@@ -16,6 +16,8 @@ static var own_folder := OS.get_executable_path().get_base_dir() + "/musik" if O
 static var _node: Sfx
 ## Einmal geladene Geräusche bleiben im Speicher, sonst ruckelt es beim Abspielen.
 var _kept := {}
+## Mehrere Aufnahmen desselben Geräuschs, zum Beispiel schritt.wav, schritt_2.wav: {Name: Pfade}
+var _takes := {}
 
 var _voices: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
@@ -39,27 +41,10 @@ func _exit_tree() -> void:
 
 
 static func play(title: String, volume_db := 0.0) -> void:
-	SoundBoard.heard(title)
-	_play(title, volume_db)
-
-
-## Zum Anhören in der Klangwerkstatt, ohne dass es dort als gehört gilt.
-static func preview(group: String) -> void:
-	if group != "ton":
-		_play(group, -4.0)
-		return
-	for i in 5:
-		Engine.get_main_loop().create_timer(i * 0.2).timeout.connect(_play.bind("ton%d" % (i + 1), -4.0))
-
-
-static func _play(title: String, volume_db: float) -> void:
 	var node := _get_node()
 	if node == null or not node.is_inside_tree():
 		return
-	var takes := SoundChoice.files(title)
-	if takes.is_empty():
-		return
-	var path: String = takes.pick_random()
+	var path := node._pick(title)
 	if not node._kept.has(path):
 		node._kept[path] = load(path) if ResourceLoader.exists(path) else null
 	if node._kept[path] == null:
@@ -72,6 +57,16 @@ static func _play(title: String, volume_db: float) -> void:
 	voice.play()
 
 
+## Häufiges klingt nicht jedes Mal gleich: eine zufällige Aufnahme.
+func _pick(title: String) -> String:
+	if not _takes.has(title):
+		var found: Array[String] = [FOLDER + title + ".wav"]
+		while ResourceLoader.exists("%s%s_%d.wav" % [FOLDER, title, found.size() + 1]):
+			found.append("%s%s_%d.wav" % [FOLDER, title, found.size() + 1])
+		_takes[title] = found
+	return _takes[title].pick_random()
+
+
 ## Lädt alle Geräusche vorab.
 static func warm_up() -> void:
 	var node := _get_node()
@@ -80,8 +75,6 @@ static func warm_up() -> void:
 	for file in ResourceLoader.list_directory(FOLDER):
 		if file.ends_with(".wav"):
 			node._kept[FOLDER + file] = load(FOLDER + file)
-			for take in SoundChoice.files(file.trim_suffix(".wav")):
-				node._kept[take] = load(take)
 
 
 ## In der Pause klingt die Musik wie aus dem Nebenzimmer.

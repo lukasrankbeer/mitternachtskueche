@@ -2,6 +2,7 @@
 import array, math, random, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from klangwahl_ergebnis import NAMEN
 
 RATE = 22050
 OUT = Path('game/sound')
@@ -10,6 +11,7 @@ TAU = math.tau
 def new(sec): return [0.0] * int(sec * RATE)
 
 def save(name, s, peak=0.8, loop=False):
+    if name in NAMEN: return  # ausgesuchte Fassung aus klangwahl.py, nicht überschreiben
     top = max(1e-9, max(abs(x) for x in s)); k = peak / top
     if not loop:
         n = min(300, len(s))

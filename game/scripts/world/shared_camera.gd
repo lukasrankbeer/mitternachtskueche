@@ -23,8 +23,6 @@ const LOOK_AHEAD := 0.2
 @export var extra_distance := 0.0
 
 var players: Array[Player] = []
-## Rechter Teil des Bildes, den die Klangtafel verdeckt. 0 bis 1.
-var covered_right := 0.0
 var focus := Vector3.ZERO
 var _distance := NEAR_DISTANCE
 var _shaking := 0.0
@@ -118,7 +116,7 @@ func _fits(point: Vector3, at: Vector3, distance: float) -> bool:
 	var seen := global_basis.inverse() * (point - at)
 	var half := tan(deg_to_rad(fov / 2.0)) * (distance + extra_distance - seen.z)
 	var height := seen.y + TIP_SHARE * (distance + extra_distance) * tan(deg_to_rad(fov / 2.0))
-	return height < half * 0.94 and height > -half * (1.0 - 2.0 * TIP_SHARE - 0.1) and absf(seen.x) < half * (0.94 - covered_right) * get_viewport().get_visible_rect().size.aspect()
+	return height < half * 0.94 and height > -half * (1.0 - 2.0 * TIP_SHARE - 0.1) and absf(seen.x) < half * 0.94 * get_viewport().get_visible_rect().size.aspect()
 
 
 ## Streicht den Teil des Laufwunsches, der die Figuren zu weit trennen würde.
@@ -166,13 +164,8 @@ func _apply() -> void:
 	# Mitte des freien Bildteils statt Mitte des ganzen Bildes
 	v_offset = -TIP_SHARE * (_distance + extra_distance) * tan(deg_to_rad(fov / 2.0))
 	var time := Time.get_ticks_msec() / 1000.0
-	h_offset = covered_right * _half_width() + sin(time * 53.0) * _shaking * _shaking * 0.5
+	h_offset = sin(time * 53.0) * _shaking * _shaking * 0.5
 	v_offset += sin(time * 47.0 + 1.0) * _shaking * _shaking * 0.5
-
-
-## Halbe Bildbreite auf Höhe der Figuren, in Metern.
-func _half_width() -> float:
-	return (_distance + extra_distance) * tan(deg_to_rad(fov / 2.0)) * get_viewport().get_visible_rect().size.aspect()
 
 
 func _fade_covers(delta: float) -> void:

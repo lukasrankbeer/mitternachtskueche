@@ -51,3 +51,14 @@ func test_own_songs_repeat_without_gap() -> void:
 	await frames(2)
 	check(not Sfx._node._tail.playing, "altes Lied ist weg")
 	check(Sfx._node._music.playing, "eingebautes Lied läuft")
+
+
+## Schritte haben mehrere Aufnahmen oder eine, aber jede gefundene Datei muss es geben.
+func test_takes_are_found() -> void:
+	var node := Sfx._get_node()
+	for title: String in ["landen", "tropfen", "tick", "stern"]:
+		node._pick(title)
+		for path: String in node._takes[title]:
+			check(ResourceLoader.exists(path), path)
+	check_eq(node._takes["landen"].size(), 3, "landen")
+	check_eq(node._takes["stern"].size(), 1, "stern")

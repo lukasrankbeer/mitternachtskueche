@@ -64,7 +64,7 @@ Effekte neu bauen: `python tools_src/effekte.py`. Farben müssen dort ganze Zahl
 Rätselräume liegen in `game/scripts/riddles/`, gemeinsame Regeln in `riddle.gd`. Stufen und Fähigkeiten stehen in `game/scripts/player/growth.gd`, das Aussehen in `game/scripts/look/finery.gd`.
 Bildrate: `game/scripts/world/pace.gd` misst die Rechenzeit der Grafikkarte und rechnet das 3D-Bild bei Bedarf gröber (50 bis 100 %). Jeder Wechsel kostet selbst ein bis zwei Bilder. Im Spiel wird es darum nur im Notfall gröber, in einem Schritt, und feiner erst beim Laden des nächsten Abschnitts. Texte bleiben scharf. Geräusche und Effekte werden beim Laden vorbereitet.
 Eigene Lieder: Datei nach `game/sound/musik/` legen, Namen und Prompts in [[Musik-Prompts]].
-Musik und Geräusche: `python tools_src/klang.py` erzeugt alles neu in `game/sound/`.
+Musik und Geräusche: `python tools_src/klang.py` erzeugt sie neu in `game/sound/`. Ausgesuchte Fassungen lässt es stehen, siehe „Geräusche“ unten.
 
 Regeln wie Kräfte, Dauer und Rettung bekommen automatische Tests. Ob es Spaß macht, prüft ihr zu zweit.
 
@@ -81,10 +81,9 @@ Nach dem Feinschliff gemessen: 98 bis 115 Bilder je Sekunde in fünf Abschnitten
 - **Kein Umschalten von `emission_enabled` und Ähnlichem im Spiel:** Das baut einen neuen Shader und stockt. Nur Werte ändern. Beim Vorwärmen zeichnet `pace.gd` auch versteckte Teile einmal mit.
 - Gemessen bei 1920 × 1200: 98 bis 108 Bilder je Sekunde in vier Abschnitten.
 
-## Klangwerkstatt (Geräusche aussuchen)
+## Geräusche
 
-- `tools_src/klangwahl.py` erzeugt zu allen 64 Geräuschen drei Fassungen: **Echt**, **Verspielt**, **Zauber**. Sie liegen in `game/sound/auswahl/` und nicht in Git, weil sie sich in unter einer Minute neu erzeugen lassen.
-- Jede Fassung ist so laut wie das bisherige Geräusch. Schritte, Landen, Springen, Tropfen und das Ticken im Menü haben mehrere Aufnahmen, die sich abwechseln.
-- Klangwiese: `game/scenes/levels/klangwiese.tscn`, erzeugt von `tools_src/abschnitte.py`. Benutztes stellt sich nach fünf Sekunden wieder auf.
-- Klangtafel: `game/scripts/sound/sound_board.gd`, F2 in jedem Abschnitt. Sprünge in Abschnitte laufen mit einer Kopie des Spielstands.
-- Die Wahl steht in `user://klangwahl.cfg`. Ist sie endgültig, kommen die gewählten Dateien nach `game/sound/` und der Rest weg.
+- Am 30.12.2026 aus vier Fassungen ausgesucht: Bisher, Echt, Verspielt, Zauber. Welche wo gilt, steht in `tools_src/klangwahl_ergebnis.py`.
+- `tools_src/klangwahl.py` erzeugt die Fassungen in `game/sound/auswahl/`, danach baut `tools_src/klangwahl_ergebnis.py` die gewählten ein und der Ordner kann weg.
+- Landen, Tropfen und das Ticken im Menü haben mehrere Aufnahmen (`landen.wav`, `landen_2.wav`), die sich abwechseln.
+- Die Klangwerkstatt zum Aussuchen beim Spielen ist nicht mehr im Spiel. Sie steht im Commit „Klangwerkstatt: drei neue Fassungen je Geräusch“.

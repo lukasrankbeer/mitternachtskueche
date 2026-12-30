@@ -4,10 +4,6 @@ extends RefCounted
 
 static var path := "user://spielstand.cfg"
 static var _file: ConfigFile
-## Der echte Spielstand, solange in eine Kopie geschrieben wird.
-static var _original := ""
-## Was beim Verlassen der Kopie verfällt. Alles andere sind Einstellungen und bleibt.
-const PROGRESS := ["spiel", "sterne", "enten", "zeiten", "wachstum"]
 ## Steigt bei jeder Änderung, damit Abgeleitetes neu gerechnet wird.
 static var version := 0
 
@@ -37,7 +33,6 @@ static func erase(section: String) -> void:
 static func use_file(new_path: String) -> void:
 	version += 1
 	path = new_path
-	_original = ""
 	_file = ConfigFile.new()
 
 
@@ -45,28 +40,7 @@ static func use_file(new_path: String) -> void:
 static func use_copy(new_path: String) -> void:
 	_open()
 	version += 1
-	_original = path
 	path = new_path
-
-
-static func is_copy() -> bool:
-	return _original != ""
-
-
-## Zurück zum echten Spielstand. Lautstärke, Tasten und Hilfen nimmt er mit.
-static func leave_copy() -> void:
-	if not is_copy():
-		return
-	var copy := _file
-	path = _original
-	_original = ""
-	_file = null
-	version += 1
-	for section in copy.get_sections():
-		if not section in PROGRESS:
-			for key in copy.get_section_keys(section):
-				_open().set_value(section, key, copy.get_value(section, key))
-	_open().save(path)
 
 
 static func volume(bus: String) -> float:

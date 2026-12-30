@@ -267,28 +267,5 @@ def eisfach():
     l.star(-4.8,-1).star(4.8,-1).star(4.6,-8).star(-4.6,-19).star(4.8,-24.6).star(-4.8,-29).star(4,-35.2).star(-4,-40.8).star(4.6,-47.4).star(-4.8,-55)
     l.duck(5.2,-66.6,-40)
     l.write()
-def klangwiese():
-    """Spielwiese der Klangwerkstatt. Kein Abschnitt des Spiels, deshalb nicht in der Liste von Game."""
-    l=L('klangwiese','Klangwiese',ambient='0.80, 0.55, 0.48'); l.hold=4
-    l.ground=HOLZ; l.tone='0.56, 0.36, 0.26'
-    l.floor(2,-2.8,0); l.floor(-2.8,-7.2,0,True); l.floor(-7.2,-12,0); l.floor(-12,-15,0,True); l.floor(-15,-62,0)
-    # Becken nur an den Seiten, in der Mitte bleibt ein fester Weg
-    l.block('Steg',0,0,-5,2.8,1,4.4,l.tone,l.ground); l.block('Ufer',3,0,-13.5,8,1,3,l.tone,l.ground)
-    l.gapwall(-62,-65,0); l.floor(-65,-74,0)
-    l.thing('Wasser',0,-4.2,0,-5,5.6,.4,4.4,hold_time=5.0); l.thing('Platte',2,4.2,0,-5,5.6,.4,4.4,hold_time=5.0)
-    l.thing('Butter',1,-4,0,-11,2,.9,1.5,flow_offset=n3(0,0,-2.5),flow_size=n3(6,.4,3)); l.corn('Mais',3.4,0,-12,'World',True)
-    l.thing('Glas',4,-4,0,-20,4,2.4,.6)
-    l.block('Dose',2.6,1.6,-19,2,1.6,2,'0.435, 0.653, 0.788',KERAMIK,parent='World',script='heavy',uniq=True,travel=n3(0,0,-3))
-    l.node('Hebel','Node3D','World',True,position=n3(5.4,0,-19),script='ExtResource("handle")')
-    l.node('Tor','Marker3D','World',True,position=n3(-3.5,0,-30))
-    for i,x in enumerate((-4.8,-2.4,0)): l.hazard('drip',x,-37,2.8,i*.9)
-    for i,x in enumerate((2.6,5)): l.hazard('jet',x,-37,3.0,i*1.5)
-    l.hazard('roller',0,-43,5.2,nut='true')
-    l.wind('Wind',-53,10)
-    l.cp(0,0); l.cp(0,-26); l.cp(0,-48); l.goal=(0,-71)
-    l.extra('Brett',5,-1.4,2.6,.5,2); l.extra('Buch',5.2,-29,3,.6,2.2); l.extra('Schachtel',5.4,-31.5,2,1,1.6)
-    l.star(5,-1.4,.5).star(0,-3).star(-1,-8.5).star(1,-8.5).star(0,-15.5).star(-1,-23).star(5.2,-29,.6).star(5.4,-31.5,1).star(-5.6,-34).star(4,-60)
-    l.duck(3,-26,-30)
-    l.write()
 if __name__=='__main__':
-    for f in (zuckerdose,glas,butterdose,popcorn,vorratsschrank,herdkante,toaster,tuerfach,gemuesefach,eisschale,eisfach,klangwiese): f()
+    for f in (zuckerdose,glas,butterdose,popcorn,vorratsschrank,herdkante,toaster,tuerfach,gemuesefach,eisschale,eisfach): f()

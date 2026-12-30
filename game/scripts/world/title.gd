@@ -35,10 +35,6 @@ func _ready() -> void:
 ## Zum Ausprobieren: Mitternachtskueche.exe -- abschnitt=3 startet gleich Abschnitt 3 mit zwei Tastaturhälften.
 func _jump_to_level() -> bool:
 	for word in OS.get_cmdline_user_args():
-		if word == "klangwerkstatt" and not Game.jumped:
-			Game.jumped = true
-			Game.visit(Game.WORKSHOP)
-			return true
 		var number := word.trim_prefix("abschnitt=").to_int() if word.begins_with("abschnitt=") else 0
 		if number >= 1 and number <= Game.LEVELS.size() and not Game.jumped:
 			Game.jumped = true
@@ -109,15 +105,12 @@ func _is_back(event: InputEvent) -> bool:
 
 func show_main() -> void:
 	_new_page(true)
-	# Mit dem Schriftzug darüber passen acht Knöpfe nur dicht beieinander ins Bild.
-	_page.add_theme_constant_override("separation", 2)
 	_back = Callable()
 	if Game.has_save():
 		_page.add_button("Weiterspielen: " + Game.TITLES[Game.saved_level()], Game.resume)
 	_page.add_button("Neues Spiel", _ask_new_game if Game.has_save() else Game.new_game)
 	_page.add_button("Abschnitt wählen", show_levels)
 	_page.add_button("Übungsraum", Game.choose_figures.bind(Game.PRACTICE))
-	_page.add_button("Klangwerkstatt", Game.choose_figures.bind(Game.WORKSHOP))
 	_page.add_button("Einstellungen", show_settings)
 	_page.add_button("Über das Spiel", show_about)
 	_page.add_button("Beenden", get_tree().quit)
