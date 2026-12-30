@@ -19,7 +19,6 @@ func reset() -> void:
 
 func freeze() -> void:
 	reaction.locked = false
-	reaction.lasting = 1.0
 	if reaction.state == Reaction.State.ICE:
 		reaction._age = 0.0
 	else:

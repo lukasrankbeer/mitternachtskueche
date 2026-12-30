@@ -431,13 +431,23 @@ func _solve_pantry(r: Pantry, z: float) -> void:
 	check(r.is_ready(), "Uhr vollständig")
 	check(await go({FUNKE: Vector2(0, z + 5.5), EIS: Vector2(1.2, z + 5.5)}), "vor die Uhr")
 	check(await go({FUNKE: Vector2(-1.85, z + 2.6), EIS: Vector2(1.85, z + 2.6)}), "an die Gewichte")
-	look_ahead(EIS)
-	button(EIS, JOY_BUTTON_B, true)
-	for i in 900:
-		await frames(1)
-		if r.true_hour() == 12:
+	# So oft muss jeder ziehen. Mit nur einem Gewicht geht es nie auf.
+	var pulls := [0, 0]
+	while (r.true_hour() + pulls[0] * 3 - pulls[1] * 2) % 12 != 0:
+		pulls[0 if pulls[0] <= pulls[1] else 1] += 1
+		check(pulls[0] < 13, "Uhr lösbar")
+		if pulls[0] >= 13:
 			break
-	button(EIS, JOY_BUTTON_B, false)
+	for kind: int in [FUNKE, EIS]:
+		look_ahead(kind)
+		var goal := posmod(r.shown_hour + pulls[kind] * Pantry.STEPS[kind] - 1, 12) + 1
+		button(kind, JOY_BUTTON_B, pulls[kind] > 0)
+		for i in 900:
+			if r.shown_hour == goal:
+				break
+			await frames(1)
+		button(kind, JOY_BUTTON_B, false)
+		await frames(3)
 	check_eq(r.true_hour(), 12, "auf Mitternacht gestellt")
 	for kind: int in [FUNKE, EIS]:
 		await tap_button(kind, CALL)

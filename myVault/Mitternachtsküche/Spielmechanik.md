@@ -22,11 +22,11 @@ Taste halten: Die Kraft wirkt auf das Ding direkt vor der Figur. Was gerade getr
 3. Die andere Figur **beseitigt die Gefahr**: Eiswürfel friert das Wasser unter Funke zu, Funke saugt die Hitze unter Eiswürfel auf.
 4. Dafür die Krafttaste 1,5 s halten. Danach ist die gerettete Figur wieder da.
 
-Liegen beide, geht es am letzten Kontrollpunkt weiter. Ein Sturz von der Arbeitsplatte setzt nur die gestürzte Figur nach 2 s neben die andere. Es gibt kein Game Over und keine begrenzten Leben.
+Liegen beide, geht es am letzten Kontrollpunkt weiter. Nach einem Sturz von der Arbeitsplatte steht die Figur nach 2 s wieder dort, wo sie selbst zuletzt sicher stand, nicht beim Partner. Sonst wäre Abstürzen eine Abkürzung. Es gibt kein Game Over und keine begrenzten Leben.
 
 Von Bossen getroffene Figuren verlieren 1 s die Kontrolle und werden weggestoßen. Hilflos machen auch dort nur Wasser und Hitze.
 
-Kommt 10 s lang keine Rettung, steht die hilflose Figur wieder neben der anderen. Sonst säße fest, wer hinter einem Hindernis liegt, das die andere allein nicht überwindet.
+Kommt 10 s lang keine Rettung, steht die hilflose Figur wieder an ihrer letzten sicheren Stelle vor dem Hindernis. Sind beide weiter als 6 m getrennt und halten 1 s lang „Rufen“, stehen sie wieder dort, wo sie zuletzt zusammen waren. Es geht nie nach vorn.
 
 ## Beim Bauen festgelegt
 Vorschläge aus dem Testraum, nach dem [[Probespiel]] änderbar:
@@ -69,11 +69,11 @@ Beide wachsen gemeinsam durch Sternenstaub: Stern 10, Ente 20, Rätsel 30, Absch
 | Stufe | ab | Funke | Eiswürfel | Neu |
 |---|---|---|---|---|
 | 1 | 0 | Fünkchen | Eiswürfel | |
-| 2 | 60 | Flämmchen | Frostling | Langer Arm: Kraft reicht 2,2 statt 1,5 weit, wirkt nach 0,22 s, Retten 0,9 s |
-| 3 | 160 | Glutkind | Reifkind | Schild: fängt alle 10 s einen Treffer ab |
-| 4 | 300 | Feuerkopf | Zapfenritter | Eis und Abgekühltes hält anderthalbmal so lange |
-| 5 | 480 | Lohe | Gletscherherz | Welle: Die Kraft springt auf Gleiches in 5 m Umkreis über |
-| 6 | 700 | Sonnenfunke | Polarstern | Sternenbund: nah beieinander wirkt die Kraft fast sofort |
+| 2 | 120 | Flämmchen | Frostling | Langer Arm: Kraft reicht 2,2 statt 1,5 weit, wirkt nach 0,22 s, Retten 0,9 s |
+| 3 | 320 | Glutkind | Reifkind | Schild: fängt alle 10 s einen Treffer ab |
+| 4 | 560 | Feuerkopf | Zapfenritter | Eis und Abgekühltes warnt 3,5 s statt 2 s vorher. Es hält nie länger, sonst würden spätere Abschnitte leichter |
+| 5 | 850 | Lohe | Gletscherherz | Welle: Die Kraft springt auf Gleiches in 5 m Umkreis über |
+| 6 | 1400 | Sonnenfunke | Polarstern | Sternenbund: nah beieinander wirkt die Kraft fast sofort |
 
 Auch ohne einen Stern erreicht man vor dem Boss Stufe 4. Kein Rätsel setzt eine Stufe voraus, und keine Stufe macht eines allein lösbar.
 
@@ -95,7 +95,7 @@ Ein Fluchtraum. Drei Ecken in beliebiger Reihenfolge, jede liefert ein Teil der 
 1. **Eislinse:** Eiswürfel friert den Ring zur Linse, Funke ist die Lampe dahinter. Je nach Standort zeigt das Tuch Form, Guss oder Zahl der Streusel. Einer von acht Keksen passt, beide knacken ihn zusammen. Darin steckt der Zeiger.
 2. **Lügende Tassen:** Drei Sätze, daneben dasselbe als Bild (Vogel: hier, Kreuz: hier nicht, lange Nase: lügt), nur einer ist wahr. Es gibt immer genau eine Lösung. Darunter sitzt der Kuckuck. Nach dem ersten Fund entwischt er, man muss ihn zweimal hintereinander finden.
 3. **Korken im Glas:** Funke hält den Hahn warm, Eiswürfel friert abwechselnd zwei Löcher zu. Oben schwimmt das Pendel.
-4. **Mitternacht:** Die Uhr geht 2 bis 5 Stunden vor. Rufen beide gleichzeitig, ruft der Kuckuck die wahre Stunde. Funke stellt eine Stunde vor, Eiswürfel eine zurück. Bei zwölf Rufen geht die Tür auf.
+4. **Mitternacht:** Die Uhr geht 2 bis 5 Stunden vor. Rufen beide gleichzeitig, ruft der Kuckuck die wahre Stunde. Funke stellt drei Stunden vor, Eiswürfel zwei zurück. Anfangs fehlen 5, 7 oder 11 Stunden, das geht nur mit beiden Gewichten. Bei zwölf Rufen geht die Tür auf.
 
 Falsch geraten kostet nur neue Kekse oder neue Zettel. Hinweise kommen hier nach 40, 80 und 125 s und gehören zu der Ecke, vor der man steht.
 

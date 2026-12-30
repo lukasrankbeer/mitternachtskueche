@@ -52,13 +52,13 @@ func _is_near_partner() -> bool:
 ## Ab Stufe 5 springt die Kraft auf gleiche Dinge in der Nähe über.
 func _strike(thing: Thing) -> void:
 	var before := thing.reaction.state
-	thing.reaction.lasting = Growth.lasting()
+	thing.reaction.warn_time = Growth.warn_time()
 	thing.reaction.apply(power())
 	if not Growth.has_wave() or thing.kind not in [Reaction.Kind.WATER, Reaction.Kind.PLATE, Reaction.Kind.BUTTER] or thing is RiddlePart:
 		return
 	for other: Thing in get_tree().get_nodes_in_group("things"):
 		if other != thing and not other is RiddlePart and other.kind == thing.kind and other.reaction.state == before and other.gap_to(player.global_position) < Growth.WAVE:
-			other.reaction.lasting = Growth.lasting()
+			other.reaction.warn_time = Growth.warn_time()
 			other.reaction.apply(power())
 
 

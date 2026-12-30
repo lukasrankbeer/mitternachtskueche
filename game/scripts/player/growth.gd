@@ -4,7 +4,7 @@ extends RefCounted
 
 const TOP := 6
 ## So viel Sternenstaub braucht jede Stufe.
-const NEEDED := [0, 60, 160, 300, 480, 700]
+const NEEDED := [0, 120, 320, 560, 850, 1400]
 const STAR := 10
 const RIDDLE := 30
 const DUCK := 20
@@ -19,7 +19,7 @@ const GIFTS := [
 	["", ""],
 	["Langer Arm: Deine Hitze reicht weiter und wirkt schneller.", "Langer Arm: Deine Kälte reicht weiter und wirkt schneller."],
 	["Glutschild: Fängt alle 10 Sekunden einen Treffer ab.", "Frostpanzer: Fängt alle 10 Sekunden einen Treffer ab."],
-	["Tiefer Atem: Abgekühltes bleibt viel länger kühl.", "Dauerfrost: Dein Eis hält viel länger."],
+	["Tiefer Atem: Abgekühltes warnt euch viel früher.", "Klares Eis: Die Risse warnen euch viel früher."],
 	["Hitzewelle: Deine Kraft springt auf alles Gleiche in der Nähe über.", "Kältewelle: Deine Kraft springt auf alles Gleiche in der Nähe über."],
 	["Sternenbund: Nah bei Eiswürfel wirkt deine Kraft sofort.", "Sternenbund: Nah bei Funke wirkt deine Kraft sofort."],
 ]
@@ -92,8 +92,9 @@ static func has_shield() -> bool:
 	return level() >= 3
 
 
-static func lasting() -> float:
-	return 1.5 if level() >= 4 else 1.0
+## So lange vor dem Ende warnen Eis und abgekühlte Platten. Länger halten sie nie, sonst würden spätere Abschnitte leichter als frühe.
+static func warn_time() -> float:
+	return 3.5 if level() >= 4 else Reaction.WARNING_TIME
 
 
 static func has_wave() -> bool:

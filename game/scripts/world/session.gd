@@ -6,10 +6,15 @@ signal restarted
 
 const FALL_DEPTH := -5.0
 const FALL_TIME := 2.0
-## Kommt so lange keine Rettung, geht es neben dem Partner weiter. Sonst säße fest,
-## wer hinter einem Hindernis liegt, das der Partner allein nicht überwindet.
+## Kommt so lange keine Rettung, steht die Figur wieder dort, wo sie zuletzt sicher war.
 const GIVE_UP_TIME := 10.0
 const SIDE_STEP := 0.8
+## So lange muss eine Figur sicher stehen oder laufen, bis die Stelle gilt.
+const SAFE_TIME := 0.3
+## So nah beieinander gelten beide als zusammen, ab FAR als getrennt.
+const NEAR := 4.0
+const FAR := 6.0
+const RECALL_TIME := 1.0
 
 var players: Array[Player] = []
 var checkpoint := Vector3.ZERO
@@ -17,6 +22,11 @@ var _fall_age: Dictionary[Player, float] = {}
 var _helpless_age: Dictionary[Player, float] = {}
 var _entered_at: Dictionary[Player, Vector3] = {}
 var _last_safe: Dictionary[Player, Vector3] = {}
+var _candidate: Dictionary[Player, Vector3] = {}
+var _safe_age: Dictionary[Player, float] = {}
+## Wo jede Figur stand, als beide zuletzt sicher beieinander waren.
+var _together: Dictionary[Player, Vector3] = {}
+var _recall_age := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -35,13 +45,16 @@ func _physics_process(delta: float) -> void:
 		return
 	for p in players:
 		if (p.fallen and _fall_age[p] >= FALL_TIME) or _helpless_age[p] >= GIVE_UP_TIME:
-			_end_fall(p, _spot_beside(_partner(p)))
+			_end_fall(p, _own_spot(p))
+	_watch_recall(delta)
 
 
 func set_checkpoint(pos: Vector3) -> void:
 	checkpoint = pos
+	_candidate.clear()
 	for p in players:
-		_last_safe[p] = pos
+		_last_safe[p] = _checkpoint_spot(p)
+		_together[p] = _last_safe[p]
 
 
 func restart() -> void:
@@ -49,8 +62,9 @@ func restart() -> void:
 		thing.reset()
 	get_tree().call_group("resettable", "reset")
 	for i in players.size():
-		_end_fall(players[i], checkpoint + Vector3((i - 0.5) * SIDE_STEP * 2.0, 0.05, 0))
-		_last_safe[players[i]] = checkpoint
+		_end_fall(players[i], _checkpoint_spot(players[i]))
+		_last_safe[players[i]] = _checkpoint_spot(players[i])
+		_together[players[i]] = _last_safe[players[i]]
 	restarted.emit()
 
 
@@ -78,8 +92,7 @@ func _watch_danger(p: Player, delta: float) -> void:
 		Sfx.play("gerettet")
 		Efx.burst(p, "rettung", p.global_position)
 		p.danger.rescue()
-	if p.is_on_floor() and not p.in_danger and not p.on_ice and not _on_any_thing(p):
-		_last_safe[p] = p.global_position
+	_remember(p, delta)
 
 
 ## Zurück an den Rand, an dem die Figur hineinging, damit der Partner sie erreicht.
@@ -114,27 +127,63 @@ func _end_fall(p: Player, at: Vector3) -> void:
 		p.input.forget_presses()
 	_helpless_age[p] = 0.0
 	_entered_at.erase(p)
+	_candidate.erase(p)
+	_safe_age[p] = 0.0
 	p.place(at)
 
 
-func _partner(p: Player) -> Player:
-	return players[1] if p == players[0] else players[0]
-
-
-## Fester Boden neben der letzten sicheren Stelle des Partners.
-func _spot_beside(partner: Player) -> Vector3:
-	var safe: Vector3 = _last_safe.get(partner, checkpoint)
-	var space := partner.get_world_3d().direct_space_state
-	for side: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
-		var spot := safe + side * SIDE_STEP
-		var down := PhysicsRayQueryParameters3D.create(
-			spot + Vector3.UP * 0.5, spot + Vector3.DOWN * 0.3, Block.WORLD_LAYER)
-		var across := PhysicsRayQueryParameters3D.create(
-			safe + Vector3.UP * 0.5, spot + Vector3.UP * 0.5 + side * Player.RADIUS, partner.collision_mask)
-		if not space.intersect_ray(down).is_empty() and space.intersect_ray(across).is_empty() \
-				and not _covered(spot):
+## Dort weiter, wo die Figur selbst zuletzt sicher stand. Neben dem Partner wäre Abstürzen eine Abkürzung über jedes Hindernis.
+func _own_spot(p: Player) -> Vector3:
+	for spot: Vector3 in [_last_safe.get(p, checkpoint), _together.get(p, checkpoint)]:
+		if _has_floor(p, spot):
 			return spot + Vector3.UP * 0.05
-	return safe + Vector3.UP * 0.05
+	return _checkpoint_spot(p)
+
+
+## Fester Boden, in dem nicht inzwischen eine Stufe oder Tür steckt.
+func _has_floor(p: Player, spot: Vector3) -> bool:
+	var down := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.5, spot + Vector3.DOWN * 0.3, Block.WORLD_LAYER)
+	return not p.get_world_3d().direct_space_state.intersect_ray(down).is_empty() and not _covered(spot)
+
+
+func _checkpoint_spot(p: Player) -> Vector3:
+	return checkpoint + Vector3((players.find(p) - 0.5) * SIDE_STEP * 2.0, 0.05, 0)
+
+
+## Merkt sich Stellen erst, wenn die Figur danach noch eine Weile sicher war. So liegt keine direkt an einer Kante.
+func _remember(p: Player, delta: float) -> void:
+	if not p.is_on_floor() or p.in_danger or p.danger.helpless or p.on_ice or p.is_gliding() or _on_any_thing(p):
+		_safe_age[p] = 0.0
+		_candidate.erase(p)
+		return
+	_safe_age[p] = _safe_age.get(p, 0.0) + delta
+	if not _candidate.has(p):
+		_candidate[p] = p.global_position
+	elif _safe_age[p] >= SAFE_TIME:
+		_last_safe[p] = _candidate[p]
+		_candidate[p] = p.global_position
+		_safe_age[p] = 0.0
+
+
+## Halten beide "Rufen", obwohl sie weit getrennt sind, stehen sie wieder dort, wo sie zuletzt zusammen waren. Es geht nie nach vorn.
+func _watch_recall(delta: float) -> void:
+	if players.size() < 2 or players.any(func(p: Player) -> bool: return p.fallen):
+		_recall_age = 0.0
+		return
+	var apart := players[0].global_position.distance_to(players[1].global_position)
+	if apart < NEAR and players.all(func(p: Player) -> bool: return _candidate.has(p) and _last_safe.has(p)):
+		for p in players:
+			_together[p] = _last_safe[p]
+	var wanted := apart > FAR and players.all(func(p: Player) -> bool: return p.input != null and p.input.held(&"call"))
+	_recall_age = _recall_age + delta if wanted else 0.0
+	if _recall_age >= RECALL_TIME:
+		_recall_age = 0.0
+		for p in players:
+			var spot: Vector3 = _together.get(p, checkpoint)
+			_end_fall(p, spot + Vector3.UP * 0.05 if _together.has(p) and _has_floor(p, spot) else _checkpoint_spot(p))
+			_last_safe[p] = p.global_position
+			Efx.burst(p, "rettung", p.global_position)
+		Sfx.play("gerettet")
 
 
 func _on_any_thing(p: Player) -> bool:

@@ -7,6 +7,10 @@ const WALL_HEIGHT := 6.2
 const CALL_TIME := 1.6
 const BEAT := 0.55
 const FLIGHT := 1.5
+## So weit stellen die Gewichte. Mit nur einem davon kommt man von keinem Startwert aus auf Mitternacht.
+const STEPS := [3, -2]
+## So viele Stunden fehlen den Zeigern am Anfang bis Mitternacht.
+const NEEDS := [5, 7, 11]
 const NAMES := ["Zeiger", "Kuckuck", "Pendel"]
 
 var lens: LensNook
@@ -43,7 +47,7 @@ func hints() -> Array:
 	return [
 		["Der Kuckuck hat einen festen Schlaf. Einer allein weckt ihn nicht.", "Der Kuckuck hat einen festen Schlaf. Einer allein weckt ihn nicht."],
 		["Ruft gemeinsam ({ruf}) und zählt mit. Er ruft die wahre Stunde. Was zeigt die Uhr dabei?", "Ruft gemeinsam ({ruf}) und zählt mit. Er ruft die wahre Stunde. Was zeigt die Uhr dabei?"],
-		["Die Zeiger gehen vor. Stellt sie mit den Gewichten auf %d und ruft dann zusammen: {ruf}." % hour, "Die Zeiger gehen vor. Stellt sie mit den Gewichten auf %d und ruft dann zusammen: {ruf}." % hour],
+		["Stellt die Zeiger auf %d: Funke immer 3 vor, Eiswürfel 2 zurück. Dann ruft zusammen: {ruf}." % hour, "Stellt die Zeiger auf %d: Funke immer 3 vor, Eiswürfel 2 zurück. Dann ruft zusammen: {ruf}." % hour],
 	]
 
 
@@ -94,7 +98,7 @@ func _build() -> void:
 	door.add_child(front)
 	for y: float in [-1.25, 1.25]:
 		Shapes.add(front, Shapes.box(Vector3(3.9, 0.16, 0.1)), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.6, 0.6), Vector3(0, y, 0.03))
-	sign_text(front, "Um Mitternacht\ngeh ich auf.\nZeiger irren,\nder Kuckuck nie.", Vector3(0, -0.02, 0.08), 0.27, Color("ffe9b0"))
+	sign_text(front, "Auf um Mitternacht.\nDie Zeiger irren,\nder Kuckuck nie.", Vector3(0, -0.64, 0.08), 0.25, Color("ffe9b0"))
 	# Klappe hinter euch: niedrig, damit sie nichts verdeckt.
 	_flap = Block.make(Vector3(14, 0.9, 0.4), Vector3(0, 0.9, length))
 	_flap.color = Color(0.55, 0.36, 0.42)
@@ -150,11 +154,11 @@ func _build_clock() -> void:
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var weight := RiddlePart.make(self, Vector3(side * 1.85, 0.02, 1.3), Vector3(1.5, 0.4, 1.7), [H if i == 0 else C])
-		weight.hit.connect(func(_power: Reaction.Power) -> void: turn_hands(1 if i == 0 else -1))
+		weight.hit.connect(func(_power: Reaction.Power) -> void: turn_hands(STEPS[i]))
 		Shapes.add(weight, Shapes.tube(0.03, 0.03, 2.4), gold, Vector3(0, 2.2, -0.5)).rotation.x = -0.12
 		var cone := Shapes.add(weight, Shapes.ball(0.34), Shapes.paint(Palette.HEAT if i == 0 else Palette.COLD, 0.4, 0.5), Vector3(0, 0.75, -0.3))
 		cone.scale.y = 1.6
-		sign_text(weight, "+1" if i == 0 else "-1", Vector3(0, 0.78, 0.1), 0.42, Palette.MOON)
+		sign_text(weight, "%+d" % STEPS[i], Vector3(0, 0.95, 0.25), 0.58, Palette.MOON).outline_size = 44
 		weights.append(weight)
 
 
@@ -169,7 +173,7 @@ static func hand_model() -> Node3D:
 func _restart() -> void:
 	fitted = [false, false, false]
 	ahead = _random.randi_range(2, 5)
-	shown_hour = (ahead + _random.randi_range(3, 5) + 11) % 12 + 1
+	shown_hour = (ahead - NEEDS[_random.randi() % NEEDS.size()] + 23) % 12 + 1
 	_turn = shown_hour
 	_left = 0
 	_peek = 0.0

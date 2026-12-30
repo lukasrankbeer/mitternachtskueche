@@ -5,6 +5,7 @@ extends Node3D
 
 signal finished
 
+const LOST_TIME := 25.0
 const DONE_TIME := 6.0
 ## Danach geht es mit "Springen" sofort weiter.
 const DONE_READ := 1.6
@@ -160,6 +161,11 @@ func _watch_progress(delta: float) -> void:
 		_helping = true
 		if help_after > 0.0:
 			Sfx.play("hinweis", -6.0)
+
+
+## Beide sind weit getrennt und kommen schon lange nicht weiter.
+func is_lost_apart() -> bool:
+	return _stuck > help_after + LOST_TIME and session.players[0].global_position.distance_to(session.players[1].global_position) > 10.0
 
 
 func _forget_help() -> void:

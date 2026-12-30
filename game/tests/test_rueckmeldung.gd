@@ -192,9 +192,10 @@ func test_growth_board_leaves_figures_and_result_free() -> void:
 func test_key_caps_are_large_and_fit() -> void:
 	await open_level("levels/butterdose")
 	await frames(10)
+	check(room.find_children("*", "KeyCaps", true, false).any(func(k: KeyCaps) -> bool: return k.is_visible_in_tree()), "Tasten zu sehen")
 	for keys: KeyCaps in room.find_children("*", "KeyCaps", true, false):
 		check(keys.zoom > 1.0, "größer als früher: %.2f" % keys.zoom)
-		check(keys.used > 0.0 and keys.used <= keys.size.x, "%.0f von %.0f" % [keys.used, keys.size.x])
+		check(not keys.is_visible_in_tree() or keys.used > 0.0 and keys.used <= keys.size.x, "%.0f von %.0f" % [keys.used, keys.size.x])
 	var tight := KeyCaps.new()
 	room.get_node("Hud").add_child(tight)
 	tight.zoom = 1.25

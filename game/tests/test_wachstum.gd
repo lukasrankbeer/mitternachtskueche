@@ -41,10 +41,10 @@ func test_looks_grow() -> void:
 
 func test_powers_grow() -> void:
 	Growth.forced = 1
-	var weak := [Growth.reach(), Growth.hold_time(false), Growth.rescue_time(), Growth.lasting()]
+	var weak := [Growth.reach(), Growth.hold_time(false), Growth.rescue_time(), Growth.warn_time()]
 	check(not Growth.has_shield() and not Growth.has_wave(), "noch nichts Besonderes")
 	Growth.forced = Growth.TOP
-	check(Growth.reach() > weak[0] and Growth.hold_time(false) < weak[1] and Growth.rescue_time() < weak[2] and Growth.lasting() > weak[3], "alles stärker")
+	check(Growth.reach() > weak[0] and Growth.hold_time(false) < weak[1] and Growth.rescue_time() < weak[2] and Growth.warn_time() > weak[3], "alles stärker")
 	check(Growth.hold_time(true) < Growth.hold_time(false), "zusammen am schnellsten")
 	Growth.forced = 0
 
@@ -60,7 +60,8 @@ func test_shield_takes_one_hit() -> void:
 	Growth.forced = 0
 
 
-func test_cold_lasts_longer() -> void:
+## Auch im Spiel hält das Eis auf jeder Stufe gleich lang.
+func test_cold_lasts_the_same() -> void:
 	var times := []
 	for level: int in [1, 4]:
 		Growth.forced = level
@@ -76,7 +77,7 @@ func test_cold_lasts_longer() -> void:
 		times.append(i)
 		room.queue_free()
 		await frames(3)
-	check(times[1] > times[0] * 1.3, "Eis hält %s Bilder" % str(times))
+	check(absi(times[1] - times[0]) <= 2, "Eis hält %s Bilder" % str(times))
 	Growth.forced = 0
 
 
@@ -100,11 +101,40 @@ func test_level_up_in_play() -> void:
 	fresh()
 	await open_level("levels/zuckerdose")
 	var before: Finery = person(FUNKE).figure._finery
-	Growth.earn("x", 60)
+	Growth.earn("x", Growth.NEEDED[1])
 	room._grow(1)
 	await frames(5)
 	check(person(FUNKE).figure._finery != before and person(FUNKE).figure._finery.level == 2, "neues Aussehen sofort")
 	check(is_instance_valid(room._growth_bar._board), "Tafel erklärt die Fähigkeit")
+
+
+## Eis hält auf jeder Stufe gleich lang. Ab Stufe 4 warnt es nur früher.
+func test_levels_never_stretch_time() -> void:
+	for level: int in [1, Growth.TOP]:
+		Growth.forced = level
+		var r := Reaction.new(Reaction.Kind.WATER)
+		r.hold_time = 7.0
+		r.warn_time = Growth.warn_time()
+		r.apply(Reaction.Power.COLD)
+		r.tick(4.0)
+		check_eq(r.warning(), level >= 4, "Stufe %d warnt nach 4 s" % level)
+		r.tick(2.9)
+		check_eq(r.state, Reaction.State.ICE, "hält")
+		r.tick(0.2)
+		check_eq(r.state, Reaction.State.WATER, "taut nach 7 s")
+	Growth.forced = 0
+
+
+## Auch wer alles sammelt, hat im zweiten Gebiet noch etwas vor sich. Wer nichts sammelt, wächst bis dahin mit.
+func test_growth_lasts() -> void:
+	var dust := 0
+	for i in Game.LEVELS.size():
+		var scene: Node = load("res://scenes/levels/%s.tscn" % Game.LEVELS[i]).instantiate()
+		dust += Growth.LEVEL + Growth.RIDDLE * scene.get_node("World").get_children().filter(func(n: Node) -> bool: return n is Riddle).size()
+		scene.free()
+		var half := dust + (i + 1) * (Growth.DUCK + Game.STARS * Growth.STAR) / 2
+		check(i >= 8 or Growth.level_for(half) < Growth.TOP, "Abschnitt %d, halb gesammelt: %d" % [i + 1, half])
+	check(Growth.level_for(dust) >= 5, "am Ende ohne Sterne: %d" % dust)
 
 
 ## Zuletzt, denn es startet das echte Spiel.
@@ -114,9 +144,9 @@ func test_dust_counts_once() -> void:
 	Growth.earn("zuckerdose_Fenster", Growth.RIDDLE)
 	Growth.earn("zuckerdose_Fenster", Growth.RIDDLE)
 	check_eq(Growth.points(), 30, "nur einmal")
-	for i in 3:
+	for i in 9:
 		Game.store_star(0, i)
-	check_eq(Growth.level(), 2, "60 reichen für Stufe 2")
+	check_eq(Growth.level(), 2, "120 reichen für Stufe 2")
 	Settings._file = null
 	check_eq(Growth.level(), 2, "nach dem Neustart auch")
 	Game.new_game()

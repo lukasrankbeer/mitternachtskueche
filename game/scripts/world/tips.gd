@@ -21,6 +21,8 @@ static func for_player(room: Level, p: Player) -> String:
 		return "Schnell raus hier, das schwächt dich!"
 	if p.stunned > 0.0 and room.get("toaster") == null and room.get("boss") == null:
 		return "Autsch! Kurz schütteln, gleich geht es weiter."
+	if room.is_lost_apart():
+		return "Festgefahren? Haltet beide %s gedrückt, dann steht ihr wieder zusammen." % p.input.key_name(&"call")
 	var warning := Hazard.tip_for(p)
 	if warning == "":
 		warning = Riddle.tip_for(p, partner)

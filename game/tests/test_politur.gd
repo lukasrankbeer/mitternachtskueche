@@ -228,3 +228,16 @@ func test_keys_hide_after_learning() -> void:
 	bar._show_keys(room.session.players[0], 0.0)
 	check(bar._tops[0].visible, "im ersten Abschnitt immer da")
 	room.queue_free()
+
+
+## Gleicher Text steht nur einmal da, verschiedener auf zwei Karten.
+func test_same_tip_shares_a_card() -> void:
+	var room := await open_room("popcorn", 0)
+	var bar: TipBar = room.find_children("*", "TipBar", true, false)[0]
+	bar._shown.assign(["Gleich", "Gleich"])
+	bar._share()
+	check(bar._shared.visible and not bar._cards[0].visible and not bar._cards[1].visible, "eine Karte")
+	bar._shown.assign(["Links", "Rechts"])
+	bar._share()
+	check(not bar._shared.visible and bar._cards[0].visible and bar._cards[1].visible, "zwei Karten")
+	room.queue_free()

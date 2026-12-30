@@ -130,3 +130,18 @@ func test_hints_belong_to_the_corner() -> void:
 	await frames(3)
 	check(Tips.for_player(room, person(FUNKE)).contains("Hinweis 1"), "Funkes Ecke")
 	check(not Tips.for_player(room, person(EIS)).contains("Hinweis"), "nicht die andere")
+
+
+## Mit nur einem Gewicht zeigt der Kuckuck von keinem Startwert aus Mitternacht an, mit beiden immer.
+func test_clock_needs_both() -> void:
+	await open_level(LEVEL)
+	var r: Pantry = room.pantry
+	var seen := {}
+	for round_number in 60:
+		r._restart()
+		seen[r.true_hour()] = true
+		for step: int in Pantry.STEPS:
+			for i in 12:
+				check((r.true_hour() + step * i) % 12 != 0, "%d Uhr, allein mit %d" % [r.true_hour(), step])
+		check(range(6).any(func(a: int) -> bool: return range(6).any(func(b: int) -> bool: return posmod(r.true_hour() + 3 * a - 2 * b, 12) == 0)), "zusammen lösbar")
+	check_eq(seen.size(), Pantry.NEEDS.size(), "verschiedene Startwerte")

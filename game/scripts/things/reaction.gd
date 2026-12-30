@@ -31,8 +31,8 @@ var state: State
 var remelt_time := 0.0
 ## Ersetzt die übliche Dauer von Eis und abgekühlten Platten. 0: unverändert.
 var hold_time := 0.0
-## Streckt die Dauer von Eis und abgekühlten Platten, je nach Stufe der Figuren.
-var lasting := 1.0
+## So lange vorher warnen Eis und abgekühlte Platten, je nach Stufe der Figuren.
+var warn_time := WARNING_TIME
 ## Nichts wirkt mehr, zum Beispiel wenn eine Toaststufe fertig ist.
 var locked := false
 ## Hat seit dem Zurücksetzen jemand darauf eingewirkt?
@@ -68,13 +68,13 @@ func tick(delta: float) -> void:
 ## Der Zustand endet gleich von selbst.
 func warning() -> bool:
 	var fade := _fade()
-	return not fade.is_empty() and _age >= fade[0] - WARNING_TIME
+	return not fade.is_empty() and _age >= fade[0] - (warn_time if state in [State.ICE, State.COOLED] else WARNING_TIME)
 
 
 func reset() -> void:
 	touched = false
 	locked = false
-	lasting = 1.0
+	warn_time = WARNING_TIME
 	_melted_once = false
 	_enter(START[kind])
 
@@ -83,7 +83,7 @@ func _fade() -> Array:
 	if state == State.SOLID and _melted_once and remelt_time > 0.0:
 		return [remelt_time, State.MELTED]
 	if state in [State.ICE, State.COOLED]:
-		return [(hold_time if hold_time > 0.0 else FADES[state][0]) * lasting, FADES[state][1]]
+		return [hold_time if hold_time > 0.0 else FADES[state][0], FADES[state][1]]
 	return FADES.get(state, [])
 
 
