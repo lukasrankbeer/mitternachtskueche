@@ -38,6 +38,7 @@ Intel i7-4790, 16 GB RAM, GTX 1060 mit 6 GB, Windows 10. Ziel: 60 Bilder pro Sek
 - **Bildrate im Testraum:** 30 s gemessen bei 1920 × 1177, im Schnitt 218 Bilder pro Sekunde, im langsamsten Prozent 154. Der Raum ist klein, das volle Gebiet braucht mehr.
 - **Eigene Effekte:** Die `.efkproj` in `game/effects/` sind lesbarer Text. Der Editor wandelt sie um: `Tool/bin/Effekseer.exe -cui -in x.efkproj -o x.efkefc`. Als `ToolVersion` muss `1.53c` darin stehen, sonst gehen die Farben verloren.
 - **Noch nicht geprüft:** echte Joy-Cons.
+- **Zwei Joy-Cons, zwei Personen:** SDL legt ein linkes und ein rechtes Joy-Con zu einem Controller zusammen. Abstellen geht nur über `SDL_JOYSTICK_HIDAPI_COMBINE_JOY_CONS=0` vor dem Start. Das fertige Spiel startet sich dafür einmal selbst neu (`joy_cons.gd`), die Startdateien setzen es direkt. Prüfläufe der exe mit `--quit-after` müssen die Variable selbst setzen.
 
 ## Programme starten
 - Testraum: Doppelklick auf `Mitternachtsküche starten.cmd`
