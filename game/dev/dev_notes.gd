@@ -37,12 +37,12 @@ static func spots() -> Array:
 	return data().stellen
 
 
-static func add_spot(level: String, point: int, at: Vector3, verdict: int, words: String, picture: Image) -> Dictionary:
+static func add_spot(level: String, point: int, at: Vector3, verdict: int, words: String, picture: Image, blick := []) -> Dictionary:
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", " ")
 	var number := 1
 	while spots().any(func(s: Dictionary) -> bool: return s.name == "%s %s %d" % [stamp, level, number]):
 		number += 1
-	var spot := {"name": "%s %s %d" % [stamp, level, number], "welt": level, "punkt": point, "ort": [at.x, at.y, at.z], "urteil": verdict, "notiz": words, "bild": ""}
+	var spot := {"name": "%s %s %d" % [stamp, level, number], "welt": level, "punkt": point, "ort": [at.x, at.y, at.z], "urteil": verdict, "notiz": words, "bild": "", "blick": blick}
 	if picture != null:
 		DirAccess.make_dir_recursive_absolute(folder + "/bilder")
 		spot.bild = "bilder/%s.jpg" % spot.name
@@ -93,7 +93,7 @@ static func report() -> String:
 	lines.append_array(["", "## Stellen", ""])
 	for spot: Dictionary in spots():
 		_add_line(lines, "%s, Punkt %d, Ort (%.1f, %.1f, %.1f)" % [_title(spot.welt), spot.punkt + 1, spot.ort[0], spot.ort[1], spot.ort[2]], spot,
-			["![](<%s>)" % spot.bild] if spot.bild != "" else [])
+			(["im Flug"] if not spot.get("blick", []).is_empty() else []) + (["![](<%s>)" % spot.bild] if spot.bild != "" else []))
 	return "\n".join(lines) + "\n"
 
 

@@ -4,9 +4,13 @@ extends TestCase
 const SONGS := ["nacht", "kalt", "titel", "flucht", "boss"]
 
 
+static var _runs := 0
+
+
 func _start() -> DevBench:
+	_runs += 1
 	Settings.use_file("user://test_werkbank_spiel.cfg")
-	DevNotes.folder = OS.get_user_data_dir() + "/test_werkbank_%d" % OS.get_process_id()
+	DevNotes.folder = OS.get_user_data_dir() + "/test_werkbank_%d_%d" % [OS.get_process_id(), _runs]
 	DevNotes._data = {}
 	SoundLab.heard.clear()
 	DevBench.start(get_tree())
@@ -113,7 +117,6 @@ func test_alone_through_a_world() -> void:
 	var me := walk.me()
 	check_eq(me.kind, Player.Kind.FUNKE)
 	# Laufen: Die Begleitung kommt nach.
-	var before := walk.partner().position.z
 	_press(KEY_D)
 	await frames(50)
 	_press(KEY_D, false)
@@ -142,20 +145,120 @@ func test_alone_through_a_world() -> void:
 	var open := riddles.filter(func(r: Riddle) -> bool: return not r.solved).size()
 	await _tap(KEY_L)
 	check_eq(riddles.filter(func(r: Riddle) -> bool: return not r.solved).size(), maxi(open - 1, 0), "gelöst")
-	# Fliegen bis zum Ziel
-	await _tap(KEY_V)
-	check(walk.flying, "fliegt")
-	_press(KEY_SPACE)
-	await frames(60)
-	_press(KEY_SPACE, false)
-	check(walk.me().global_position.y > 5.0, "steigt")
+	await _stop()
+
+
+## Zwei kurze Tipper auf die Leertaste.
+func _double_tap() -> void:
+	for i in 2:
+		_press(KEY_SPACE)
+		await frames(2)
+		_press(KEY_SPACE, false)
+		await frames(2)
+
+
+func _turn_mouse(by: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.relative = by
+	event.screen_relative = by
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func test_free_flight() -> void:
+	var bench := await _start()
+	await _enter(bench, 0)
+	var walk := bench.walk
+	# Zwei langsame Sprünge heben nicht ab
+	await _tap(KEY_SPACE)
+	await get_tree().create_timer(0.45).timeout
+	await _tap(KEY_SPACE)
+	check(not walk.flying, "langsam getippt: nur Sprünge")
+	await get_tree().create_timer(0.45).timeout
+	await _double_tap()
+	check(walk.flying, "fliegt nach Doppeltipp")
+	await frames(40)
+	var stood := walk.me().global_position
+	var begin := walk.view.global_position
+	check(get_viewport().get_camera_3d() == walk.view, "eigener Blick")
+	# Umsehen
+	walk.view.aim(begin, 0.0, 0.0)
+	_turn_mouse(Vector2(-PI / 2.0 / FreeView.TURN, 0))
+	check_near(walk.view.rotation.y, PI / 2.0, 0.01, "nach links geschaut")
+	_turn_mouse(Vector2(0, 99999))
+	check_near(walk.view.rotation.x, -FreeView.STEEP, 0.01, "senkrecht nach unten, kein Überschlag")
+	# W fliegt dahin, wohin man schaut, auch weit durch die Wand
+	FreeView.speed = 40.0
 	_press(KEY_W)
-	await frames(60)
+	await frames(70)
 	_press(KEY_W, false)
-	check(walk.me().position.z < before - 6.0, "kommt voran")
-	await _tap(KEY_V)
-	await frames(90)
-	check(not walk.flying and walk.me().is_physics_processing(), "gelandet")
+	check(walk.view.global_position.x < begin.x - 25.0, "weit außerhalb: %s" % walk.view.global_position)
+	check(walk.me().global_position.distance_to(stood) < 0.3, "die Figur bleibt stehen")
+	check(not walk.me().fallen, "und stürzt nicht")
+	# Tief unter die Welt und wieder hoch
+	_press(KEY_SHIFT)
+	await frames(60)
+	_press(KEY_SHIFT, false)
+	check(walk.view.global_position.y < -10.0, "unter der Welt")
+	# Dort draußen ist kein Boden
+	await _double_tap()
+	await frames(5)
+	check(not walk.flying and walk.me().global_position.distance_to(stood) < 0.5, "zurück zur Figur")
+	check(get_viewport().get_camera_3d() == bench.level().camera, "Spielkamera")
+	# Über dem Weg landen und weiterlaufen
+	await get_tree().create_timer(0.45).timeout
+	await _double_tap()
+	var goal: Vector3 = bench.level()._spots[1].global_position
+	walk.view.aim(goal + Vector3(0, 9, 0), 0.0, -1.0)
+	await _double_tap()
+	await frames(20)
+	check(walk.me().global_position.distance_to(goal) < 1.5, "gelandet: %s statt %s" % [walk.me().global_position, goal])
+	var at := walk.me().position
+	_press(KEY_D)
+	await frames(30)
+	_press(KEY_D, false)
+	check(walk.me().position.x > at.x + 0.8, "läuft wieder normal")
+	FreeView.speed = 9.0
+	await _stop()
+
+
+func test_flight_survives_menus() -> void:
+	var bench := await _start()
+	await _enter(bench, 1)
+	var walk := bench.walk
+	await _double_tap()
+	await frames(50)
+	walk.view.aim(Vector3(30, 12, -40), 0.5, -0.4)
+	# Notiz aus der Luft
+	await _tap(KEY_1)
+	await frames(5)
+	var spot: Dictionary = DevNotes.spots()[0]
+	check(Vector3(spot.ort[0], spot.ort[1], spot.ort[2]).distance_to(Vector3(30, 12, -40)) < 0.5, "Ort des Blicks gemerkt")
+	# Pause auf und zu
+	var stood := walk.me().global_position
+	await _tap(KEY_ESCAPE)
+	check(get_tree().paused and bench.level().pause_menu.visible, "Pause")
+	_turn_mouse(Vector2(300, 0))
+	check_near(walk.view.rotation.y, 0.5, 0.01, "in der Pause dreht sich nichts")
+	await _tap(KEY_ESCAPE)
+	check(not get_tree().paused and walk.flying, "fliegt weiter")
+	# Werkbank auf und zu
+	await _tap(KEY_F1)
+	check(DevBench.is_open(), "offen")
+	await _tap(KEY_F1)
+	_press(KEY_S)
+	await frames(30)
+	_press(KEY_S, false)
+	check(walk.flying and walk.me().global_position.distance_to(stood) < 0.3, "die Figur hört im Flug keine Tasten")
+	# Nächster Punkt, immer noch im Flug
+	await _tap(KEY_PAGEUP)
+	check(walk.flying and bench.level().checkpoint == 1, "Punkt 2 im Flug")
+	# Aus einer anderen Welt zurück in die Luft
+	await _enter(bench, 0)
+	check(not bench.walk.flying, "neue Welt beginnt am Boden")
+	bench.visit(1, 0, bench._return_to.bind(spot))
+	await _enter_wait(bench, 1)
+	check(bench.walk.flying and absf(bench.walk.view.rotation.y - 0.5) < 0.05 and bench.walk.view.global_position.distance_to(Vector3(30, 12, -40)) < 0.5, "derselbe Blick wie beim Merken")
 	await _stop()
 
 
@@ -226,7 +329,7 @@ func _enter_wait(bench: DevBench, number: int) -> void:
 ## Weder die Seite noch ihre Klänge dürfen ins fertige Spiel, und kein Spielcode darf sie kennen.
 func test_only_for_developers() -> void:
 	check(FileAccess.get_file_as_string("res://export_presets.cfg").contains("dev/*"), "beim Bauen ausgeschlossen")
-	var words := RegEx.create_from_string("\\b(DevBench|DevNotes|SoundLab|SoloWalk|FollowInput|res://dev)\\b")
+	var words := RegEx.create_from_string("\\b(DevBench|DevNotes|SoundLab|SoloWalk|FreeView|FollowInput|res://dev)\\b")
 	for folder in DirAccess.get_directories_at("res://scripts"):
 		for file in DirAccess.get_files_at("res://scripts/" + folder):
 			if file.ends_with(".gd"):

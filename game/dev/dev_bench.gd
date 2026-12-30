@@ -4,7 +4,10 @@ extends CanvasLayer
 ## Hängt an der Wurzel und überlebt jeden Szenenwechsel. F1 öffnet sie überall.
 
 const START := "res://dev/start.tscn"
-const KEYS := "F1 Werkbank   Tab Figur wechseln   V fliegen   C Begleitung folgt/wartet   Q herholen   L Rätsel lösen   Bild auf/ab Punkt vor/zurück\n1 gefällt   2 gefällt nicht   3 Notiz   F2 gehörte Klänge   H Anzeigen aus   U Gefahren an/aus"
+const KEYS := "F1 Werkbank   2× Leertaste fliegen/laufen   Tab Figur wechseln   C Begleitung folgt/wartet   Q herholen   L Rätsel lösen   Bild auf/ab Punkt vor/zurück\n1 gefällt   2 gefällt nicht   3 Notiz   F2 gehörte Klänge   H Anzeigen aus   U Gefahren an/aus"
+const FLY_KEYS := "2× Leertaste landen   Maus umsehen   WASD fliegen   Leertaste hoch   Umschalt runter   Strg schneller   Mausrad Tempo\n1 gefällt   2 gefällt nicht   3 Notiz   Bild auf/ab Punkt vor/zurück   L Rätsel lösen   H Anzeigen aus   F1 Werkbank   Esc Pause"
+## So schnell müssen zwei Tipper aufeinander folgen.
+const DOUBLE_TAP := 0.3
 const DARK := Color("1c0b09")
 const PLAIN := Color("4a241c")
 const LIT := Color("ff9a3c")
@@ -21,6 +24,11 @@ var _tabs := {}
 var _back: Button
 var _strip: PanelContainer
 var _state: Label
+var _keys: Label
+## H blendet alles aus, bis man es wieder will.
+var _bare := false
+var _tapped := -1.0
+var _clock := 0.0
 var _message: Label
 var _heard: PanelContainer
 var _heard_list: VBoxContainer
@@ -67,6 +75,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	SoundLab.switch_off()
 	Game.home = "res://scenes/title.tscn"
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	node = null
 
 
@@ -74,7 +83,8 @@ func level() -> Level:
 	return get_tree().current_scene as Level
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_clock += delta
 	# Eingaben gehen zuerst an den letzten Knoten der Wurzel.
 	if get_index() != get_parent().get_child_count() - 1:
 		get_parent().move_child(self, -1)
@@ -84,11 +94,15 @@ func _process(_delta: float) -> void:
 	elif here == null:
 		walk = null
 	var playing := here != null and walk != null and not get_tree().paused and not Curtain.busy
-	_strip.visible = playing and here.get_node("Hud").visible
-	_heard.visible = playing and Settings.value("entwickler", "gehoert", true)
+	var flying := playing and walk.flying
+	_hold_mouse(flying)
+	_strip.visible = playing and not _bare
+	_heard.visible = playing and not flying and not _bare and Settings.value("entwickler", "gehoert", true)
 	if playing:
-		_state.text = "%s   Punkt %d von %d   ·   du: %s%s   ·   Begleitung %s   ·   Gefahren %s" % [_level_title(Game.current), here.checkpoint + 1, here._spots.size(),
-			Tips.NAMES[walk.me().kind], " fliegt (Leertaste hoch, Umschalt runter)" if walk.flying else "", "folgt" if walk.follow else "wartet", "aus" if walk.safe else "an"]
+		here.get_node("Hud").visible = not flying and not _bare
+		_keys.text = FLY_KEYS if flying else KEYS
+		_state.text = "%s   ·   frei fliegen   ·   Tempo %.1f m/s" % [_level_title(Game.current), FreeView.speed] if flying else "%s   Punkt %d von %d   ·   du: %s   ·   Begleitung %s   ·   Gefahren %s" % [_level_title(Game.current), here.checkpoint + 1, here._spots.size(),
+			Tips.NAMES[walk.me().kind], "folgt" if walk.follow else "wartet", "aus" if walk.safe else "an"]
 		if _todo.is_valid():
 			var todo := _todo
 			_todo = Callable()
@@ -96,8 +110,24 @@ func _process(_delta: float) -> void:
 		_show_heard()
 
 
+## Die Maus gehört dem Blick, solange man fliegt. Sonst und in anderen Fenstern ist sie frei.
+func _hold_mouse(on: bool) -> void:
+	var wanted := Input.MOUSE_MODE_CAPTURED if on and get_window().has_focus() else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != wanted:
+		Input.mouse_mode = wanted
+
+
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
+	if walk != null and walk.flying and not Curtain.busy:
+		# Der Abschnitt hört im Flug keine Tasten. Die Pause bekommt er von hier, auf und zu.
+		if key != null and key.physical_keycode == KEY_ESCAPE and not _box.visible and not _desk.visible:
+			walk._mine.feed(event)
+			get_viewport().set_input_as_handled()
+			return
+		if not get_tree().paused and _look_around(event):
+			get_viewport().set_input_as_handled()
+			return
 	if key == null or not key.pressed or key.echo or Curtain.busy:
 		return
 	var code := key.physical_keycode
@@ -114,20 +144,45 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _look_around(event: InputEvent) -> bool:
+	if event is InputEventMouseMotion:
+		walk.view.look(event.screen_relative)
+		return true
+	if event is InputEventMouseButton:
+		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			walk.view.change_speed(event.button_index == MOUSE_BUTTON_WHEEL_UP)
+		return true
+	return false
+
+
+## Zweimal kurz auf Springen. Danach zählt es wieder von vorn, damit ein dritter Tipper nichts umschaltet.
+func _is_double_tap() -> bool:
+	var twice := _clock - _tapped <= DOUBLE_TAP
+	_tapped = -1.0 if twice else _clock
+	return twice
+
+
 func _walk_key(code: Key) -> bool:
+	if code == PlayerInput.key_for(1, &"jump"):
+		if not _is_double_tap():
+			return false
+		say(walk.toggle_flight())
+		return true
+	if walk.flying and code in [KEY_TAB, KEY_C, KEY_Q, KEY_F2, KEY_U]:
+		return true
 	match code:
 		KEY_F1: open()
 		KEY_F2:
 			Settings.store("entwickler", "gehoert", not Settings.value("entwickler", "gehoert", true))
 		KEY_TAB: walk.swap()
-		KEY_V: walk.fly(not walk.flying)
+		KEY_V: say(walk.toggle_flight())
 		KEY_C: walk.follow = not walk.follow
 		KEY_Q:
 			walk.follow = true
 			walk.fetch()
 		KEY_L: say(walk.solve_riddle())
 		KEY_U: walk.safe = not walk.safe
-		KEY_H: level().get_node("Hud").visible = not level().get_node("Hud").visible
+		KEY_H: _bare = not _bare
 		KEY_PAGEUP: step_point(1)
 		KEY_PAGEDOWN: step_point(-1)
 		KEY_1, KEY_KP_1: judge(1)
@@ -167,7 +222,7 @@ func visit(number: int, point := 0, then := Callable()) -> void:
 	var here := level()
 	if here != null and Game.current == number and walk != null:
 		close()
-		walk.fly(false)
+		walk.stop_flying()
 		here.go_to_checkpoint(mini(point, here._spots.size() - 1))
 		_todo = then
 		return
@@ -184,8 +239,11 @@ func step_point(step: int) -> void:
 	var here := level()
 	var next := here.checkpoint + step
 	if next >= 0 and next < here._spots.size():
-		walk.fly(false)
+		var flew := walk.flying
+		walk.stop_flying()
 		here.go_to_checkpoint(next)
+		if flew:
+			walk.take_off()
 		say("Punkt %d" % (next + 1))
 	elif next >= here._spots.size() and Game.current + 1 < Game.LEVELS.size():
 		visit(Game.current + 1)
@@ -213,7 +271,8 @@ func write() -> void:
 
 
 func _keep(verdict: int, words: String) -> void:
-	DevNotes.add_spot(Game.LEVELS[Game.current] if Game.current >= 0 else "uebungsraum", level().checkpoint, walk.me().global_position, verdict, words, _picture)
+	var look := [walk.view.rotation.y, walk.view.rotation.x] if walk.flying else []
+	DevNotes.add_spot(Game.LEVELS[Game.current] if Game.current >= 0 else "uebungsraum", level().checkpoint, walk.here(), verdict, words, _picture, look)
 	_picture = null
 	say("Gemerkt: %s" % (words if words != "" else DevNotes.VERDICTS[verdict]))
 
@@ -245,7 +304,7 @@ func _hold(on: bool) -> void:
 		return
 	here._release_inputs()
 	here.set_process(not on)
-	here.set_process_input(not on)
+	here.set_process_input(not on and not (walk != null and walk.flying))
 	get_tree().paused = on
 
 
@@ -317,7 +376,7 @@ func _show_worlds() -> void:
 	for number in Game.LEVELS.size():
 		_world(list, number, Game.LEVELS[number])
 	_world(list, Game.PRACTICE, "uebungsraum")
-	_text(list, "\nIn der Welt:\n" + KEYS, 20, Color(Palette.MOON, 0.75))
+	_text(list, "\nIn der Welt:\n" + KEYS + "\n\nIm Flug:\n" + FLY_KEYS, 20, Color(Palette.MOON, 0.75))
 
 
 func _world(list: Container, number: int, key: String) -> void:
@@ -487,10 +546,19 @@ func _show_notes() -> void:
 			DevNotes.save())
 		var more := _row(side, 8)
 		_button(more, "Dorthin", func() -> void:
-			visit(number, int(spot.punkt), func() -> void: walk.go_to(Vector3(spot.ort[0], spot.ort[1], spot.ort[2]))), 20, Color("2f7fa6"))
+			visit(number, int(spot.punkt), _return_to.bind(spot)), 20, Color("2f7fa6"))
 		_button(more, "Löschen", func() -> void:
 			DevNotes.remove_spot(spot)
 			show_tab("Notizen"), 20)
+
+
+func _return_to(spot: Dictionary) -> void:
+	var at := Vector3(spot.ort[0], spot.ort[1], spot.ort[2])
+	var look: Array = spot.get("blick", [])
+	if look.is_empty():
+		walk.go_to(at)
+	else:
+		walk.fly_at(at, look[0], look[1])
 
 
 func _build_strip() -> void:
@@ -507,7 +575,8 @@ func _build_strip() -> void:
 	_strip.add_child(lines)
 	_state = Ui.label("", 18, Ui.GOLD)
 	lines.add_child(_state)
-	lines.add_child(Ui.label(KEYS, 15, Color(Palette.MOON, 0.85)))
+	_keys = Ui.label(KEYS, 15, Color(Palette.MOON, 0.85))
+	lines.add_child(_keys)
 	_message = Ui.label("", 40, Palette.MOON, true)
 	_message.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_message.grow_horizontal = Control.GROW_DIRECTION_BOTH

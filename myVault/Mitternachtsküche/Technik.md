@@ -90,7 +90,8 @@ Nach dem Feinschliff gemessen: 98 bis 115 Bilder je Sekunde in fünf Abschnitten
 
 ## Entwicklerseite
 Doppelklick auf `Entwicklerseite starten.cmd`. Nur für uns: Der Ordner `game/dev/` kommt nicht ins fertige Spiel, ein Test prüft das.
-- **Welten:** jeder Abschnitt, Kontrollpunkt und Geheimraum direkt anwählbar. Man geht allein, die zweite Figur läuft mit. Fliegen, Rätsel überspringen, Gefahren aus.
+- **Welten:** jeder Abschnitt, Kontrollpunkt und Geheimraum direkt anwählbar. Man geht allein, die zweite Figur läuft mit. Rätsel überspringen, Gefahren aus.
+- **Freies Fliegen** wie im Kreativmodus von Minecraft: zweimal kurz Leertaste hebt ab und landet. Maus schaut, WASD, Leertaste und Umschalt fliegen, Strg schneller, Mausrad ändert das Tempo. Keine Wände, keine Grenzen. Die Figuren bleiben so lange stehen, beim Landen stehen sie unter dem Blick. Ist dort kein Boden, bleiben sie, wo sie waren. Notizen aus der Luft merken sich auch die Blickrichtung.
 - **Klänge:** jede Fassung, Lautstärke, Tonhöhe, Hall und Helligkeit. Eigene Dateien nach `entwickler/eigene/` legen. Fehlen die Fassungen: `python tools_src/klangwahl.py`.
 - **Notizen:** Urteile und Bilder liegen in `entwickler/ergebnis/`, lesbar in `Bewertung.md`. Klangänderungen gelten nur auf der Entwicklerseite, bis sie eingebaut werden.
 - Sie nutzt eine Kopie des Spielstands, der echte bleibt unberührt.
