@@ -45,14 +45,14 @@ func test_release_resets() -> void:
 	var p: Player = await ready_player()
 	var front := thing(K.WATER, Vector3(2, 0, 0))
 	press(p, JOY_BUTTON_B)
-	await frames(18)
+	await frames(13)
 	press(p, JOY_BUTTON_B, false)
 	await frames(2)
 	press(p, JOY_BUTTON_B)
-	await frames(18)
+	await frames(13)
 	check_eq(front.reaction.state, S.WATER)
 	await frames(12)
-	check_eq(front.reaction.state, S.ICE, "nach 0,4 s am Stück")
+	check_eq(front.reaction.state, S.ICE, "nach 0,3 s am Stück")
 
 
 func test_only_useful_targets() -> void:

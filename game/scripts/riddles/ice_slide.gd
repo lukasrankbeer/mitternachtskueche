@@ -18,6 +18,10 @@ var hole := Vector2i.ZERO
 var at := Vector2i.ZERO
 var block: RiddlePart
 var pushes := 0
+## Wer zuletzt von der falschen Seite geschoben hat. Seine Pfeile hüpfen dann kurz.
+var refused := -1
+var refused_left := 0.0
+var _arrows: Array = [[], []]
 var _goal_at := Vector2i.ZERO
 var _moving := false
 var _model: Node3D
@@ -85,6 +89,7 @@ func _build() -> void:
 			var arrow := Shapes.add(_model, PrismMesh.new(), Shapes.paint(part[2], 0.4, part[3]), Vector3(way.x * 0.98, 0.03 + part[1], way.y * 0.98))
 			(arrow.mesh as PrismMesh).size = Vector3(0.8, 0.5, 0.03) * Vector3(part[0], part[0], 1.0)
 			arrow.basis = Basis(Vector3(-way.y, 0, way.x), Vector3(way.x, 0, way.y), Vector3.UP)
+			_arrows[0 if way.x == 0 else 1].append([arrow, arrow.basis])
 			arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -183,9 +188,12 @@ func _shove(kind: int) -> void:
 			continue
 		var away := block.global_position - p.global_position
 		var part := away.z if kind == 0 else away.x
-		if absf(part) < 0.4:
-			return
 		_spent[kind] = true
+		if absf(part) < 0.4:
+			refused = kind
+			refused_left = 1.0
+			Sfx.play("ablegen", -8.0)
+			return
 		push(Vector2i(0, int(signf(part))) if kind == 0 else Vector2i(int(signf(part)), 0))
 
 
@@ -204,6 +212,10 @@ func _work(delta: float) -> void:
 	for p: Player in _players():
 		if p.input == null or not p.input.held(&"power"):
 			_spent[p.kind] = false
+	if refused_left > 0.0:
+		refused_left -= delta
+		for pair: Array in _arrows[refused]:
+			pair[0].basis = pair[1] * Basis.from_scale(Vector3.ONE * (1.0 + 0.45 * absf(sin(maxf(refused_left, 0.0) * TAU))))
 	if _moving:
 		block.position = block.position.move_toward(spot(_goal_at), SPEED * delta)
 		if block.position.is_equal_approx(spot(_goal_at)):

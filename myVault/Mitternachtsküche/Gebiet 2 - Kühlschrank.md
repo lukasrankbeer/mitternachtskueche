@@ -19,8 +19,8 @@ Weht alle 3,2 s für 1,7 s über ein Stück Weg, der Rand leuchtet vorher auf. E
 
 ## Neue Rätsel
 - **Leuchtdeckel:** 3 × 4 Deckel. Funke dreht immer eine ganze Reihe um, Eiswürfel eine ganze Spalte. Am Ende muss es aussehen wie auf der Tür, zweimal. Jedes Muster braucht beide.
-- **Gleitblock:** Ein Eisblock mit Schlüssel rutscht, bis ihn etwas aufhält. Eiswürfel schiebt quer, Funke längs. Jedes Feld ist neu gewürfelt und geprüft lösbar, mindestens 4 Schübe (Abschnitt 10: 5). Geht es nicht mehr weiter, friert er am Anfang neu.
-- **Gleichschritt:** Beide wärmen und kühlen die Lampe, dann leuchtet auf jeder Seite kurz ein Weg auf. Danach gehen beide ihn im Dunkeln Reihe für Reihe zusammen. Ein falscher Schritt oder Vorauseilen: beide zurück.
+- **Gleitblock:** Ein Eisblock mit Schlüssel rutscht, bis ihn etwas aufhält. Eiswürfel schiebt quer, Funke längs. Jedes Feld ist neu gewürfelt und geprüft lösbar, mindestens 4 Schübe (Abschnitt 10: 5). Schiebt jemand von der falschen Seite, hüpfen seine Pfeile. Geht es nicht mehr weiter, friert er am Anfang neu.
+- **Gleichschritt:** Beide wärmen und kühlen die Lampe, dann leuchtet auf jeder Seite kurz ein Weg auf. Danach gehen beide ihn im Dunkeln Reihe für Reihe zusammen. Ein falscher Schritt oder Vorauseilen: beide zurück. Die falsche Fliese blinkt rot. Beim Vorauseilen blinkt die Reihe, die noch fehlt, und der Partner ruft „Warte!“.
 
 ## Boss: Der Frostbart
 Ein grantiges altes Gefrierfach mit Bart aus Eiszapfen. Er gleitet neben dem Weg mit und wirft Schneebälle, der Schatten zeigt den Landepunkt.

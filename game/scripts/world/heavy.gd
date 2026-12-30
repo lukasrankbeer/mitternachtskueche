@@ -13,6 +13,8 @@ var part := 0.0
 var _pace := 0.0
 var _tilt := Feder.new(2.2, 0.3)
 var _dust := 0.0
+## Bis sie beim nächsten Versuch wieder wackelt.
+var _shrug := 0.0
 var _home := Vector3.ZERO
 
 
@@ -45,6 +47,7 @@ func _physics_process(delta: float) -> void:
 	_rock(delta)
 	if holders.size() < 2 or is_done():
 		_pace = 0.0
+		_answer(delta)
 		return
 	var dir := travel.normalized()
 	if holders.any(func(p: Player) -> bool: return p.wish_direction().dot(dir) < 0.4):
@@ -66,6 +69,18 @@ func _physics_process(delta: float) -> void:
 		Sfx.play("einrasten")
 		_tilt.nudge(dir * 2.4)
 		SharedCamera.shake(self, 0.25)
+
+
+## Drückt jemand vergeblich dagegen, wackelt sie: Sie lässt sich bewegen, nur nicht so.
+func _answer(delta: float) -> void:
+	_shrug -= delta
+	var dir := travel.normalized()
+	if is_done() or _shrug > 0.0 or not get_tree().get_nodes_in_group("players").any(func(p: Player) -> bool:
+			return p.can_act and p.input != null and is_near(p) and p.wish_direction().dot(dir) > 0.4):
+		return
+	_shrug = 0.7
+	_tilt.nudge(dir * 1.2)
+	Sfx.play("landen", -14.0)
 
 
 ## Beim Anschieben kippelt sie leicht gegen die Bewegung und fängt sich wieder. Nur das Aussehen, nicht der Körper.

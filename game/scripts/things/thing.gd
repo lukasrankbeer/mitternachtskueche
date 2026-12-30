@@ -55,6 +55,10 @@ const COLORS := {
 @export var tint := Color.TRANSPARENT
 
 var reaction: Reaction
+## Wie weit eine Kraft schon auf dieses Ding wirkt, 0 bis 1.
+var charge := 0.0
+## Hat das nahende Ende schon geknackt?
+var warned := false
 var _flowed := false
 var _highlighters := 0
 var _body: StaticBody3D
@@ -124,9 +128,28 @@ func _physics_process(delta: float) -> void:
 		_steam.call("stop_root")
 	var blink := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.02)
 	_material.set_shader_parameter("cracks", blink if reaction.warning() else 0.0)
+	if reaction.warning() != warned:
+		warned = not warned
+		if warned:
+			_warn_feet()
 	if _change < 1.0:
 		_change = minf(_change + delta / CHANGE_TIME, 1.0)
 		_material.set_shader_parameter("change", _change)
+
+
+## Wer darauf steht, hört und spürt, dass der Boden gleich nachgibt. Die Risse verdeckt die Figur selbst.
+func _warn_feet() -> void:
+	var title: String = { Reaction.State.ICE: "knacken", Reaction.State.SOLID: "schmelzen", Reaction.State.COOLED: "zischen" }.get(reaction.state, "")
+	if title == "":
+		return
+	var heard := false
+	for p: Player in get_tree().get_nodes_in_group("players"):
+		if touches(p.global_position):
+			heard = true
+			if p.input != null:
+				p.input.rumble(0.25, 0.2)
+	if heard:
+		Sfx.play(title, -9.0)
 
 
 ## Eis schwimmt: Unter Gewicht taucht es ein und kleine Schollen kippen zu der Seite, auf der jemand steht.
@@ -221,6 +244,16 @@ func gap_to(point: Vector3) -> float:
 func set_highlight(on: bool) -> void:
 	_highlighters += 1 if on else -1
 	_rim.visible = highlighted()
+
+
+## Füllt den Zielrahmen, solange jemand die Kraft hält.
+func show_charge(by: Player.Kind, how_far: float) -> void:
+	if is_equal_approx(charge, how_far) or _rim.get_child_count() == 0:
+		return
+	charge = how_far
+	var paint: ShaderMaterial = (_rim.get_child(0) as MeshInstance3D).material_override
+	paint.set_shader_parameter("charge", charge)
+	paint.set_shader_parameter("charge_color", Palette.HEAT if by == Player.Kind.FUNKE else Palette.COLD)
 
 
 func highlighted() -> bool:
@@ -343,6 +376,7 @@ func _raise_players(top: float) -> void:
 func _build_rim(area: Vector3, top: Vector3) -> void:
 	for old in _rim.get_children():
 		old.free()
+	charge = 0.0
 	var sheet := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(area.x, area.z) + Vector2.ONE * RIM_GLOW * 2.0

@@ -7,6 +7,10 @@ const Z := 3.6
 const KINDS := 9
 const COLORS := [Color("ff7f9e"), Color("ffd76a"), Color("7fe0c0"), Color("a7d5f2")]
 
+## So lange fällt das Tuch nach einem Tipp. Nach einem falschen ist vorher noch zu sehen, was anders war.
+const COVER := 0.9
+const REVEAL := 1.9
+
 enum Phase { WAIT, LOOK, HIDE, ASK }
 
 var round_number := 0
@@ -60,6 +64,7 @@ func _build() -> void:
 func _restart() -> void:
 	round_number = 0
 	phase = Phase.WAIT
+	_time = 0.0
 	_cloth.visible = false
 	_deal()
 
@@ -124,8 +129,10 @@ func pick(number: int) -> void:
 		_progress()
 	else:
 		Sfx.play("falsch", -3.0)
+		for i in changed:
+			Sparkle.ring(self, spots[i].global_position + Vector3.UP * 0.1, Palette.MOON, 2.4)
 	phase = Phase.WAIT
-	_time = -0.9
+	_time = -COVER if number in changed else -COVER - REVEAL
 
 
 func _work(delta: float) -> void:
@@ -133,7 +140,9 @@ func _work(delta: float) -> void:
 	var hidden := false
 	match phase:
 		Phase.WAIT:
-			hidden = _time < 0.0
+			hidden = _time < 0.0 and _time >= -COVER
+			for i in changed:
+				_models[i].position.y = absf(sin(_time * 7.0)) * 0.45 if _time < -COVER else 0.0
 			if _time >= 0.0 and _players().any(_is_inside):
 				_deal()
 				_time = 0.0
@@ -155,7 +164,7 @@ func _work(delta: float) -> void:
 		_cloth.position.y = 3.0
 	_cloth.visible = hidden
 	_cloth.position.y = move_toward(_cloth.position.y, 0.0, delta * 14.0)
-	_text.text = {Phase.WAIT: "", Phase.LOOK: "Merken!  %d" % ceili(look_time() - _time), Phase.HIDE: "...", Phase.ASK: "Was ist anders?"}[phase]
+	_text.text = {Phase.WAIT: "Das war anders!" if _time < -COVER else "", Phase.LOOK: "Merken!  %d" % ceili(look_time() - _time), Phase.HIDE: "...", Phase.ASK: "Was ist anders?"}[phase]
 	for i in 3:
 		_lamps[i].emission_energy_multiplier = 1.6 if i < round_number else 0.05
 		_lamps[i].albedo_color = Color("ffd76a") if i < round_number else Color("582f26")

@@ -1,5 +1,5 @@
 extends Level
-## Abschnitt 5: Flucht vor der Hitze.
+## Abschnitt 6: Flucht vor der Hitze.
 
 const START_LINE := -4.0
 const HEAD_START := 11.0

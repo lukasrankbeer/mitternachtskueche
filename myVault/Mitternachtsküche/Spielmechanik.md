@@ -31,7 +31,10 @@ Kommt 10 s lang keine Rettung, steht die hilflose Figur wieder neben der anderen
 ## Beim Bauen festgelegt
 Vorschläge aus dem Testraum, nach dem [[Probespiel]] änderbar:
 - In der Gefahr läuft man mit 25 % Tempo und kann weder springen noch die eigene Kraft nutzen. Sonst käme man allein durch jede Pfütze.
-- Die Kraft wirkt nach 0,4 s Halten, beim Retten nach 1,5 s.
+- Während man hält, füllt sich der Rahmen am Ziel.
+- Gibt Eis, Butter oder eine kühle Platte bald nach, knackt es unter den Füßen und der Controller brummt.
+- Drückt einer allein gegen etwas Schweres, wackelt es nur.
+- Die Kraft wirkt nach 0,3 s Halten, beim Retten nach 1,5 s.
 - Die Kraft trifft zuerst, was vor der Figur liegt, erst dann den Boden unter ihr.
 - Die Figuren schieben sich und gleiten aneinander vorbei, aufeinander klettern können sie nicht.
 - Weiter als 14 Körperhöhen könnt ihr euch nicht trennen, damit beide im Bild bleiben.
@@ -66,7 +69,7 @@ Beide wachsen gemeinsam durch Sternenstaub: Stern 10, Ente 20, Rätsel 30, Absch
 | Stufe | ab | Funke | Eiswürfel | Neu |
 |---|---|---|---|---|
 | 1 | 0 | Fünkchen | Eiswürfel | |
-| 2 | 60 | Flämmchen | Frostling | Langer Arm: Kraft reicht 2,2 statt 1,5 weit, wirkt nach 0,28 s, Retten 0,9 s |
+| 2 | 60 | Flämmchen | Frostling | Langer Arm: Kraft reicht 2,2 statt 1,5 weit, wirkt nach 0,22 s, Retten 0,9 s |
 | 3 | 160 | Glutkind | Reifkind | Schild: fängt alle 10 s einen Treffer ab |
 | 4 | 300 | Feuerkopf | Zapfenritter | Eis und Abgekühltes hält anderthalbmal so lange |
 | 5 | 480 | Lohe | Gletscherherz | Welle: Die Kraft springt auf Gleiches in 5 m Umkreis über |
@@ -82,15 +85,15 @@ Auch ohne einen Stern erreicht man vor dem Boss Stufe 4. Kein Rätsel setzt eine
 | Doppelregler | heiß und kalt gleichzeitig halten | Glas, Herdkante |
 | Topf | Zeiger je 2 s im grünen Feld halten: warm, kalt, dazwischen. Auf der Flucht heizt er von selbst weiter | Butterdose, Herdkante |
 | Schwammwaage | gefroren zählt ein Schwamm seine Punkte, trocken nichts. Ziel 5 | Popcorn |
-| Katzenwache | sie schaut zu dem, der ruft. Wen sie ansieht, der muss stillstehen | Popcorn |
+| Katzenwache | sie schaut zu dem, der ruft. Wen sie ansieht, der muss stillstehen. Ring am Boden weiß: noch Zeit zum Anhalten, gelb: stillstehen, rot: gleich schlägt sie zu | Popcorn |
 | Topfdeckel-Memory | jeder hält einen Deckel offen, fünf Paare. Beim Mäusepaar werden zwei Deckel vertauscht | Glas |
-| Was ist anders? | 5, 6, dann 7 Sachen merken, ein Tuch fällt davor. Danach ist eine neu, zwei sind vertauscht oder eine Farbe ist anders. Beide wählen gemeinsam | Butterdose |
+| Was ist anders? | 5, 6, dann 7 Sachen merken, ein Tuch fällt davor. Danach ist eine neu, zwei sind vertauscht oder eine Farbe ist anders. Beide wählen gemeinsam. Nach einem falschen Tipp hüpft kurz, was anders war | Butterdose |
 
 ## Vorratsschrank
 Ein Fluchtraum. Drei Ecken in beliebiger Reihenfolge, jede liefert ein Teil der Kuckucksuhr. Alles wird bei jedem Neustart neu gewürfelt.
 
 1. **Eislinse:** Eiswürfel friert den Ring zur Linse, Funke ist die Lampe dahinter. Je nach Standort zeigt das Tuch Form, Guss oder Zahl der Streusel. Einer von acht Keksen passt, beide knacken ihn zusammen. Darin steckt der Zeiger.
-2. **Lügende Tassen:** Drei Sätze, nur einer ist wahr. Es gibt immer genau eine Lösung. Darunter sitzt der Kuckuck. Nach dem ersten Fund entwischt er, man muss ihn zweimal hintereinander finden.
+2. **Lügende Tassen:** Drei Sätze, daneben dasselbe als Bild (Vogel: hier, Kreuz: hier nicht, lange Nase: lügt), nur einer ist wahr. Es gibt immer genau eine Lösung. Darunter sitzt der Kuckuck. Nach dem ersten Fund entwischt er, man muss ihn zweimal hintereinander finden.
 3. **Korken im Glas:** Funke hält den Hahn warm, Eiswürfel friert abwechselnd zwei Löcher zu. Oben schwimmt das Pendel.
 4. **Mitternacht:** Die Uhr geht 2 bis 5 Stunden vor. Rufen beide gleichzeitig, ruft der Kuckuck die wahre Stunde. Funke stellt eine Stunde vor, Eiswürfel eine zurück. Bei zwölf Rufen geht die Tür auf.
 

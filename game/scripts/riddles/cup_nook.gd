@@ -20,6 +20,8 @@ var _models: Array[Node3D] = []
 var _bird: Node3D
 var _mouse: Node3D
 var _lines: Array[Label3D] = []
+## Neben jedem Satz dasselbe als Bild.
+var icons: Array[Node3D] = []
 var _busy := 0.0
 var _lamps: Array[StandardMaterial3D] = []
 
@@ -44,11 +46,15 @@ func _build() -> void:
 		Shapes.add(self, Shapes.box(Vector3(4.9, 0.14, 0.2)), Stoff.paint(Color("9c5d4a"), "holz", 0.8), Vector3(0, y, 0.33))
 	sign_text(self, "Nur EIN Zettel ist wahr", Vector3(0, 4.22, 0.4), 0.42, Color("ffd76a"))
 	for i in 3:
-		var y := 3.42 - i * 0.78
+		var y := 3.48 - i * 0.74
 		Shapes.add(self, Shapes.ball(0.22), Shapes.paint(COLORS[i], 0.4, 0.5), Vector3(-1.95, y, 0.36))
-		var line := sign_text(self, "", Vector3(-1.55, y, 0.4), 0.46, Color("f4efff"))
+		var line := sign_text(self, "", Vector3(-1.6, y, 0.4), 0.56, Color("f4efff"))
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_lines.append(line)
+		var icon := Node3D.new()
+		icon.position = Vector3(1.92, y - 0.24, 0.5)
+		add_child(icon)
+		icons.append(icon)
 		var cup := RiddlePart.make(self, Vector3(PLACES[i], 0.02, 3.0), Vector3(1.45, 0.4, 1.6), [H, C], 0.5)
 		together(cup, pick.bind(i))
 		var model := Node3D.new()
@@ -61,7 +67,7 @@ func _build() -> void:
 		cups.append(cup)
 	for i in NEEDED:
 		var lamp := Shapes.paint(Color("ffd76a"), 0.3, 0.05)
-		Shapes.add(self, Shapes.ball(0.12), lamp, Vector3(1.72 + i * 0.36, 1.5, 0.4))
+		Shapes.add(self, Shapes.ball(0.12), lamp, Vector3((i - (NEEDED - 1) / 2.0) * 0.36, 1.52, 0.4))
 		_lamps.append(lamp)
 	_bird = bird_model()
 	add_child(_bird)
@@ -88,10 +94,34 @@ func _restart() -> void:
 	claims = make_claims(hidden, _random)
 	for i in 3:
 		_lines[i].text = sentence(i)
+		_draw(icons[i], claims[i])
 		_models[i].position = Vector3.ZERO
 		_models[i].rotation = Vector3.ZERO
 	_bird.visible = false
 	_mouse.visible = false
+
+
+## Der Satz als Bild: eine Tasse in der Farbe, um die es geht. Vogel: hier. Kreuz: hier nicht. Lange Nase: lügt.
+func _draw(icon: Node3D, claim: Vector2i) -> void:
+	for old in icon.get_children():
+		icon.remove_child(old)
+		old.queue_free()
+	var skin := Shapes.paint(COLORS[claim.y], 0.4, 0.35)
+	Shapes.add(icon, Shapes.tube(0.16, 0.24, 0.44), skin, Vector3(0, 0.22, 0))
+	Shapes.add(icon, Shapes.ring(0.07, 0.12), skin, Vector3(0.25, 0.22, 0)).rotation.x = PI / 2.0
+	match claim.x:
+		Says.UNDER:
+			var bird := bird_model()
+			bird.scale = Vector3.ONE * 0.38
+			bird.position = Vector3(0, 0.38, 0.1)
+			icon.add_child(bird)
+		Says.NOT_UNDER:
+			for turn: float in [-0.8, 0.8]:
+				Shapes.add(icon, Shapes.box(Vector3(0.09, 0.66, 0.04)), Shapes.paint(Color("ff2a3a"), 0.4, 0.9), Vector3(0, 0.24, 0.3)).rotation.z = turn
+		Says.LIES:
+			for side: float in [-1.0, 1.0]:
+				Shapes.add(icon, Shapes.ball(0.045), Shapes.paint(Palette.FACE, 0.3), Vector3(side * 0.08, 0.32, 0.22))
+			Shapes.add(icon, Shapes.tube(0.03, 0.06, 0.42), Shapes.paint(Color("ff5a3a"), 0.4, 0.6), Vector3(-0.2, 0.2, 0.28)).rotation.z = PI / 2.0
 
 
 func _light_up() -> void:
@@ -104,9 +134,9 @@ func sentence(number: int) -> String:
 	var claim := claims[number]
 	match claim.x:
 		Says.UNDER:
-			return "Er ist hier." if claim.y == number else "Er ist bei %s." % NAMES[claim.y]
+			return "Hier!" if claim.y == number else "Bei %s." % NAMES[claim.y]
 		Says.NOT_UNDER:
-			return "Nicht hier." if claim.y == number else "Nicht bei %s." % NAMES[claim.y]
+			return "Nicht hier." if claim.y == number else "Nicht %s." % NAMES[claim.y]
 	return "%s lügt." % NAMES[claim.y]
 
 

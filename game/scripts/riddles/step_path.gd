@@ -9,6 +9,8 @@ const FIRST := 1.9
 const WIDE := 2.05
 const LIGHT := 0.55
 const SETTLE := 0.22
+const WRONG := Color("ff2a4a")
+const MARK_TIME := 1.5
 const DARK := Color("4a7996")
 
 ## Je Seite die richtige Spalte in jeder Reihe. Reihe 0 liegt vorn beim Start.
@@ -17,6 +19,9 @@ var paths: Array = [[], []]
 var done: Array[int] = [0, 0]
 var lamp: RiddlePart
 var showing := -1.0
+## Fliesen, die nach einem Fehler kurz blinken: Vector3i(Seite, Reihe, Spalte).
+var marks := {}
+var _mark_left := 0.0
 var _tiles: Array = [[], []]
 var _stand: Array[float] = [0.0, 0.0]
 var _tile: Array = [Vector2i(-1, -1), Vector2i(-1, -1)]
@@ -76,6 +81,7 @@ func _restart() -> void:
 				path.append(next)
 		paths[side] = path
 	showing = -1.0
+	marks.clear()
 	_begin_again()
 
 
@@ -101,6 +107,11 @@ func _work(delta: float) -> void:
 			Sfx.tune("ton%d" % (int(showing / LIGHT) % 5 + 1), -6.0)
 		if showing >= (ROWS + 1) * LIGHT:
 			showing = -1.0
+		_paint()
+	if _mark_left > 0.0:
+		_mark_left -= delta
+		if _mark_left <= 0.0:
+			marks.clear()
 		_paint()
 	for p: Player in _players():
 		_follow(p, delta)
@@ -130,9 +141,19 @@ func _follow(p: Player, delta: float) -> void:
 		return
 	# Vorauseilen gilt nicht: Der Partner muss die Reihe davor geschafft haben.
 	if tile.y > done[side] or tile.y > done[1 - side]:
+		# Die Reihe, die noch fehlt, blinkt. Fehlt sie dem Partner, ruft er.
+		var late := side if done[side] <= done[1 - side] else 1 - side
+		marks.clear()
+		for column in COLUMNS:
+			marks[Vector3i(late, done[late], column)] = Palette.MOON
+		if late != side:
+			for other: Player in _players():
+				if other != p:
+					other.figure.call_out("Warte!")
 		_fail()
 	elif _stand[side] >= SETTLE:
 		if tile.x != paths[side][tile.y]:
+			marks = {Vector3i(side, tile.y, tile.x): WRONG}
 			_fail()
 			return
 		done[side] += 1
@@ -144,6 +165,7 @@ func _follow(p: Player, delta: float) -> void:
 
 func _fail() -> void:
 	Sfx.play("falsch", -4.0)
+	_mark_left = MARK_TIME
 	for p: Player in _players():
 		if tile_under(p.kind, p.global_position).y >= 0:
 			Efx.burst(self, "verpuffen", p.global_position, 0.5)
@@ -159,5 +181,9 @@ func _paint() -> void:
 				var paint: StandardMaterial3D = _tiles[side][row * COLUMNS + column]
 				var on: bool = column == paths[side][row] and (row < done[side] or showing >= 0.0 and int(showing / LIGHT) == row)
 				paint.albedo_color = color if on else DARK
+				var mark := Vector3i(side, row, column)
+				if not on and mark in marks and fmod(_mark_left, 0.5) > 0.2:
+					on = true
+					paint.albedo_color = marks[mark]
 				paint.emission = paint.albedo_color
 				paint.emission_energy_multiplier = 1.4 if on else 0.2

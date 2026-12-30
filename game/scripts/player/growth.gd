@@ -81,7 +81,7 @@ static func reach() -> float:
 
 
 static func hold_time(together: bool) -> float:
-	return 0.12 if level() >= 6 and together else 0.28 if level() >= 2 else 0.4
+	return 0.12 if level() >= 6 and together else 0.22 if level() >= 2 else 0.3
 
 
 static func rescue_time() -> float:

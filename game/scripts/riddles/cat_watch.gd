@@ -6,12 +6,17 @@ const LOOK_TIME := 3.6
 const GRACE := 0.3
 const TURN_GRACE := 0.7
 const STILL := 0.7
+const LOOK := Color("ffd35a")
+const SOON := Color("a8dcff")
+const CAUGHT := Color("ff3a1a")
 
 var watched: Player
 var _left := 0.0
 var _moving: Dictionary[Player, float] = {}
 var _cat: Cat
 var _spots: Array[SpotLight3D] = []
+## Ring am Boden unter jedem, den sie sieht. Das Licht allein geht auf dem Holz unter.
+var _rings: Array[MeshInstance3D] = []
 
 
 func goal() -> Array:
@@ -47,7 +52,7 @@ func _build() -> void:
 		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in 2:
 		var spot := SpotLight3D.new()
-		spot.light_color = Color("ffd35a")
+		spot.light_color = LOOK
 		spot.light_energy = 14.0
 		spot.spot_range = 30.0
 		spot.spot_angle = 5.5
@@ -55,6 +60,11 @@ func _build() -> void:
 		spot.visible = false
 		add_child(spot)
 		_spots.append(spot)
+		var ring := Shapes.add(self, Shapes.ring(0.78, 0.92), Shapes.paint(LOOK, 0.4, 1.6), Vector3.ZERO)
+		ring.scale.y = 0.15
+		ring.visible = false
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_rings.append(ring)
 
 
 func _restart() -> void:
@@ -92,8 +102,17 @@ func _work(delta: float) -> void:
 	for p: Player in _players():
 		var spot := _spots[p.kind]
 		spot.visible = is_seen(p) and p.global_position.z - global_position.z < length + 1.0 and not p.fallen
+		var ring := _rings[p.kind]
+		ring.visible = spot.visible and p in inside and p.is_on_floor()
 		if spot.visible:
 			spot.look_at(p.global_position + Vector3.UP * 0.4)
+			# Weißblau: noch Zeit zum Anhalten. Gelb: stillstehen. Rot: gleich schlägt sie zu.
+			var seen: float = _moving.get(p, 0.0)
+			spot.light_color = SOON if seen < 0.0 else LOOK.lerp(CAUGHT, clampf(seen / GRACE, 0.0, 1.0))
+			ring.global_position = p.global_position + Vector3.UP * 0.03
+			var paint: StandardMaterial3D = ring.material_override
+			paint.albedo_color = spot.light_color
+			paint.emission = spot.light_color
 		var moves := p.velocity.length() > STILL and not p.is_gliding()
 		if not p in inside or not is_seen(p) or not moves:
 			var before: float = _moving.get(p, 0.0)
@@ -127,8 +146,9 @@ func _swat(p: Player) -> void:
 
 
 func _after(_delta: float) -> void:
-	for spot in _spots:
-		spot.visible = false
+	for i in 2:
+		_spots[i].visible = false
+		_rings[i].visible = false
 	_cat.guard = false
 	_cat.target = null
 

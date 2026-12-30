@@ -7,7 +7,7 @@ const WALL_HEIGHT := 6.2
 const CALL_TIME := 1.6
 const BEAT := 0.55
 const FLIGHT := 1.5
-const NAMES := ["Der Zeiger", "Der Kuckuck", "Das Pendel"]
+const NAMES := ["Zeiger", "Kuckuck", "Pendel"]
 
 var lens: LensNook
 var cups: CupNook
@@ -303,6 +303,8 @@ func tip(p: Player) -> String:
 	near.sort_custom(func(a: Nook, b: Nook) -> bool: return a.distance(p) < b.distance(p))
 	if not near.is_empty():
 		return near[0].tip(p)
-	var missing := nooks.filter(func(n: Nook) -> bool: return not n.solved).size()
-	return "Eingesperrt! Der Kuckucksuhr %s. Schaut euch um." % ("fehlt noch ein Teil" if missing == 1 else "fehlen noch %d Teile" % missing) if missing > 0 \
-		else "Da fliegt das letzte Teil in die Uhr!"
+	var missing := range(3).filter(func(i: int) -> bool: return not nooks[i].solved).map(func(i: int) -> String: return NAMES[i])
+	if missing.is_empty():
+		return "Da fliegt das letzte Teil in die Uhr!"
+	var list := " und ".join(missing) if missing.size() < 3 else "%s, %s und %s" % missing
+	return "Eingesperrt! Der Kuckucksuhr %s noch: %s. Schaut euch um." % ["fehlt" if missing.size() == 1 else "fehlen", list]

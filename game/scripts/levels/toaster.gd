@@ -17,6 +17,10 @@ var shots := 1
 var active := false
 var mood := Mood.ANGRY
 var _wait := 0.0
+## Wartet weiche Butter, kommt der nächste Schuss gleich. Einmal je Fleck.
+var _hurried := false
+## Schießt er nur einmal, sind beide abwechselnd dran.
+var _turn := 0
 var _hop: Tween
 var _model: Node3D
 var _slit_glow: StandardMaterial3D
@@ -37,6 +41,10 @@ func _physics_process(delta: float) -> void:
 	if mood == Mood.SLEEPING or not active:
 		return
 	_wait += delta
+	var wanted := slots.any(func(s: ToastSlot) -> bool: return s.wants_toast())
+	if wanted and not _hurried and mood == Mood.ANGRY:
+		_wait = maxf(_wait, interval - WARN_TIME - 0.7)
+	_hurried = wanted
 	if mood == Mood.ANGRY and _wait >= interval - WARN_TIME:
 		mood = Mood.WARNING
 		Sfx.play("toaster_warnt")
@@ -97,23 +105,32 @@ func fall_asleep() -> void:
 	Sfx.play("toaster_schlaeft")
 
 
-## Zielt zuerst auf geschmolzene Butter, sonst auf die Figuren.
 func _fire() -> void:
 	Sfx.play("toaster_schiesst")
 	Efx.burst(self, "toastschuss", global_position + Vector3.UP * 5.2, 1.3)
+	for goal in targets():
+		var toast := Toast.new()
+		toast.slots = slots
+		toast.position = goal
+		get_parent().add_child(toast)
+
+
+## Zielt zuerst auf geschmolzene Butter, sonst auf die Figuren.
+func targets() -> Array[Vector3]:
 	var goals: Array[Vector3] = []
 	for slot in slots:
 		if slot.wants_toast():
 			goals.append(slot.global_position)
 			break
-	for p: Player in get_tree().get_nodes_in_group("players"):
+	if goals.size() >= shots:
+		return goals
+	var people := get_tree().get_nodes_in_group("players")
+	_turn += 1
+	for i in people.size():
+		var p: Player = people[(i + _turn) % people.size()]
 		if goals.size() < shots and p.can_act:
 			goals.append(_ground_below(p.global_position))
-	for goal in goals:
-		var toast := Toast.new()
-		toast.slots = slots
-		toast.position = goal
-		get_parent().add_child(toast)
+	return goals
 
 
 func _ground_below(point: Vector3) -> Vector3:

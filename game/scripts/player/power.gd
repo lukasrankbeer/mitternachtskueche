@@ -4,6 +4,8 @@ extends Node3D
 
 var target: Thing
 var hold_time := 0.0
+## Nur der erste Schlag je Tastendruck zeigt, wie weit er ist. Beim Dauerhalten würde es flackern.
+var _struck := false
 
 @onready var player: Player = get_parent()
 
@@ -15,11 +17,19 @@ func _physics_process(delta: float) -> void:
 		_aim_at(found)
 	if target == null or not player.input.held(&"power"):
 		hold_time = 0.0
+		if player.input == null or not player.input.held(&"power"):
+			_struck = false
+		if target != null:
+			target.show_charge(player.kind, 0.0)
 		return
 	hold_time += delta
 	if hold_time >= needed_time():
 		hold_time = 0.0
+		_struck = true
+		target.show_charge(player.kind, 0.0)
 		_strike(target)
+	elif not _struck:
+		target.show_charge(player.kind, hold_time / needed_time())
 
 
 func _exit_tree() -> void:
@@ -59,6 +69,7 @@ func is_active() -> bool:
 
 func _aim_at(next: Thing) -> void:
 	if is_instance_valid(target):
+		target.show_charge(player.kind, 0.0)
 		target.set_highlight(false)
 	target = next
 	hold_time = 0.0

@@ -28,7 +28,7 @@ Jeder Abschnitt beginnt mit einem Kontrollpunkt und hat weitere vor jedem neuen 
 ## Boss: Der Toaster
 Er trägt die Bossfarbe (`#C9506B`), ist so groß wie ein Haus und schlecht gelaunt. Vor jedem Angriff kündigt er sich an: Der Hebel ruckt, die Schlitze glühen.
 
-1. **Toasthagel:** Er schießt Toastscheiben, Schatten zeigen den Landepunkt. Funke schmilzt Butter, die Scheiben bleiben darin stecken, Eiswürfel macht sie fest. Drei feste Scheiben bilden die Treppe zu seinem Hebel. Beide ziehen ihn herunter.
+1. **Toasthagel:** Er schießt Toastscheiben, abwechselnd auf Funke und Eiswürfel. Ist Butter weich, kommt der nächste Schuss bald dorthin. Schatten zeigen den Landepunkt. Funke schmilzt Butter, die Scheiben bleiben darin stecken, Eiswürfel macht sie fest. Drei feste Scheiben bilden die Treppe zu seinem Hebel. Beide ziehen ihn herunter.
 2. **Heißlaufen:** Er lässt den Boden aufglühen. Funke saugt einen Weg frei, damit Eiswürfel zum Glas des Temperaturreglers kommt. Heiß und kalt nacheinander sprengen es.
 3. **Stecker raus:** Er hüpft wütend herum und schüttet Wasser und Mais aus. Eiswürfel friert das Wasser zu, Funke lässt den Mais ploppen, beide fliegen zur Steckdose und ziehen gemeinsam den Stecker.
 
