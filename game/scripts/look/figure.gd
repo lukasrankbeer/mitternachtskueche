@@ -123,6 +123,17 @@ func call_out(text := "Hier!") -> void:
 	_call_left = CALL_TIME
 	_clap = 1.0 if text == "Juhu!" else 0.0
 	_call.visible = true
+	_call.modulate = Palette.HEAT.lightened(0.4) if player.kind == Player.Kind.FUNKE else Palette.COLD
+	_call.font_size = 96
+	_call.outline_size = 28
+
+
+## Eine Warnung an den anderen: weiß mit breitem dunklem Rand, lesbar auf jedem Boden.
+func warn(text: String) -> void:
+	call_out(text)
+	_call.modulate = Color.WHITE
+	_call.font_size = 128
+	_call.outline_size = 56
 
 
 func _build_call() -> void:

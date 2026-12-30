@@ -94,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		_grab_or_drop()
 	if input != null and input.take_pressed(&"call"):
 		figure.call_out()
-		Sfx.play("ruf_funke" if kind == Kind.FUNKE else "ruf_eis")
+		Sfx.play("ruf_funke" if kind == Kind.FUNKE else "ruf_eis", -4.0)
 		get_tree().call_group("ears", "hear", self)
 	if _pull_time >= 0.0:
 		_continue_pull_up(delta)

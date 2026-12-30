@@ -115,7 +115,7 @@ func _show() -> void:
 			_figures[kind].launch(0.8)
 			Sfx.play("ruf_funke" if kind == 0 else "ruf_eis", -4.0)
 		_taken[kind] = input
-	_hint.text = "Springen drücken: Los geht's!     Links / rechts: Figuren tauschen" if joined.size() == 2 \
+	_hint.text = "Springen drücken: Los geht's!     Links / rechts: Figuren tauschen\nAndere Tasten? Hauptmenü, Einstellungen" if joined.size() == 2 \
 		else "Springen drücken, um mitzumachen\nPerson 1: %s     Person 2:  %s      Controller: %s" % [
 			PlayerInput.key_label(PlayerInput.key_for(1, &"jump")), PlayerInput.key_label(PlayerInput.key_for(2, &"jump")),
 			PlayerInput.button_label(PlayerInput.button_for(&"jump"))]

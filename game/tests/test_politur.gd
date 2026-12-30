@@ -204,3 +204,27 @@ func test_pause_settings_fit_on_full_hd() -> void:
 	var needed: float = room.pause_menu._options.get_combined_minimum_size().y
 	check(needed <= 1060.0, "braucht %d von 1080" % needed)
 	room.pause_menu.choose(&"resume")
+
+
+## Wer die Tasten kennt, sieht nur noch den Hinweis. Wer ratlos stehen bleibt, sieht sie wieder.
+func test_keys_hide_after_learning() -> void:
+	var room := await open_room("popcorn", 0)
+	var bar: TipBar = room.find_children("*", "TipBar", true, false)[0]
+	var p := room.session.players[0]
+	await frames(40)
+	check(p.is_on_floor(), "steht")
+	check(bar._tops[0].visible, "am Anfang da")
+	bar._walked[0] = TipBar.WALKED
+	bar._still[0] = 0.0
+	bar._show_keys(p, 0.0)
+	check(not bar._tops[0].visible, "nach dem Laufen weg")
+	bar._still[0] = TipBar.IDLE
+	bar._show_keys(p, 0.0)
+	check(bar._tops[0].visible, "nach langem Stehen wieder da")
+	room.queue_free()
+	room = await open_room("zuckerdose", 0)
+	bar = room.find_children("*", "TipBar", true, false)[0]
+	bar._walked[0] = 99.0
+	bar._show_keys(room.session.players[0], 0.0)
+	check(bar._tops[0].visible, "im ersten Abschnitt immer da")
+	room.queue_free()

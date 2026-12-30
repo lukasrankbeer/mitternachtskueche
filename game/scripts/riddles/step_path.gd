@@ -10,6 +10,8 @@ const WIDE := 2.05
 const LIGHT := 0.55
 const SETTLE := 0.22
 const WRONG := Color("ff2a4a")
+## Diese Reihe fehlt noch. Dunkles Orange, damit die helle Schrift darüber lesbar bleibt.
+const MISSING := Color("b8480a")
 const MARK_TIME := 1.5
 const DARK := Color("4a7996")
 
@@ -156,11 +158,11 @@ func _follow(p: Player, delta: float) -> void:
 		var late := side if done[side] <= done[1 - side] else 1 - side
 		marks.clear()
 		for column in COLUMNS:
-			marks[Vector3i(late, done[late], column)] = Palette.MOON
+			marks[Vector3i(late, done[late], column)] = MISSING
 		if late != side:
 			for other: Player in _players():
 				if other != p:
-					other.figure.call_out("Warte!")
+					other.figure.warn("Warte!")
 		_fail()
 	elif _stand[side] >= SETTLE:
 		if tile.x != paths[side][tile.y]:

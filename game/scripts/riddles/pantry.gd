@@ -94,7 +94,7 @@ func _build() -> void:
 	door.add_child(front)
 	for y: float in [-1.25, 1.25]:
 		Shapes.add(front, Shapes.box(Vector3(3.9, 0.16, 0.1)), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.6, 0.6), Vector3(0, y, 0.03))
-	sign_text(front, "Um Mitternacht\ngeh ich auf.\nZeiger irren,\nder Kuckuck nie.", Vector3(0, -0.36, 0.08), 0.31, Color("ffe9b0"))
+	sign_text(front, "Um Mitternacht\ngeh ich auf.\nZeiger irren,\nder Kuckuck nie.", Vector3(0, -0.02, 0.08), 0.27, Color("ffe9b0"))
 	# Klappe hinter euch: niedrig, damit sie nichts verdeckt.
 	_flap = Block.make(Vector3(14, 0.9, 0.4), Vector3(0, 0.9, length))
 	_flap.color = Color(0.55, 0.36, 0.42)

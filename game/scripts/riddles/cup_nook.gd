@@ -4,6 +4,8 @@ extends Nook
 
 const NAMES := ["Grün", "Rosa", "Gelb"]
 const COLORS := [Color("6fd08c"), Color("ff8fb8"), Color("ffd35a")]
+## Zur Farbe gehört ein Zeichen, dann geht es auch mit Farbsehschwäche: Kreis, Stern, Herz.
+const SIGN := Color("3a1a14")
 const PLACES := [-1.65, 0.0, 1.65]
 ## Arten von Sätzen: Er ist unter wem. Er ist nicht unter wem. Wer lügt.
 enum Says { UNDER, NOT_UNDER, LIES }
@@ -47,7 +49,8 @@ func _build() -> void:
 	sign_text(self, "Nur EIN Zettel ist wahr", Vector3(0, 4.22, 0.4), 0.42, Color("ffd76a"))
 	for i in 3:
 		var y := 3.48 - i * 0.74
-		Shapes.add(self, Shapes.ball(0.22), Shapes.paint(COLORS[i], 0.4, 0.5), Vector3(-1.95, y, 0.36))
+		Shapes.add(self, Shapes.ball(0.27), Shapes.paint(COLORS[i], 0.4, 0.3), Vector3(-1.98, y, 0.36)).scale.z = 0.4
+		_mark(self, i, 0.19, Vector3(-1.98, y, 0.48))
 		var line := sign_text(self, "", Vector3(-1.6, y, 0.4), 0.56, Color("f4efff"))
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_lines.append(line)
@@ -63,6 +66,7 @@ func _build() -> void:
 		Shapes.add(model, Shapes.tube(0.42, 0.6, 1.05), skin, Vector3(0, 0.53, 0))
 		Shapes.add(model, Shapes.tube(0.3, 0.3, 0.06), skin, Vector3(0, 1.08, 0))
 		Shapes.add(model, Shapes.ring(0.18, 0.3), skin, Vector3(0.6, 0.55, 0)).rotation.x = PI / 2.0
+		_mark(model, i, 0.3, Vector3(0, 0.56, 0.52))
 		_models.append(model)
 		cups.append(cup)
 	for i in NEEDED:
@@ -73,6 +77,21 @@ func _build() -> void:
 	add_child(_bird)
 	_mouse = LidMemory.mouse_model()
 	add_child(_mouse)
+
+
+static func _mark(parent: Node3D, number: int, size: float, at: Vector3) -> void:
+	var outline := PackedVector2Array()
+	match number:
+		0:
+			for i in 24:
+				outline.append(Vector2.UP.rotated(i * TAU / 24.0) * size * 0.82)
+		1:
+			outline = Shapes.star(size * 1.1)
+		2:
+			outline = Shapes.heart(size * 0.95)
+	var drawn := Shapes.add(parent, Shapes.slab(outline, 0.07), Shapes.paint(SIGN, 0.6), at)
+	drawn.rotation.x = PI / 2.0
+	drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 static func bird_model() -> Node3D:
@@ -109,6 +128,8 @@ func _draw(icon: Node3D, claim: Vector2i) -> void:
 	var skin := Shapes.paint(COLORS[claim.y], 0.4, 0.35)
 	Shapes.add(icon, Shapes.tube(0.16, 0.24, 0.44), skin, Vector3(0, 0.22, 0))
 	Shapes.add(icon, Shapes.ring(0.07, 0.12), skin, Vector3(0.25, 0.22, 0)).rotation.x = PI / 2.0
+	if claim.x == Says.UNDER:
+		_mark(icon, claim.y, 0.13, Vector3(0, 0.2, 0.21))
 	match claim.x:
 		Says.UNDER:
 			var bird := bird_model()

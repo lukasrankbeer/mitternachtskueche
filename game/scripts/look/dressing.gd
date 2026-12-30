@@ -15,7 +15,11 @@ const FROST := [
 	["mehl", Color(0.7, 0.88, 1.0, 0.32), 3.0], ["spritzer", Color(0.75, 0.92, 1.0, 0.4), 1.8],
 ]
 
+## So weit neben der Mitte liegt der Laufweg. Dort liegt nur halb so viel, und Flecken sind blasser.
+const LANE := 3.2
+
 var crumbs: Crumbs
+var _strewn := 0
 var _random := RandomNumberGenerator.new()
 var _room: Level
 var _floors: Array[Block] = []
@@ -95,6 +99,8 @@ func _dirty(block: Block) -> void:
 		decal.size = Vector3(wide, 0.5, wide)
 		decal.texture_albedo = Stoff.mask(stain[0])
 		decal.modulate = stain[1]
+		if absf(at.x) < LANE:
+			decal.modulate.a *= 0.65
 		decal.cull_mask = 1
 		decal.position = at
 		decal.rotation.y = _random.randf() * TAU
@@ -104,7 +110,11 @@ func _dirty(block: Block) -> void:
 	for i in int(area / 16.0):
 		var at := block.position + Vector3(_random.randf_range(-0.45, 0.45) * block.size.x, 0, _random.randf_range(-0.4, 0.4) * block.size.z)
 		if _is_free(at, 0.5) and not (_room.cold and _in_riddle(at)):
-			crumbs.add(at, [0, 1, 2, 0, 1, 2, 3, 4][_random.randi() % 8])
+			# Erst würfeln, dann weglassen: Alles andere im Abschnitt bleibt, wo es war.
+			var kind: int = [0, 1, 2, 0, 1, 2, 3, 4][_random.randi() % 8]
+			_strewn += 1
+			if not _in_riddle(at) and (absf(at.x) > LANE or _strewn % 2 == 0):
+				crumbs.add(at, kind)
 
 
 ## Schmückt die Wand links: Kräutertöpfe oben, Kellen und Tücher davor, Spinnweben.
