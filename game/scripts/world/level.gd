@@ -29,6 +29,8 @@ var play_time := 0.0
 var _timed := true
 var _helping := false
 var _done_age := -1.0
+## Der nächste Abschnitt lädt schon. Während die Blende schließt, zählt hier nichts mehr.
+var _left := false
 var stars: Array[Node] = []
 var _star_count: StarCount
 var _growth_bar: GrowthBar
@@ -100,7 +102,7 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if get_tree().paused:
+	if _left or get_tree().paused:
 		return
 	if not is_done():
 		play_time += delta
@@ -262,9 +264,11 @@ func _save_point() -> void:
 
 
 func _leave() -> void:
-	_done_age = -1.0
 	if _is_current():
+		_left = true
 		Game.level_done()
+	else:
+		_done_age = -1.0
 
 
 func _both_stand_past(z: float) -> bool:

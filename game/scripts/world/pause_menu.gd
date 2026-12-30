@@ -62,7 +62,9 @@ func show_options() -> void:
 	Sfx.play("klick")
 	_list.hide()
 	_options = MenuPage.new()
-	_options.add_theme_constant_override("separation", 10)
+	# Alles auf einer Seite: enger, damit auch bei Full HD der letzte Knopf im Bild bleibt.
+	_options.heading = 50
+	_options.add_theme_constant_override("separation", 3)
 	_center.add_child(_options)
 	Options.add_sound(_options)
 	Options.add_picture(_options, func() -> void: Mood.switch_all(get_tree()))

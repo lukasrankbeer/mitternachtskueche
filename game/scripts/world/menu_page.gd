@@ -5,6 +5,8 @@ extends VBoxContainer
 const EXTRA_KEYS := { KEY_W: &"ui_up", KEY_S: &"ui_down", KEY_A: &"ui_left", KEY_D: &"ui_right", KEY_SLASH: &"ui_accept" }
 
 
+## Größe der Überschriften zwischen den Knöpfen.
+var heading := 60
 ## Hier landen neue Knöpfe, solange ein Raster offen ist.
 var _grid: GridContainer
 

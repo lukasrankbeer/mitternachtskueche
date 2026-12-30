@@ -44,7 +44,7 @@ static func _set_fullscreen(on: bool) -> void:
 
 
 static func add_sound(page: MenuPage) -> void:
-	page.add_text("Ton", 60)
+	page.add_text("Ton", page.heading)
 	for bus: String in ["Musik", "Geräusche"]:
 		page.add_slider(bus, Settings.volume(bus), func(amount: float) -> void:
 			Settings.set_volume(bus, amount)
@@ -52,7 +52,7 @@ static func add_sound(page: MenuPage) -> void:
 
 
 static func add_picture(page: MenuPage, on_graphics: Callable) -> void:
-	page.add_text("Bild", 60)
+	page.add_text("Bild", page.heading)
 	page.add_choice("Grafik", ["schnell", "schön"], int(Mood.is_rich()), func(_number: int) -> void: on_graphics.call())
 	page.add_choice("Vollbild", ON_OFF, int(is_fullscreen()), func(number: int) -> void:
 		Settings.store("anzeige", "vollbild", number == 1)
@@ -64,7 +64,7 @@ static func add_picture(page: MenuPage, on_graphics: Callable) -> void:
 
 
 static func add_help(page: MenuPage) -> void:
-	page.add_text("Spielhilfen", 60)
+	page.add_text("Spielhilfen", page.heading)
 	page.add_choice("Lösungshinweise", HELP_NAMES, Settings.value("hilfe", "hinweise", 1), func(number: int) -> void:
 		Settings.store("hilfe", "hinweise", number))
 	page.add_choice("Schrift der Hinweise", Ui.TEXT_NAMES, Settings.value("anzeige", "schrift", 0), func(number: int) -> void:

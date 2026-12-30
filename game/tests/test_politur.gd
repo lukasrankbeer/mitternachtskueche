@@ -163,3 +163,44 @@ func test_big_tips_fit() -> void:
 		if card.get_parent() is TipBar:
 			check(get_viewport().get_visible_rect().encloses(card.get_global_rect()), "%s" % card.get_global_rect())
 	room.queue_free()
+
+
+## Während die Blende schließt, läuft der alte Abschnitt noch. Er darf nicht noch einmal zählen.
+func test_leaving_does_not_count_for_the_next_level() -> void:
+	Settings.use_file("user://test_politur.cfg")
+	Lobby.reset()
+	Lobby.join(PlayerInput.joypad(0))
+	Lobby.join(PlayerInput.joypad(1))
+	Game.current = 0
+	Game.start()
+	await frames(8)
+	var room := get_tree().current_scene as Level
+	for i in 2:
+		room.session.players[i].place(room._goal.global_position + Vector3(i * 1.6 - 0.8, 0.1, 0.4))
+	for i in 60:
+		await frames(1)
+		if room.is_done():
+			break
+	check(room.is_done(), "am Ziel")
+	check(Game.best_time(0) > 0.0, "die Zeit zählt hier")
+	check(room._is_solved(), "beide stehen noch am Ziel")
+	room._leave()
+	for i in 5:
+		room._physics_process(1.0 / 60.0)
+	check_eq(Game.current, 1, "es geht genau einen Abschnitt weiter")
+	check_eq(Game.best_time(1), 0.0, "keine Zeit für den nächsten")
+	check_eq(Settings.value("wachstum", "%s_abschnitt" % Game.LEVELS[1], 0), 0, "kein Sternenstaub für den nächsten")
+	await frames(8)
+
+
+## Bei Full HD ist weniger Höhe da als auf einem 16:10-Bildschirm.
+func test_pause_settings_fit_on_full_hd() -> void:
+	Settings.use_file("user://test_politur.cfg")
+	var room := await open_room("zuckerdose", -5)
+	room.pause_menu.open("Stufe 1:  Fünkchen und Eiswürfel")
+	room.pause_menu.show_options()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var needed: float = room.pause_menu._options.get_combined_minimum_size().y
+	check(needed <= 1060.0, "braucht %d von 1080" % needed)
+	room.pause_menu.choose(&"resume")
