@@ -123,11 +123,16 @@ Mat leinen(vec2 uv) { // Gewebe: Fäden über und unter
 	float faden = oben > 0.5 ? cos(f.x * 3.1416) * (0.7 + 0.3 * cos(f.y * 3.1416)) : cos(f.y * 3.1416) * (0.7 + 0.3 * cos(f.x * 3.1416)); float dick = h1(vec2(oben > 0.5 ? id.x : id.y, 7.0 + oben));
 	Mat m; m.ton = vec3((0.62 + faden * 0.35) * (0.88 + dick * 0.16) + (w - 0.5) * 0.2); m.hoch = faden * 0.8; m.rau = 0.9; return m;
 }
+Mat fell(vec2 uv) { // Getigertes Fell: feine Haare in Strähnen, darüber dunkle, ausgefranste Streifen. Höhe: Haarlänge
+	vec2 v = uv + vec2(0.0, (fbm(uv, vec2(6), 4) - 0.5) * 0.10); float haar = fbm(v + vec2((fbm(uv, vec2(5, 9), 3) - 0.5) * 0.05, 0.0), vec2(110, 9), 3); float straehne = fbm(uv, vec2(26, 5), 3);
+	float s = sin((v.y * 4.0 + (haar - 0.5) * 0.16 + (fbm(uv + 0.3, vec2(3), 3) - 0.5) * 0.7) * 6.2832); float streif = smoothstep(0.25, 0.75, s) * smoothstep(0.32, 0.5, fbm(uv + 0.6, vec2(5, 4), 3));
+	Mat m; m.ton = mix(vec3(1.0, 0.94, 0.86), vec3(0.34, 0.27, 0.25), streif) * (0.62 + haar * 0.5 + (straehne - 0.5) * 0.35); m.hoch = clamp(haar * 0.75 + straehne * 0.4, 0.0, 1.0); m.rau = 0.88; return m;
+}
 Mat mat(vec2 uv) {
 	switch (art) {
 		case 0: return holz(uv); case 1: return fliese(uv); case 2: return zucker(uv); case 3: return keramik(uv); case 4: return metall(uv); case 5: return toast(uv);
 		case 6: return stein(uv); case 7: return papier(uv); case 8: return kaese(uv); case 9: return butter(uv); case 10: return wellen(uv);
-		case 12: return glut(uv); case 13: return reif(uv); case 14: return kohle(uv); case 15: return leinen(uv);
+		case 12: return glut(uv); case 13: return reif(uv); case 14: return kohle(uv); case 15: return leinen(uv); case 16: return fell(uv);
 	}
 	return eis(uv);
 }

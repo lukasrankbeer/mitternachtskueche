@@ -6,7 +6,7 @@ extends SceneTree
 const OBERFLAECHEN := {
 	"holz": 9.0, "fliese": 12.0, "zucker": 7.0, "keramik": 8.0, "metall": 5.0, "toast": 9.0,
 	"stein": 6.0, "papier": 7.0, "kaese": 16.0, "butter": 14.0, "wellen": 26.0, "eis": 8.0,
-	"glut": 14.0, "reif": 9.0, "kohle": 10.0, "leinen": 7.0,
+	"glut": 14.0, "reif": 9.0, "kohle": 10.0, "leinen": 7.0, "fell": 8.0,
 }
 const MASKEN := ["kaffeerand", "spritzer", "kruemel", "mehl", "risse", "wolke", "glitzer", "punkt", "blatt", "spitze",
 	"fensterlicht", "spinnennetz", "ring", "tapser", "rauschen", "flocke", "flammen", "zapfen"]

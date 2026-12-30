@@ -22,6 +22,11 @@ const LOOK_AHEAD := 0.2
 ## Zusätzlicher Abstand, wenn am Rand etwas Großes steht.
 @export var extra_distance := 0.0
 
+## Im Geheimraum steht das Bild still und zeigt die ganze Stube.
+const STAGE_DISTANCE := 14.5
+
+## Mitte des Geheimraums, in dem beide gerade sind.
+var stage := Vector3.INF
 var players: Array[Player] = []
 var focus := Vector3.ZERO
 var _distance := NEAR_DISTANCE
@@ -90,6 +95,8 @@ func snap() -> void:
 
 ## Wohin die Kamera schaut und von wie weit weg. In einem Rätselraum gehören Tür und Anzeige mit ins Bild.
 func _frame() -> Dictionary:
+	if stage.is_finite():
+		return {"at": stage + Vector3(0, 2.0, 0.0), "distance": STAGE_DISTANCE - extra_distance}
 	var shown := Riddle.points_to_show(self)
 	if shown.is_empty():
 		return {"at": _middle(), "distance": distance_for(_gap()), "free": true}

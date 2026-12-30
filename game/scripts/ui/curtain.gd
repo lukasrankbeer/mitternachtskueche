@@ -16,6 +16,9 @@ const SAYINGS: Array[String] = [
 	"Die Katze tut nichts. Meistens.",
 	"Der Dampf trägt nur Eiswürfel. Funke wird davon nass.",
 	"Sternenzucker macht euch stärker, nicht dicker.",
+	"Nicht jede Tasse ist nur eine Tasse.",
+	"Die Riesen verlieren ständig Knöpfe.",
+	"Manche Rohre sind verstopft. Manche nicht.",
 	"In diesem Haushalt putzt seit März niemand.",
 ]
 
@@ -95,6 +98,33 @@ static func change(path: String, small := "", big := "") -> void:
 		tree.change_scene_to_file.call_deferred(path)
 	elif not busy:
 		_node._change(path, small, big)
+
+
+## Schließt sich kurz, tut im Dunkeln etwas und öffnet sich wieder. Für Wege innerhalb eines Abschnitts.
+static func dip(action: Callable) -> void:
+	if not is_instance_valid(_node) or not _node.is_inside_tree() or DisplayServer.get_name() == "headless":
+		action.call()
+	elif not busy:
+		_node._dip(action)
+
+
+func _dip(action: Callable) -> void:
+	busy = true
+	_words.modulate.a = 0.0
+	_sheet.visible = true
+	_paint.set_shader_parameter("middle", _middle_of_figures())
+	Sfx.play("wusch", -8.0)
+	await _move(1.0, 0.0, CLOSE_TIME)
+	# Während der Blende kann der Abschnitt verlassen worden sein.
+	if action.is_valid():
+		action.call()
+	for i in 12:
+		await get_tree().process_frame
+	_paint.set_shader_parameter("middle", _middle_of_figures())
+	busy = false
+	await _move(0.0, 1.0, OPEN_TIME)
+	if not busy:
+		_sheet.visible = false
 
 
 func _change(path: String, small: String, big: String) -> void:

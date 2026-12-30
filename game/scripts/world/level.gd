@@ -68,6 +68,7 @@ func _ready() -> void:
 	_make_pretty()
 	_lay_out_stars()
 	_set_up_duck()
+	_set_up_buttons()
 	_set_up_growth()
 	add_to_group("ears")
 	_timed = not _is_current() or Game.start_point == 0
@@ -316,13 +317,7 @@ func _on_star(number: int) -> void:
 		var before := Growth.level()
 		Game.store_star(Game.current, number)
 		_grow(before)
-		var hat := Hats.earned(Game.all_stars())
-		if hat != Hats.Kind.NONE:
-			Hats.wear(hat)
-			Sfx.play("geschafft")
-			for p in session.players:
-				p.figure.call_out("Neuer Hut!")
-				Efx.burst(p, "konfetti", p.global_position)
+		_new_hat(Hats.earned(Game.all_stars()))
 
 
 func _set_up_growth() -> void:
@@ -376,6 +371,42 @@ func _set_up_duck() -> void:
 			earn("ente", Growth.DUCK)
 		var words := "Quak!  Ente %d von %d" % [maxi(Game.all_ducks(), 1), Game.LEVELS.size()]
 		_star_count.shout(words))
+
+
+## Goldknöpfe und Geheimräume. Wie viele es gibt, verrät erst die Abschnittswahl.
+func _set_up_buttons() -> void:
+	var number := 0
+	for button: GoldButton in find_children("*", "GoldButton", true, false):
+		if _is_current() and Game.has_button(Game.current, number):
+			button.hide_away()
+		button.collected.connect(_on_button.bind(number))
+		number += 1
+
+
+func _on_button(number: int) -> void:
+	if not _is_current():
+		return
+	Game.store_button(Game.current, number)
+	earn("knopf%d" % number, Growth.BUTTON)
+	var many := Game.all_buttons()
+	if _star_count != null:
+		_star_count.shout("Goldknopf Nr. %d" % many)
+	_new_hat(Hats.sewn(many))
+
+
+func found_room(secret: SecretRoom) -> void:
+	TitleCard.show_on($Hud, "Geheim", secret.title())
+	Sfx.play("raetsel", -4.0)
+
+
+func _new_hat(hat: Hats.Kind) -> void:
+	if hat == Hats.Kind.NONE:
+		return
+	Hats.wear(hat)
+	Sfx.play("geschafft")
+	for p in session.players:
+		p.figure.call_out("Neuer Hut!")
+		Efx.burst(p, "konfetti", p.global_position)
 
 
 ## Rufen beide fast gleichzeitig dicht beieinander, klatschen sie sich ab.

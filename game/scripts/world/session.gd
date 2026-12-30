@@ -57,6 +57,17 @@ func set_checkpoint(pos: Vector3) -> void:
 		_together[p] = _last_safe[p]
 
 
+## Beide wurden an eine andere Stelle gebracht: Ab hier gilt sie als sicher.
+func settle() -> void:
+	_candidate.clear()
+	_entered_at.clear()
+	for p in players:
+		_last_safe[p] = p.global_position
+		_together[p] = p.global_position
+		_safe_age[p] = 0.0
+		p.drop()
+
+
 func restart() -> void:
 	for thing: Thing in get_tree().get_nodes_in_group("things"):
 		thing.reset()

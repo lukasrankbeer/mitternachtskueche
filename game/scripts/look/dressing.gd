@@ -52,6 +52,7 @@ func _ready() -> void:
 			high = maxf(high, at.z + block.size.z / 2.0)
 			width = block.size.x
 			_dirty(block)
+			_lay_out(block)
 		elif block.size.x == 1.0 and at.x < 0.0 and block.size.z >= 2.0:
 			_hang_on(block)
 	_kitchen(low, high, width)
@@ -78,6 +79,41 @@ func _is_free(at: Vector3, room_needed: float) -> bool:
 	return not _room.get_node("World/Blocks").get_children().any(func(b: Node) -> bool:
 		return b is Block and not b.invisible and b.position.y > at.y + 0.1 \
 			and absf(at.x - b.position.x) < b.size.x / 2.0 + room_needed and absf(at.z - b.position.z) < b.size.z / 2.0 + room_needed)
+
+
+## Damit der Boden nicht überall gleich aussieht: ein Tuch, ein Brett, eine Zeitung oder Backpapier auf freien Stücken.
+func _lay_out(block: Block) -> void:
+	var z := block.position.z + block.size.z / 2.0 - 3.2
+	var low := block.position.z - block.size.z / 2.0 + 3.0
+	while z > low:
+		var at := Vector3(_random.randf_range(-1.6, 1.6), block.position.y, z)
+		var wide := _random.randf_range(4.2, 6.4)
+		var deep := _random.randf_range(3.2, 4.4)
+		var spots: Array[Vector3] = []
+		for x: float in [-0.5, 0.0, 0.5]:
+			for part: float in [-0.6, 0.0, 0.6]:
+				spots.append(at + Vector3(x * wide, 0, part * deep))
+		if not spots.all(func(p: Vector3) -> bool: return _is_free(p, 0.4) and not _in_riddle(p)):
+			z -= 1.5
+			continue
+		_mat(at, Vector2(wide, deep), _random.randf_range(-0.28, 0.28), _random.randi() % 4)
+		z -= deep + _random.randf_range(4.0, 8.0)
+
+
+func _mat(at: Vector3, extent: Vector2, turn: float, kind: int) -> void:
+	var look: Array = [
+		["leinen", Color("a8402c"), Color("d8c8ae"), 1.1], ["holz", Color("a8764a"), Color("6e4a30"), 3.0],
+		["papier", Color("8f8a7c"), Color("b8b2a0"), 1.6], ["leinen", Color("3f6a8c"), Color("c8d4dc"), 1.1],
+	][kind]
+	if _room.cold:
+		look = [["eis", Color("7fb4d0"), Color("b8dcec"), 3.0], ["papier", Color("7a94a8"), Color("a8c0d0"), 1.6], ["leinen", Color("3f6a8c"), Color("9cc0d4"), 1.1], ["metall", Color("7f9cb0"), Color("a8c0d0"), 3.0]][kind]
+	# Unten der Rand, darüber die Fläche, dazwischen ein schmaler Streifen. Alles so flach, dass niemand darüber stolpert.
+	for layer: Array in [[0.0, look[2], 0.006], [0.18, look[1], 0.010], [0.5, look[2], 0.013], [0.58, look[1], 0.016]]:
+		var sheet := PlaneMesh.new()
+		sheet.size = extent - Vector2.ONE * layer[0] * 2.0
+		var part := Shapes.add(self, sheet, Stoff.paint(layer[1], look[0], look[3], 1.2), at + Vector3.UP * layer[2])
+		part.rotation.y = turn
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Rätselfelder im Kühlschrank bleiben frei, sonst verdeckt der Reif die Zeichen.

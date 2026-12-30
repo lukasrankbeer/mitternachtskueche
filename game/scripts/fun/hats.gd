@@ -2,18 +2,22 @@ class_name Hats
 extends RefCounted
 ## Hüte als Belohnung für Sternenzucker. Der Partyhut lässt sich auch mit einer alten Tastenfolge holen.
 
-enum Kind { NONE, COOK, PARTY, CROWN }
+enum Kind { NONE, COOK, PARTY, CROWN, EARS, TOPPER }
 
-const NAMES := ["keiner", "Kochmütze", "Partyhut", "Krone"]
+const NAMES := ["keiner", "Kochmütze", "Partyhut", "Krone", "Katzenohren", "Zylinder"]
 const PRICE := [0, 20, 40, 60]
+## Diese gibt es für Goldknöpfe.
+const BUTTONS := { Kind.EARS: 8, Kind.TOPPER: 24 }
 
 
 static func has(kind: Kind) -> bool:
+	if BUTTONS.has(kind):
+		return Game.all_buttons() >= BUTTONS[kind]
 	return maxi(Game.all_stars(), Settings.value("spiel", "rekord", 0)) >= PRICE[kind] or kind == Kind.PARTY and Settings.value("spiel", "party", false)
 
 
 static func worn() -> Kind:
-	var kind: int = clampi(Settings.value("spiel", "hut", 0), 0, Kind.CROWN)
+	var kind: int = clampi(Settings.value("spiel", "hut", 0), 0, Kind.TOPPER)
 	return kind if has(kind) else Kind.NONE
 
 
@@ -38,6 +42,11 @@ static func earned(stars: int) -> Kind:
 	return maxi(PRICE.find(stars), 0) as Kind if stars > 0 else Kind.NONE
 
 
+## Hut, den man mit genau so vielen Goldknöpfen gerade bekommen hat.
+static func sewn(buttons: int) -> Kind:
+	return BUTTONS.find_key(buttons) if buttons in BUTTONS.values() else Kind.NONE
+
+
 static func build(kind: Kind) -> Node3D:
 	var hat := Node3D.new()
 	match kind:
@@ -60,4 +69,17 @@ static func build(kind: Kind) -> Node3D:
 				var at := Vector3(cos(i * TAU / 6.0) * 0.18, 0.2, sin(i * TAU / 6.0) * 0.18)
 				Shapes.add(hat, Shapes.tube(0.0, 0.075, 0.18), gold, at)
 				Shapes.add(hat, Shapes.ball(0.035), Shapes.paint([Color("c23b2a"), Color("8fe3ff")][i % 2], 0.1, 0.5), at + Vector3.UP * 0.1)
+		Kind.EARS:
+			var fur := Stoff.fur(Color("a8623a"), 0.025, 0.0, 0.8, 4)
+			for side: float in [-1.0, 1.0]:
+				var ear := Shapes.add(hat, Shapes.tube(0.01, 0.13, 0.26), fur, Vector3(side * 0.17, 0.12, 0))
+				ear.rotation.z = side * -0.28
+				Shapes.add(ear, Shapes.tube(0.0, 0.08, 0.18), Shapes.paint(Color("e79ab0")), Vector3(0, -0.02, 0.07))
+		Kind.TOPPER:
+			var felt := Stoff.paint(Color("2c2630"), "leinen", 0.5)
+			Shapes.add(hat, Shapes.tube(0.31, 0.31, 0.035), felt, Vector3(0, 0.03, 0))
+			Shapes.add(hat, Shapes.tube(0.21, 0.18, 0.38), felt, Vector3(0, 0.22, 0))
+			Shapes.add(hat, Shapes.tube(0.187, 0.187, 0.08), Shapes.paint(Color("c23b2a")), Vector3(0, 0.09, 0))
+			var gold := Stoff.paint(Color("ffc22e"), "metall", 0.4, 0.35, 0.85)
+			Shapes.add(hat, Shapes.tube(0.06, 0.06, 0.03), gold, Vector3(0, 0.1, 0.19)).rotation.x = PI / 2.0
 	return hat

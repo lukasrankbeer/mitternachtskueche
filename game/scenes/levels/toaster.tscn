@@ -39,6 +39,12 @@
 [ext_resource type="Script" path="res://scripts/things/floe.gd" id="floe"]
 [ext_resource type="Script" path="res://scripts/levels/frostbart.gd" id="frostbart"]
 [ext_resource type="Script" path="res://scripts/levels/heart_dials.gd" id="heart"]
+[ext_resource type="Script" path="res://scripts/fun/hideout.gd" id="hideout"]
+[ext_resource type="Script" path="res://scripts/fun/gold_button.gd" id="gold"]
+[ext_resource type="Script" path="res://scripts/fun/landscape.gd" id="landscape"]
+[ext_resource type="Script" path="res://scripts/fun/pudding.gd" id="pudding"]
+[ext_resource type="Script" path="res://scripts/fun/tone_plate.gd" id="tone"]
+[ext_resource type="Script" path="res://scripts/look/cat.gd" id="cat"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -382,7 +388,7 @@ invisible = true
 [node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(6.5, 30, -32.5)
 script = ExtResource("block")
-size = Vector3(1, 40, 73)
+size = Vector3(1, 40, 73.0)
 color = Color(0.44, 0.27, 0.21, 1)
 invisible = true
 

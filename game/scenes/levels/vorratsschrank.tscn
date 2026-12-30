@@ -39,6 +39,12 @@
 [ext_resource type="Script" path="res://scripts/things/floe.gd" id="floe"]
 [ext_resource type="Script" path="res://scripts/levels/frostbart.gd" id="frostbart"]
 [ext_resource type="Script" path="res://scripts/levels/heart_dials.gd" id="heart"]
+[ext_resource type="Script" path="res://scripts/fun/hideout.gd" id="hideout"]
+[ext_resource type="Script" path="res://scripts/fun/gold_button.gd" id="gold"]
+[ext_resource type="Script" path="res://scripts/fun/landscape.gd" id="landscape"]
+[ext_resource type="Script" path="res://scripts/fun/pudding.gd" id="pudding"]
+[ext_resource type="Script" path="res://scripts/fun/tone_plate.gd" id="tone"]
+[ext_resource type="Script" path="res://scripts/look/cat.gd" id="cat"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -176,6 +182,129 @@ position = Vector3(-6.1, 0, -46)
 rotation_degrees = Vector3(0, 40, 0)
 script = ExtResource("duck")
 
+[node name="Seite1" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.0, -0.3, -7.0)
+script = ExtResource("block")
+size = Vector3(12, 12.7, 17.2)
+color = Color(0.46, 0.30, 0.24, 1)
+
+[node name="Gelaende7" type="StaticBody3D" parent="World"]
+position = Vector3(13.0, -0.3, -7.0)
+script = ExtResource("landscape")
+area = Vector2(12.0, 17.2)
+color = Color(0.74, 0.70, 0.62, 1)
+texture = "zucker"
+bumps = Array[Vector4]([Vector4(3.6, 6.4, 3.0, 1.4), Vector4(-3.6, -6.6, 2.8, 1.0), Vector4(1.0, -7.4, 2.6, 1.5), Vector4(-1.4, 0.4, 1.7, 0.5)])
+
+[node name="Versteck8" type="Node3D" parent="World"]
+position = Vector3(-6.93, 0.0, -6.2)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("hideout")
+form = 7
+color = Color(0.69, 0.22, 0.12, 1)
+lock = 0
+room = 3
+room_at = Vector3(100, -0.3, -7.0)
+glow = 0.0
+
+[node name="Versteck9" type="Node3D" parent="World"]
+position = Vector3(15.4, -0.3, -7.4)
+rotation_degrees = Vector3(0, -14, 0)
+script = ExtResource("hideout")
+form = 5
+color = Color(0.74, 0.46, 0.22, 1)
+lock = 0
+
+[node name="Versteck10" type="Node3D" parent="World"]
+position = Vector3(9.6, -0.3, -2.0)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("hideout")
+form = 1
+color = Color(0.20, 0.42, 0.33, 1)
+lock = 0
+
+[node name="Versteck11" type="Node3D" parent="World"]
+position = Vector3(11.6, -0.3, -10.0)
+rotation_degrees = Vector3(0, 22, 0)
+script = ExtResource("hideout")
+form = 3
+color = Color(0.70, 0.78, 0.82, 1)
+lock = 0
+
+[node name="Spielzeug12" type="Node3D" parent="World"]
+position = Vector3(12.8, -0.3, -3.2)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("pudding")
+color = Color(0.35, 0.68, 0.36, 1)
+
+[node name="Kram13" type="Node3D" parent="World"]
+position = Vector3(17.6, -0.3, -11.2)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 11
+size = 1.5
+color = Color(0.37, 0.68, 0.43, 1)
+
+[node name="KramFest13" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(17.6, 4.7, -11.2)
+script = ExtResource("block")
+size = Vector3(1.8, 5, 1.8)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Kram14" type="Node3D" parent="World"]
+position = Vector3(17.4, -0.3, -4.2)
+rotation_degrees = Vector3(0, 0.0, 0)
+script = ExtResource("prop")
+shape = 5
+size = 1.0
+color = Color(0.78, 0.3, 0.2, 1)
+
+[node name="KramFest14" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(17.4, 2.7, -4.2)
+script = ExtResource("block")
+size = Vector3(2.0, 3, 2.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Spielzeug15" type="Node3D" parent="World"]
+position = Vector3(8.2, -0.3, -4.4)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("tone")
+tone = 5
+
+[node name="Spielzeug16" type="Node3D" parent="World"]
+position = Vector3(8.2, -0.3, -5.7)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("tone")
+tone = 4
+
+[node name="Spielzeug17" type="Node3D" parent="World"]
+position = Vector3(8.2, -0.3, -7.0)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("tone")
+tone = 3
+
+[node name="Spielzeug18" type="Node3D" parent="World"]
+position = Vector3(8.2, -0.3, -8.3)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("tone")
+tone = 2
+
+[node name="Spielzeug19" type="Node3D" parent="World"]
+position = Vector3(8.2, -0.3, -9.6)
+rotation_degrees = Vector3(0, 90, 0)
+script = ExtResource("tone")
+tone = 1
+
+[node name="Goldknopf20" type="Node3D" parent="World"]
+position = Vector3(14.0, 1.15, -14.4)
+script = ExtResource("gold")
+
+[node name="Goldknopf21" type="Node3D" parent="World"]
+position = Vector3(18.3, -0.3, 1.0)
+script = ExtResource("gold")
+
 [node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(-7.5, 30, -24.0)
 script = ExtResource("block")
@@ -183,10 +312,38 @@ size = Vector3(1, 40, 56)
 color = Color(0.44, 0.27, 0.21, 1)
 invisible = true
 
-[node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(7.5, 30, -24.0)
+[node name="GrenzeRechts0" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.5, 30, 2.8)
 script = ExtResource("block")
-size = Vector3(1, 40, 56)
+size = Vector3(1, 40, 2.4)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="SeiteRand0" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(19.5, 30, -7.0)
+script = ExtResource("block")
+size = Vector3(1, 40, 19.2)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="SeiteVorn0" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.5, 30, 2.1)
+script = ExtResource("block")
+size = Vector3(11.98, 40, 1)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="SeiteHinten0" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.5, 30, -16.1)
+script = ExtResource("block")
+size = Vector3(11.98, 40, 1)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.5, 30, -33.8)
+script = ExtResource("block")
+size = Vector3(1, 40, 36.4)
 color = Color(0.44, 0.27, 0.21, 1)
 invisible = true
 

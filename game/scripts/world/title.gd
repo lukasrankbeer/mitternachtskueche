@@ -147,6 +147,8 @@ func show_levels() -> void:
 	_page.add_text("Sternenzucker %d von %d   ·   Quietscheenten %d von %d   ·   Stufe %d:  %s und %s" % [
 		Game.all_stars(), Game.STARS * Game.LEVELS.size(), Game.all_ducks(), Game.LEVELS.size(),
 		Growth.level(), Growth.title(Player.Kind.FUNKE), Growth.title(Player.Kind.EIS)], 28)
+	if Game.all_buttons() > 0:
+		_page.add_text("Goldknöpfe der Riesen %d von %d" % [Game.all_buttons(), Game.most_buttons()], 26)
 	_page.start_grid(2)
 	# Links die Arbeitsplatte, rechts der Kühlschrank
 	for area: Array in [["Die Arbeitsplatte", Ui.FIRE], ["Der Kühlschrank", Ui.ICE]]:

@@ -13,6 +13,8 @@ const TITLES: Array[String] = [
 	"Zuckerdose", "Übergelaufenes Glas", "Butterdose", "Popcornschüssel", "Der Vorratsschrank", "Herdkante", "Der Toaster",
 	"Das Türfach", "Das Gemüsefach", "Die Eiswürfelschale", "Der Frostbart",
 ]
+## So viele Goldknöpfe stecken in jedem Abschnitt.
+const BUTTONS: Array[int] = [8, 5, 5, 6, 5, 0, 0, 5, 5, 5, 0]
 ## Nummer des Toasters. Danach beginnt der Kühlschrank.
 const TOASTER := 6
 
@@ -83,6 +85,28 @@ static func store_duck(level: int) -> void:
 
 static func all_ducks() -> int:
 	return range(LEVELS.size()).filter(has_duck).size()
+
+
+## Goldknöpfe je Abschnitt. Sie liegen in Geheimräumen und an Stellen, an denen man nichts vermutet.
+static func has_button(level: int, number: int) -> bool:
+	return level != PRACTICE and Settings.value("knoepfe", LEVELS[level], 0) & (1 << number) != 0
+
+
+static func store_button(level: int, number: int) -> void:
+	if level != PRACTICE:
+		Settings.store("knoepfe", LEVELS[level], Settings.value("knoepfe", LEVELS[level], 0) | (1 << number))
+
+
+static func buttons_in(level: int) -> int:
+	return range(BUTTONS[level]).filter(func(i: int) -> bool: return has_button(level, i)).size()
+
+
+static func all_buttons() -> int:
+	return range(LEVELS.size()).reduce(func(sum: int, i: int) -> int: return sum + buttons_in(i), 0)
+
+
+static func most_buttons() -> int:
+	return BUTTONS.reduce(func(sum: int, many: int) -> int: return sum + many, 0)
 
 
 static func stars_in(level: int) -> int:
