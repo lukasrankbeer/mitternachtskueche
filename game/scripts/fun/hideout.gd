@@ -54,7 +54,7 @@ func _ready() -> void:
 	elif lock == Lock.HEAT:
 		_freeze()
 	if room >= 0:
-		inside = SecretRoom.new()
+		inside = SecretRoom.new() if room < SecretRoom.Kind.BAKERY else SecretParlor.new()
 		inside.kind = room
 		inside.color = color
 		inside.outside = self

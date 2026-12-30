@@ -27,6 +27,7 @@ func _ready() -> void:
 			_next_phase(2))
 	toaster.active = true
 	help_after = 10.0
+	guided = false
 
 
 func go_to_checkpoint(number: int) -> void:

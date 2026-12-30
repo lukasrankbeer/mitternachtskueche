@@ -57,6 +57,7 @@ func _ready() -> void:
 			_line_up(block)
 	_kitchen()
 	_moonlight()
+	_scatter_toys()
 	var spot := _room.get_node_or_null("%Tor") as Node3D
 	if spot != null:
 		var goal := PeaGoal.new()
@@ -151,6 +152,56 @@ func _dirty(block: Block) -> void:
 			_strewn += 1
 			if not _in_riddle(at) and (absf(at.x - block.position.x) > LANE or _strewn % 2 == 0):
 				crumbs.add(at, kind)
+
+
+## Kleinkram zum Anfassen am Rand des Wegs: Klingeln, Blumen, Teelichter. Nie in Rätseln, bei Gefahren oder beim Boss.
+func _scatter_toys() -> void:
+	if _room.route == null or _room.song == "boss":
+		return
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(_room.title + "Kleinkram")
+	var kinds: Array[Plaything.What] = Plaything.ICY if _room.cold else Plaything.WARM
+	var placed: Array[Vector3] = []
+	var next := dice.randi() % kinds.size()
+	for block: Node in _room.get_node("World/Blocks").get_children():
+		if not block is Block or block.invisible or not ["Boden", "Platz", "Seite"].any(func(what: String) -> bool: return String(block.name).begins_with(what)):
+			continue
+		var wanted := clampi(roundi(block.size.x * block.size.z / 48.0), 1, 4)
+		for attempt in 40:
+			if wanted <= 0:
+				break
+			var part := Vector2(dice.randf_range(-1.0, 1.0), dice.randf_range(-1.0, 1.0))
+			var at: Vector3 = block.position + Vector3(part.x * (block.size.x / 2.0 - 1.1), 0, part.y * (block.size.z / 2.0 - 1.1))
+			if String(block.name).begins_with("Boden") and absf(at.x - block.position.x) < LANE:
+				continue
+			if block.size.x < 4.0 or block.size.z < 4.0 or not _toy_fits(at) or placed.any(func(p: Vector3) -> bool: return p.distance_to(at) < 5.0):
+				continue
+			var toy := Plaything.make(kinds[next % kinds.size()], at, dice.randi() % 100)
+			toy.rotation.y = dice.randf_range(-0.4, 0.4)
+			add_child(toy)
+			placed.append(at)
+			next += 1
+			wanted -= 1
+
+
+func _toy_fits(at: Vector3) -> bool:
+	if not _is_free(at, 0.9) or _in_riddle(at):
+		return false
+	var near := func(n: Node3D, far: float) -> bool: return n.global_position.distance_to(at) < far
+	for name_of: Array in [["hazards", 3.0], ["hideouts", 3.0], ["riddles", 2.0]]:
+		if get_tree().get_nodes_in_group(name_of[0]).any(near.bind(name_of[1])):
+			return false
+	for thing: Node in _room.get_node("World").get_children():
+		if thing is Landscape:
+			var way: Vector3 = at - thing.position
+			if absf(way.x) < thing.area.x / 2.0 and absf(way.z) < thing.area.y / 2.0 and thing.height_at(way.x, way.z) > 0.04:
+				return false
+		elif (thing is Pudding or thing is GoldButton or thing is TonePlate or thing is Heavy) and near.call(thing, 2.4):
+			return false
+		elif thing is Lift and near.call(thing, 4.0):
+			return false
+	return not _room.get_node("World/Stars").get_children().any(near.bind(1.2)) \
+		and not _room.get_node("%Checkpoints").get_children().any(near.bind(2.0))
 
 
 ## Stünde hier etwas zwischen der Kamera und einem Boden weiter hinten? Mauern werden durchsichtig, Töpfe nicht.
@@ -366,11 +417,11 @@ func _towel(at: Vector3) -> void:
 	rod.rotation.x = PI / 2.0
 
 
-## Schränke unter der Arbeitsplatte, Fliesenboden tief unten, warmes Licht aus dem Nebenzimmer.
+## Schränke unter der Arbeitsplatte und tief unten der Fliesenboden, auf dem der Hintergrund steht.
 func _kitchen() -> void:
 	var middle := _bounds.get_center()
 	var ground := Block.make(Vector3(_bounds.size.x + 95.0, 1, _bounds.size.y + 70.0), Vector3(middle.x + 13.0, FLOOR_Y, middle.y))
-	ground.color = Color("3f5478") if _room.cold else Color("63392f")
+	ground.color = Color("3f5478") if _room.cold else Color("3a5a60")
 	ground.pattern = 1
 	add_child(ground)
 	ground.collision_layer = 0
@@ -387,44 +438,7 @@ func _kitchen() -> void:
 			add_child(door)
 			door.collision_layer = 0
 			Shapes.add(self, Shapes.ball(0.28), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.7, 0.6), Vector3(block.position.x + block.size.x / 2.0 - 0.5, under - 2.0, middle_z))
-	for i in int(_bounds.size.y / 30.0) + 1:
-		var z := _bounds.end.y - 14.0 - i * 30.0
-		var spot := Vector3(_right_end(z) + 10.0 + _random.randf_range(0, 5), 0, z)
-		if _room.cold:
-			_shelf_below(spot)
-		else:
-			_chair(spot)
-		var lamp := OmniLight3D.new()
-		lamp.position = Vector3(spot.x + 6.0, FLOOR_Y + 9.0, spot.z - 9.0)
-		lamp.light_color = Color("bfe0ff") if _room.cold else Color("ff9a55")
-		lamp.light_energy = 6.0
-		lamp.omni_range = 26.0
-		add_child(lamp)
-
-
-## Tiefer liegende Gitterböden mit großen Vorräten.
-func _shelf_below(at: Vector3) -> void:
-	for part: Array in [[Prop.Shape.RACK, Vector3(-2, -6.5, 0), 3.0], [Prop.Shape.MILK, Vector3(-5, -6.4, 1.0), 1.9], [Prop.Shape.BOTTLE, Vector3(0.5, -6.4, -2.0), 1.9], [Prop.Shape.CARROT, Vector3(-1.0, -6.4, 2.6), 1.5]]:
-		var item := Prop.new()
-		item.shape = part[0]
-		item.color = Color("5fae6e")
-		item.size = part[2]
-		item.position = Vector3(at.x, 0, at.z) + part[1]
-		add_child(item)
-
-
-func _chair(at: Vector3) -> void:
-	var wood := Stoff.paint(Color("8f5543"), "holz", 5.0)
-	var turned := Node3D.new()
-	turned.position = Vector3(at.x, FLOOR_Y, at.z)
-	turned.rotation.y = _random.randf_range(-0.6, 0.6)
-	add_child(turned)
-	Shapes.add(turned, Figure._rounded_box(Vector3(7, 0.7, 7), 0.3), wood, Vector3(0, 7, 0))
-	for x: float in [-2.9, 2.9]:
-		for z: float in [-2.9, 2.9]:
-			Shapes.add(turned, Shapes.tube(0.35, 0.28, 7.0), wood, Vector3(x, 3.5, z))
-		Shapes.add(turned, Shapes.tube(0.3, 0.35, 5.0), wood, Vector3(x, 9.5, -2.9))
-	Shapes.add(turned, Figure._rounded_box(Vector3(6.6, 1.8, 0.5), 0.2), wood, Vector3(0, 11, -2.9))
+	add_child(Backdrop.make(_room, _bounds, _floors))
 
 
 ## Fensterlicht alle paar Meter, und am Ende wartet die Katze.
@@ -451,15 +465,6 @@ func _moonlight() -> void:
 		var body := Block.make(Vector3(1.9, 2.4, 1.6), cat.position + Vector3.UP * 2.4)
 		body.invisible = true
 		add_child(body)
-
-
-## Bis hierhin reicht auf dieser Höhe des Raums ein Boden nach rechts.
-func _right_end(z: float) -> float:
-	var end := _bounds.position.x
-	for block in _floors:
-		if absf(block.position.z - z) <= block.size.z / 2.0 + 14.0:
-			end = maxf(end, block.position.x + block.size.x / 2.0)
-	return end
 
 
 static func _quad(size: float) -> QuadMesh:

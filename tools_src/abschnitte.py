@@ -159,7 +159,8 @@ def deco(l,name,shape,x,y,z,scale=1.0,turn=0.0,color=None):
     if color:p['color']=f'Color({color}, 1)'
     l.node(name,'Node3D','World',**p)
 TASSE,ROHR,KARTON,DOSE,KAESE,BROT,EISBLOCK,TUCH=range(8)  # Formen der hohlen Gegenstände
-BECHER,LEITUNG,PACKUNG,MAUSENEST,SPIELDOSE,SCHNEEKUGEL,KABINETT,KAESEHOEHLE=range(8)  # was darin steckt
+BECHER,LEITUNG,PACKUNG,MAUSENEST,SPIELDOSE,SCHNEEKUGEL,KABINETT,KAESEHOEHLE,BACKSTUBE,AQUARIUM,UHRWERK,DOSENMOND,KINO,EISDISCO,GARTEN,ATELIER=range(16)
+MARSHMALLOW,PILZ,SCHWAMM,HEFETEIG=range(1,5)  # was außer Pudding noch federt  # was darin steckt
 MEHL='0.74, 0.70, 0.62'; SCHNEE='0.80, 0.90, 0.96'; STAHL='0.70, 0.78, 0.82'; GRUEN='0.20, 0.42, 0.33'; ROT='0.62, 0.20, 0.14'; PAPPE='0.72, 0.42, 0.20'
 CUP,BOWL,GLASS,WINDOW,SPOON,JAR,PAN,PLUG,SHELF,CUBES,MILK,BOTTLE,EGGS,CARROT,RACK=range(15)
 DECO=Path('game/scripts/look/prop.gd').exists()
@@ -183,7 +184,7 @@ def zuckerdose():
     l.side(1.6,-6.6,'0.56, 0.38, 0.27',HOLZ)
     l.hills(MEHL,'zucker',[(15.0,-.6,3.0,1.1),(12.2,1.0,1.8,.5),(16.2,-4.6,2.4,.9)])
     l.hide(TASSE,11.6,-3.4,BECHER,turn=-14,glow=.8,room_z=-4.0); l.hide(ROHR,8.7,-5.0,color=GRUEN)
-    l.put('Buch',8.8,.3,2.4,.45,1.8,'0.52, 0.13, 0.08',PAPIER,turn=12); l.knob(15.2,-.6,1.05)
+    l.put('Buch',8.8,.3,2.4,.45,1.8,'0.52, 0.13, 0.08',PAPIER,turn=12); l.knob(15.2,-.6,1.05); l.toy('pudding',8.9,-2.4,look=MARSHMALLOW,color='Color(0.95, 0.90, 0.86, 1)')
     l.side(-47.6,-53.0,'0.42, 0.30, 0.26',STEIN,lift=.4)
     l.put('Zuckerwuerfel',8.0,-48.4,1.2,.5,1.0,SUGAR,ZUCKER,turn=10); l.put('Buch',12.2,-51.9,2.6,.6,1.8,'0.16, 0.34, 0.46',PAPIER,turn=-8)
     l.hide(ROHR,10.0,-50.2,color=GRUEN); l.hide(ROHR,12.9,-49.3,color=GRUEN); l.hide(ROHR,15.6,-50.6,LEITUNG,color=GRUEN,glow=0.0,room_z=-47.2); l.knob(12.2,-51.9,.6)
@@ -216,7 +217,7 @@ def glas():
     l.put('Buch',10.6,-26.6,3.2,.7,2.4,'0.52, 0.13, 0.08',PAPIER,turn=8); l.put('Buch',10.9,-26.8,2.6,.7,2.0,'0.70, 0.52, 0.24',PAPIER,up=.7,turn=-6); l.put('Buch',10.7,-26.7,2.0,.7,1.5,'0.16, 0.34, 0.46',PAPIER,up=1.4,turn=14)
     l.hide(KARTON,14.4,-28.9,PACKUNG,turn=-10,color=PAPPE,glow=.25,room_z=-28.7); l.hide(TASSE,8.8,-28.6,color=ROT,turn=24)
     l.toy('pudding',13.0,-26.0); l.knob(10.7,-26.7,2.1)
-    l.side(-60.4,-64.6,'0.30, 0.44, 0.52',FLIESE,depth=8); l.hide(DOSE,12.2,-62.3,color=STAHL,turn=-72); l.put('Dose',9.2,-63.4,1.4,1.0,1.4,'0.36, 0.5, 0.62',METALL); l.knob(9.2,-63.4,1.0)
+    l.side(-60.4,-64.6,'0.30, 0.44, 0.52',FLIESE,depth=8); l.hide(DOSE,12.2,-62.3,DOSENMOND,color=STAHL,turn=-72,glow=.2,room_z=-61.6); l.put('Dose',9.2,-63.4,1.4,1.0,1.4,'0.36, 0.5, 0.62',METALL); l.knob(9.2,-63.4,1.0)
     l.write()
 def butterdose():
     l=L('butterdose','3  Butterdose',ambient='0.86, 0.60, 0.50')
@@ -237,7 +238,7 @@ def butterdose():
     l.extra('Brett',5.2,-2.4,2.8,.6,3); l.extra('Knaecke',-5.4,-1.6,2.2,.4,2.2); l.extra('Schachtel',5.4,-16.4,2,1,1.6); l.extra('Dose',5.4,-18.2,1.6,2,1.6); l.extra('Buch',-5.2,-17,3,.6,2.2); l.extra('Untersetzer',5,-29.4,2.6,.5,2.6); l.extra('Zuckerwuerfel',-5.6,-64,1.4,1,1.4); l.extra('Zuckerwuerfel',-5.6,-65.4,1.4,2,1.4)
     l.star(5.2,-2.4,.6).star(-5.4,-1.6,.4).star(6,-15).star(5.4,-18.2,2).star(-5.2,-17,.6).star(-6,-25).star(5,-29.4,.5).star(-5.6,-32).star(-5.4,-75.8).star(-5.6,-65.4,2)
     l.duck(6.2,-26.3,-60)
-    l.side(1.6,-4.6,'0.50, 0.36, 0.28',HOLZ,depth=7); l.hide(BROT,10.8,-.9,color='0.74, 0.46, 0.22',turn=-8)
+    l.side(1.6,-4.6,'0.50, 0.36, 0.28',HOLZ,depth=7); l.hide(BROT,10.8,-.9,BACKSTUBE,color='0.74, 0.46, 0.22',turn=-8,glow=.5,room_z=-3.2)
     l.side(-14.4,-21.8,'0.62, 0.46, 0.30',HOLZ,lift=.3)
     l.hills('0.80, 0.56, 0.24','toast',[(8.8,-20.6,1.9,.6),(16.2,-15.4,2.4,1.2),(12.4,-21.4,1.8,.7)])
     l.hide(KAESE,13.6,-18.1,KAESEHOEHLE,color='0.94, 0.69, 0.22',turn=-12,glow=.15,room_z=-18.6); l.hide(KAESE,9.4,-17.6,color='0.94, 0.69, 0.22',turn=16)
@@ -265,10 +266,10 @@ def popcorn():
     l.star(5.6,-2.5,2).star(-5.4,-4.6,.5).star(6,-9).star(-6,-14).star(5.6,-16).star(-6,-24.8).star(5.2,-34,.5).star(5.5,-42.5).star(5.6,-65.5).star(5.4,-60,1)
     l.duck(6.2,-31.3,-50)
     l.side(1.6,-7.0,'0.44, 0.24, 0.18',STEIN,lift=.3)
-    l.hills('0.86, 0.80, 0.66','zucker',[(9.6,-5.6,2.2,.8),(15.4,-1.0,2.2,.7)]); l.hide(TASSE,13.2,-3.6,turn=18,color='0.78, 0.55, 0.20'); l.hide(ROHR,9.2,-1.6,color=GRUEN); l.knob(15.9,-6.1)
+    l.hills('0.86, 0.80, 0.66','zucker',[(9.6,-5.6,2.2,.8),(15.4,-1.0,2.2,.7)]); l.hide(TASSE,13.2,-3.6,turn=18,color='0.78, 0.55, 0.20'); l.hide(ROHR,9.2,-1.6,color=GRUEN); l.knob(15.9,-6.1); l.toy('pudding',12.2,.7,look=SCHWAMM,color='Color(0.94, 0.78, 0.28, 1)')
     l.side(-57.6,-70.4,'0.50, 0.30, 0.24',HOLZ,depth=12)
     l.hills('0.90, 0.82, 0.62','zucker',[(17.0,-59.4,3.2,1.5),(9.0,-69.6,2.6,.9),(16.8,-69.4,3.0,1.3),(13.6,-58.6,1.8,.6)])
-    l.hide(DOSE,13.6,-65.0,SPIELDOSE,color='0.62, 0.20, 0.16',lock=1,turn=-6,room_z=-64.8); l.hide(KARTON,9.6,-60.8,color=PAPPE,turn=14)
+    l.hide(DOSE,13.6,-65.0,SPIELDOSE,color='0.62, 0.20, 0.16',lock=1,turn=-6,room_z=-64.8); l.hide(KARTON,9.6,-61.8,KINO,color=PAPPE,turn=14,glow=.2,room_z=-62.4)
     for i in range(5): l.toy('tone',8.4+i*1.3,-67.2,tone=i+1)
     l.put('Buch',17.2,-64.2,2.2,.9,2.6,'0.16, 0.34, 0.46',PAPIER); l.put('Buch',17.4,-64.4,1.8,.9,2.0,'0.70, 0.52, 0.24',PAPIER,up=.9); l.knob(17.4,-64.4,1.8); l.knob(17.0,-59.4,1.4)
     l.node('Lauerkatze','Node3D','World',position=n3(27.0,-1.4,-68.0),rotation_degrees=n3(0,-30,0),scale=n3(4.2,4.2,4.2),script='ExtResource("cat")')
@@ -289,7 +290,7 @@ def vorratsschrank():
     l.side(1.6,-15.6,'0.46, 0.30, 0.24',HOLZ,depth=12,lift=-.3)
     l.hills(MEHL,'zucker',[(16.6,-.6,3.0,1.4),(9.4,-13.6,2.8,1.0),(14.0,-14.4,2.6,1.5),(11.6,-6.6,1.7,.5)])
     l.hide(TUCH,-6.93,-6.2,MAUSENEST,turn=90,color='0.69, 0.22, 0.12',glow=0.0,up=.3,room_z=-7.0)
-    l.hide(BROT,15.4,-7.4,color='0.74, 0.46, 0.22',turn=-14); l.hide(ROHR,9.6,-2.0,color=GRUEN); l.hide(DOSE,11.6,-10.0,color=STAHL,turn=22); l.toy('pudding',12.8,-3.2,color='Color(0.35, 0.68, 0.36, 1)')
+    l.hide(BROT,15.4,-7.4,color='0.74, 0.46, 0.22',turn=-14); l.hide(ROHR,9.6,-2.0,color=GRUEN); l.hide(DOSE,11.6,-10.0,UHRWERK,color=STAHL,turn=22,glow=.3,room_z=-9.0); l.toy('pudding',12.8,-3.2,color='Color(0.35, 0.68, 0.36, 1)')
     l.thingy(BOTTLE,17.6,-11.2,1.5,(1.8,5,1.8),color='0.37, 0.68, 0.43'); l.thingy(JAR,17.4,-4.2,1.0,(2.0,3,2.0),color='0.78, 0.3, 0.2')
     for i in range(5): l.toy('tone',8.2,-4.4-i*1.3,turn=90,tone=5-i)
     l.knob(14.0,-14.4,1.45); l.knob(18.3,1.0)
@@ -368,7 +369,7 @@ def tuerfach():
     l.side(-17.9,-23.4,'0.36, 0.52, 0.62',FLIESE,lift=.3)
     l.hills(SCHNEE,'zucker',[(9.0,-22.4,2.2,.7),(16.0,-18.9,2.0,.9)])
     l.hide(KARTON,13.4,-19.4,BECHER,color='0.30, 0.46, 0.74',turn=-10,glow=.2,room_z=-20.4); l.hide(ROHR,9.6,-19.2,color='0.26, 0.42, 0.56')
-    l.side(-33.6,-38.6,'0.36, 0.52, 0.62',METALL,lift=-.4); l.hide(EISBLOCK,13.0,-35.4,color='0.56, 0.78, 0.90',turn=-16); l.toy('pudding',9.4,-36.2,color='Color(0.35, 0.68, 0.86, 1)'); l.put('Schachtel',15.8,-37.6,1.8,2.2,1.4,'0.62, 0.36, 0.24',PAPIER); l.put('Schachtel',10.8,-37.9,1.6,1.1,1.2,'0.62, 0.36, 0.24',PAPIER); l.knob(15.8,-37.6,2.2)
+    l.side(-33.6,-38.6,'0.36, 0.52, 0.62',METALL,lift=-.4); l.hide(EISBLOCK,13.0,-35.4,EISDISCO,color='0.56, 0.78, 0.90',turn=-16,glow=.5,room_z=-33.0); l.toy('pudding',9.4,-36.2,color='Color(0.35, 0.68, 0.86, 1)'); l.put('Schachtel',15.8,-37.6,1.8,2.2,1.4,'0.62, 0.36, 0.24',PAPIER); l.put('Schachtel',10.8,-37.9,1.6,1.1,1.2,'0.62, 0.36, 0.24',PAPIER); l.knob(15.8,-37.6,2.2)
     l.write()
 def gemuesefach():
     l=L('gemuesefach','9  Das Gemüsefach',**COLD).fridge()
@@ -391,7 +392,7 @@ def gemuesefach():
     l.duck(6.2,-45.2,-50)
     l.side(-20.6,-28.6,'0.26, 0.46, 0.44',FLIESE,lift=-.3)
     l.hills(SCHNEE,'zucker',[(9.2,-27.4,2.2,.8),(15.8,-21.6,2.2,.8),(16.6,-27.8,2.0,1.0)])
-    l.hide(EISBLOCK,12.8,-24.2,SCHNEEKUGEL,color='0.56, 0.78, 0.90',lock=2,turn=-8,room_z=-24.2); l.hide(TASSE,9.4,-22.6,color='0.37, 0.68, 0.43',turn=28); l.knob(16.4,-27.7,.95)
+    l.hide(EISBLOCK,12.8,-24.2,SCHNEEKUGEL,color='0.56, 0.78, 0.90',lock=2,turn=-8,room_z=-24.2); l.hide(TASSE,9.4,-22.6,GARTEN,color='0.37, 0.68, 0.43',turn=28,room_z=-24.4); l.knob(16.4,-27.7,.95)
     l.side(-57.4,-61.6,'0.26, 0.46, 0.44',FLIESE,depth=8); l.hide(ROHR,10.0,-59.6,color='0.26, 0.42, 0.56'); l.put('Dose',13.2,-60.4,1.6,1.0,1.6,'0.36, 0.5, 0.62',METALL); l.put('Dose',13.2,-60.4,1.2,1.0,1.2,'0.62, 0.36, 0.24',METALL,up=1.0); l.knob(13.2,-60.4,2.0)
     l.write()
 def eisschale():
@@ -409,10 +410,10 @@ def eisschale():
     l.extra('Schachtel',5.4,-1,2,1,1.6); l.extra('Schachtel',5.4,-2.6,2,2,1.6); l.extra('Untersetzer',-5,-2,2.6,.5,2.6); l.extra('Dose',5.6,-24,1.5,1,1.5); l.extra('Knaecke',-5.4,-24,2.2,.4,2.2)
     l.star(5.4,-2.6,2).star(-5,-2,.5).star(6,-6.2).star(5.6,-24,1).star(-5.4,-24,.4).star(4.6,-34.5).star(-5,-43.5).star(-5.6,-56).star(5.6,-62).star(-5.8,-83)
     l.duck(6.2,-27.4,-40)
-    l.side(1.6,-5.6,'0.38, 0.54, 0.66',METALL,lift=.3); l.hills(SCHNEE,'zucker',[(15.4,-.4,2.6,1.2),(9.0,-4.6,2.0,.6)]); l.hide(KARTON,12.4,-2.0,color='0.30, 0.46, 0.74',turn=16); l.knob(15.4,-.4,1.15)
+    l.side(1.6,-5.6,'0.38, 0.54, 0.66',METALL,lift=.3); l.hills(SCHNEE,'zucker',[(15.4,-.4,2.6,1.2),(9.0,-4.6,2.0,.6)]); l.hide(KARTON,12.4,-2.0,ATELIER,color='0.30, 0.46, 0.74',turn=16,glow=.3,room_z=-2.0); l.toy('pudding',8.9,-.6,look=MARSHMALLOW,color='Color(0.94, 0.72, 0.80, 1)'); l.knob(15.4,-.4,1.15)
     l.side(-20.6,-29.4,'0.38, 0.54, 0.66',FLIESE,lift=-.3)
     l.hills(SCHNEE,'zucker',[(16.2,-28.4,2.4,1.1),(9.0,-28.2,1.8,.5)])
-    l.hide(ROHR,9.6,-22.6,color='0.26, 0.42, 0.56'); l.hide(ROHR,12.4,-24.0,color='0.26, 0.42, 0.56'); l.hide(ROHR,15.4,-22.8,color='0.26, 0.42, 0.56'); l.hide(ROHR,9.6,-25.6,color='0.26, 0.42, 0.56'); l.hide(ROHR,15.4,-25.9,KABINETT,color='0.26, 0.42, 0.56',glow=0.0,room_z=-25.0); l.knob(12.6,-28.2)
+    l.hide(ROHR,9.6,-22.6,color='0.26, 0.42, 0.56'); l.hide(ROHR,12.4,-24.0,AQUARIUM,color='0.26, 0.42, 0.56',glow=0.0,room_z=-25.4); l.hide(ROHR,15.4,-22.8,color='0.26, 0.42, 0.56'); l.hide(ROHR,9.6,-25.6,color='0.26, 0.42, 0.56'); l.hide(ROHR,15.4,-25.9,KABINETT,color='0.26, 0.42, 0.56',glow=0.0,room_z=-25.0); l.knob(12.6,-28.2)
     l.write()
 def eisfach():
     l=L('eisfach','Der Frostbart',width=12,wall=False,**dict(COLD,song='boss')); l.cold=True

@@ -33,6 +33,7 @@ var _distance := NEAR_DISTANCE
 var _shaking := 0.0
 var _arriving := 0.0
 var _ahead := Vector3.ZERO
+var _known: Dictionary[Node, Array] = {}
 var _covers: Dictionary[MeshInstance3D, float] = {}
 
 
@@ -175,6 +176,21 @@ func _apply() -> void:
 	v_offset += sin(time * 47.0 + 1.0) * _shaking * _shaking * 0.5
 
 
+## Alles Sichtbare an einem Hindernis. Bei Tassen, Dosen und Ähnlichem hängt es neben dem Körper.
+func _meshes_of(body: Node) -> Array[MeshInstance3D]:
+	if body is Block:
+		return [body.mesh_instance]
+	if not _known.has(body):
+		var from := body if not body.find_children("*", "MeshInstance3D", true, false).is_empty() else body.get_parent()
+		var all: Array[MeshInstance3D] = []
+		if from is Hideout or from is Prop or from is Pudding or from == body:
+			for mesh: MeshInstance3D in from.find_children("*", "MeshInstance3D", true, false):
+				if not mesh.top_level and (not from is Hideout or from.inside == null or not from.inside.is_ancestor_of(mesh)):
+					all.append(mesh)
+		_known[body] = all
+	return _known[body].filter(func(mesh: Variant) -> bool: return is_instance_valid(mesh))
+
+
 func _fade_covers(delta: float) -> void:
 	var hidden_by: Array[MeshInstance3D] = []
 	for p in _standing():
@@ -187,8 +203,7 @@ func _fade_covers(delta: float) -> void:
 			if hit.is_empty():
 				break
 			seen.append(hit.rid)
-			if hit.collider is Block:
-				hidden_by.append(hit.collider.mesh_instance)
+			hidden_by.append_array(_meshes_of(hit.collider))
 	for mesh in hidden_by:
 		_covers.get_or_add(mesh, 0.0)
 	for mesh: MeshInstance3D in _covers.keys():

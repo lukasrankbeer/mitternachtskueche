@@ -3,10 +3,11 @@ extends Node3D
 ## Geheimraum im Inneren eines Gegenstands. Steht weit abseits und ist nur sichtbar, solange jemand darin ist.
 ## Der Ursprung liegt in der Mitte des Bodens, vorn ist der Raum offen wie eine Puppenstube.
 
-enum Kind { CUP, PIPE, BOX, NEST, MUSIC, GLOBE, SHRINE, CHEESE }
+enum Kind { CUP, PIPE, BOX, NEST, MUSIC, GLOBE, SHRINE, CHEESE, BAKERY, AQUARIUM, CLOCKWORK, SPACE, CINEMA, DISCO, GARDEN, STUDIO }
 
 const NAMES := ["Im Teebecher", "Im Abflussrohr", "In der Knusperpackung", "Bei Familie Maus", "In der Spieldose",
-	"In der Schneekugel", "Das Kabinett der Katze", "Im Käse"]
+	"In der Schneekugel", "Das Kabinett der Katze", "Im Käse",
+	"Die Nachtbäckerei", "Unter Wasser", "Im Uhrwerk", "Der Dosenmond", "Das Mäusekino", "Die Eisdisco", "Der Garten im Krug", "Das Atelier"]
 const WIDE := 14.0
 const DEEP := 8.6
 const HIGH := 4.4
@@ -38,6 +39,8 @@ func _ready() -> void:
 		[Color("9ab8cc"), 3, color.lightened(0.1), 3], [Color("4d6b60"), 4, Color("5b7d70"), 4], [Color("c9974f"), 7, color.lightened(0.15), 7],
 		[Color("8a5a3c"), 0, Color("a0603c"), 0], [Color("7a2030"), 0, Color("8c2c3c"), 7], [Color("dcecf5"), 2, Color("5d8fb5"), 10],
 		[Color("6e1f1a"), 1, Color("54201c"), 9], [Color("e8a83c"), 5, Color("e0a038"), 5],
+		[Color("c9a47a"), 0, Color("d8954a"), 5], [Color("d8c088"), 2, Color("2f7fae"), 3], [Color("8a5a3a"), 4, Color("a8743c"), 4], [Color("a8aab4"), 6, Color("171a34"), 3],
+		[Color("5a1a20"), 7, Color("4a1420"), 7], [Color("5d8fb5"), 10, Color("26406e"), 10], [Color("5f9a4c"), 7, Color("7fb8d8"), 3], [Color("b98a5c"), 0, Color("e4dac4"), 7],
 	][kind]
 	_shell()
 	match kind:
@@ -49,6 +52,7 @@ func _ready() -> void:
 		Kind.GLOBE: _fill_globe()
 		Kind.SHRINE: _fill_shrine()
 		Kind.CHEESE: _fill_cheese()
+		_: _fill_more()
 	visible = false
 
 
@@ -178,7 +182,7 @@ func _shell() -> void:
 	_border(Vector3(WIDE, 14, 1), Vector3(0, 12, -DEEP / 2.0 - 0.35))
 	for side: float in [-1.0, 1.0]:
 		_border(Vector3(1, 14, DEEP + 2.0), Vector3(side * (WIDE / 2.0 + 0.5), 12, 0))
-	if kind in [Kind.CUP, Kind.GLOBE, Kind.MUSIC, Kind.CHEESE]:
+	if kind in [Kind.CUP, Kind.GLOBE, Kind.MUSIC, Kind.CHEESE, Kind.AQUARIUM, Kind.GARDEN]:
 		door = Vector3(-4.9, 0, -2.7)
 		_round_wall()
 	else:
@@ -235,6 +239,11 @@ func _milky() -> bool:
 
 func title() -> String:
 	return "In der Milchtüte" if kind == Kind.CUP and _milky() else NAMES[kind]
+
+
+## Die neueren Räume stehen in secret_parlor.gd.
+func _fill_more() -> void:
+	pass
 
 
 ## Tee am Boden, Zuckerwürfel als Treppe, ein Löffel als Brücke zum Teebeutel.

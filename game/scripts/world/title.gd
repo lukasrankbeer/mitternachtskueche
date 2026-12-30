@@ -3,7 +3,7 @@ extends Control
 
 const ACTIONS := {
 	&"up": "Hoch", &"down": "Runter", &"left": "Links", &"right": "Rechts",
-	&"jump": "Springen", &"power": "Kraft", &"grab": "Greifen", &"call": "Rufen",
+	&"jump": "Springen", &"power": "Kraft", &"grab": "Greifen", &"call": "Rufen und Weg zeigen",
 }
 ## Steht statt einer Person für die Tasten aller Controller.
 const PAD := 0

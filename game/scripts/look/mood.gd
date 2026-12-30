@@ -42,7 +42,7 @@ static func reflect(env: Environment, cold := false) -> void:
 	env.fog_density = 0.0
 	env.fog_sky_affect = 0.0
 	env.fog_height = -2.0
-	env.fog_height_density = 0.16
+	env.fog_height_density = 0.045
 
 
 ## Schatten kippen in der Küche ins Glutrote, im Kühlschrank ins Eisblaue, wie in einem Film.

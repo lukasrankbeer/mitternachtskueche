@@ -10,6 +10,13 @@ const ROUTES := {
 	K.NEST: [Vector3(-2.3, -3.6, 0.9), Vector3(0.0, -3.7, 2.0)],
 	K.GLOBE: [Vector3(3.6, -1.8, 1.1)],
 	K.CHEESE: [Vector3(5.6, 1.6, 0.8), Vector3(5.4, -0.4, 1.7), Vector3(2.6, -2.7, 2.5)],
+	K.BAKERY: [Vector3(-2.4, -1.4, 0.8), Vector3(-1.4, -3.0, 1.7), Vector3(0.4, -3.6, 2.5)],
+	K.AQUARIUM: [Vector3(1.6, -1.0, 0.8), Vector3(3.4, -2.2, 1.7), Vector3(1.2, -3.1, 2.6)],
+	K.CLOCKWORK: [Vector3(0.2, -1.4, 0.8), Vector3(2.9, -2.0, 1.6), Vector3(5.2, -1.2, 2.4)],
+	K.SPACE: [Vector3(0.0, -2.6, 1.4), Vector3(2.9, -2.9, 2.7)],
+	K.CINEMA: [Vector3(5.4, -0.6, 0.7), Vector3(5.6, 1.4, 1.4)],
+	K.GARDEN: [Vector3(-0.9, -2.6, 0.8), Vector3(1.0, -3.0, 1.7), Vector3(3.3, -2.8, 2.6)],
+	K.STUDIO: [Vector3(5.3, 0.7, 0.8), Vector3(5.6, -0.9, 1.7), Vector3(5.6, -2.7, 2.6)],
 }
 
 
@@ -67,6 +74,8 @@ func _rooms_of(titles: Array) -> void:
 		check(not _hideouts(true).is_empty(), title)
 		for h: Hideout in _hideouts(true):
 			var what := "%s, %s" % [title, h.inside.title()]
+			for p in room.session.players:
+				steer_at(p.kind, p.position.x, p.position.z)
 			person(EIS).place(_before(h, -4.6) if h.form != Hideout.Form.CLOTH else h.global_transform * Vector3(0, 0.1, 6.0))
 			person(FUNKE).place(_before(h, 0.0))
 			await frames(10)
@@ -107,6 +116,8 @@ func _rooms_of(titles: Array) -> void:
 				person(EIS).place(here + Vector3(3.0, 0.3, 1.6))
 				await frames(20)
 				check(h.inside._prizes.is_empty(), "erster und letzter Ton")
+			if h.inside.kind in [K.CINEMA, K.DISCO]:
+				h.inside._reward(Vector3.UP)
 			for b: GoldButton in h.inside.find_children("*", "GoldButton", true, false):
 				var high := b.position.y > 1.3
 				await _collect(b, here + (Vector3(-3.4, 0.1, 1.0) if high or b.position.x < 3.5 else Vector3(3.0, 0.1, 0.6)), turned if high else [])
@@ -114,6 +125,7 @@ func _rooms_of(titles: Array) -> void:
 			# Wieder hinaus: erst wenn beide am Tor sind.
 			var door: Vector3 = here + h.inside.door
 			person(EIS).place(here + Vector3(4.0, 0.1, 3.4))
+			steer_at(EIS, person(EIS).position.x, person(EIS).position.z)
 			person(FUNKE).place(door + Vector3(0, 0.1, 1.6))
 			await go_at(FUNKE, door, 1.0)
 			await frames(40)
@@ -132,11 +144,15 @@ func test_rooms_a() -> void:
 
 
 func test_rooms_b() -> void:
-	await _rooms_of(["butterdose", "popcorn", "vorratsschrank"])
+	await _rooms_of(["butterdose", "popcorn"])
 
 
 func test_rooms_c() -> void:
-	await _rooms_of(["tuerfach", "gemuesefach", "eisschale"])
+	await _rooms_of(["tuerfach", "gemuesefach"])
+
+
+func test_rooms_d() -> void:
+	await _rooms_of(["vorratsschrank", "eisschale"])
 
 
 func test_buttons_are_kept_and_give_hats() -> void:
@@ -153,8 +169,8 @@ func test_buttons_are_kept_and_give_hats() -> void:
 	check_eq(Hats.sewn(9), Hats.Kind.NONE)
 	Hats.wear(Hats.Kind.EARS)
 	check_eq(Hats.worn(), Hats.Kind.EARS)
-	check(Game.most_buttons() >= Hats.BUTTONS[Hats.Kind.TOPPER], "genug für den Zylinder")
-	for kind: Hats.Kind in [Hats.Kind.EARS, Hats.Kind.TOPPER]:
+	check(Game.most_buttons() >= Hats.BUTTONS[Hats.Kind.HELMET], "genug für den Raumhelm")
+	for kind: Hats.Kind in [Hats.Kind.EARS, Hats.Kind.TOPPER, Hats.Kind.HELMET]:
 		var hat := Hats.build(kind)
 		check(hat.get_child_count() > 1, "gebaut")
 		hat.free()

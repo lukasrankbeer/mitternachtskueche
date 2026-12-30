@@ -23,6 +23,9 @@ var help_after := 18.0
 ## Was es zu sehen gibt: [bis z, Text für Funke, Text für Eiswürfel]. Leer: Hier wird gleich alles erklärt.
 var sights: Array = []
 var checkpoint := 0
+## Hilft das Glühwürmchen von selbst? Im Kampf stört es.
+var guided := true
+var firefly: Firefly
 var route: Route
 var _stuck := 0.0
 var _way := 0.0
@@ -328,6 +331,9 @@ func _make_pretty() -> void:
 	Mood.reflect(night, cold)
 	Mood.vignette(self)
 	Dressing.furnish(self)
+	if route != null:
+		firefly = Firefly.make(self)
+		add_child(firefly)
 	Pace.keep(self)
 
 

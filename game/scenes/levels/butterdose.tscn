@@ -303,6 +303,9 @@ script = ExtResource("hideout")
 form = 5
 color = Color(0.74, 0.46, 0.22, 1)
 lock = 0
+room = 8
+room_at = Vector3(100, 0.0, -3.2)
+glow = 0.5
 
 [node name="Gelaende10" type="StaticBody3D" parent="World"]
 position = Vector3(34.0, 2.3, -26.1)
@@ -320,7 +323,7 @@ form = 4
 color = Color(0.94, 0.69, 0.22, 1)
 lock = 0
 room = 7
-room_at = Vector3(100, 0.3, -18.6)
+room_at = Vector3(150, 0.3, -18.6)
 glow = 0.15
 
 [node name="Versteck12" type="Node3D" parent="World"]

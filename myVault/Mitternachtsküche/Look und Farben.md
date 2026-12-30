@@ -68,6 +68,9 @@ Funkenflug, Dampf, Schneesterne, Frost, der sich ausbreitet, Popcorn-Ploppen, Gl
 
 ## Feinschliff vom 29.12.2026
 - **Kanten:** Alle Klötze haben runde Kanten, die Licht fangen. Scharfe Kanten sehen nach Baukasten aus.
+- **Verdeckt:** Steht eine Figur hinter etwas, leuchtet ihr Umriss hindurch, Funke als Tropfen, Eiswürfel als Würfel. Was im Weg steht, wird zusätzlich durchsichtig.
+- **Wegweiser:** Ein Glühwürmchen fliegt voraus, zu Beginn, nach dem Rufen und wenn 11 s nichts vorangeht. Rätsel verrät es nicht.
+- **Raum:** Jede Welt steht in einem richtigen Zimmer mit Wänden, Fenstern und eigenen kleinen Szenen, nicht auf leerem Boden.
 - **Hintergrund:** dunkler und stumpfer als der Weg, mit Bodennebel und unscharfer Ferne. Wer die Augen zusammenkneift, muss Weg und Figuren noch erkennen.
 - **Figuren:** schwebende Hände, große Augen, die zum Partner schauen, Mund und Bäckchen.
 - **Lichterkette:** blasses Gelb, nur in der warmen Küche.

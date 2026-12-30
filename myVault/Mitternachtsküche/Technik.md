@@ -98,3 +98,11 @@ Doppelklick auf `Entwicklerseite starten.cmd`. Nur für uns: Der Ordner `game/de
 - **Klänge:** jede Fassung, Lautstärke, Tonhöhe, Hall und Helligkeit. Eigene Dateien nach `entwickler/eigene/` legen. Fehlen die Fassungen: `python tools_src/klangwahl.py`.
 - **Notizen:** Urteile und Bilder liegen in `entwickler/ergebnis/`, lesbar in `Bewertung.md`. Klangänderungen gelten nur auf der Entwicklerseite, bis sie eingebaut werden.
 - Sie nutzt eine Kopie des Spielstands, der echte bleibt unberührt.
+
+## Leben neben dem Weg vom 30.12.2026
+- **Kulisse:** `game/scripts/backdrop/backdrop.gd` baut das Zimmer und stellt die Szenen dorthin, wo die Kamera sie vom Weg aus sieht und wo sie nichts verdecken. Welche wohin gehören, steht in `SCENES`. Neue Szenen kommen in `kitchen_scene.gd` oder `fridge_scene.gd`, die Bausteine dafür stehen in `diorama.gd`. Keine davon hat feste Körper. Sie bewegen sich nur in der Nähe der Kamera.
+- **Silhouette:** `look/durchblick.gdshader` malt den Umriss nur dort, wo etwas mindestens 0,75 m vor der Figur steht.
+- **Glühwürmchen:** `look/firefly.gd`, folgt `route.gd`. Beim Boss ist es aus (`guided = false`).
+- **Kleinkram:** `fun/plaything.gd`, verteilt von `dressing.gd` in `_scatter_toys`. Bleibt weg von Rätseln, Gefahren, Sternen und hohlen Gegenständen.
+- **Geheimräume:** die ersten acht in `fun/secret_room.gd`, die neueren in `fun/secret_parlor.gd`. Eingänge stehen in `tools_src/abschnitte.py`.
+- Gemessen bei 1920 × 1080: im Schnitt 88 bis 137 Bilder je Sekunde in sechs Abschnitten. Das 3D-Bild wird dabei auf 60 bis 80 % Auflösung gerechnet.

@@ -19,6 +19,7 @@ var _turn := 0
 func _ready() -> void:
 	super()
 	help_after = 10.0
+	guided = false
 	boss.aim = _targets
 	for floe: Floe in %Floes.get_children():
 		boss.floes.append(floe)

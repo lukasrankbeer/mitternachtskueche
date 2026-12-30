@@ -2,12 +2,12 @@ class_name Hats
 extends RefCounted
 ## Hüte als Belohnung für Sternenzucker. Der Partyhut lässt sich auch mit einer alten Tastenfolge holen.
 
-enum Kind { NONE, COOK, PARTY, CROWN, EARS, TOPPER }
+enum Kind { NONE, COOK, PARTY, CROWN, EARS, TOPPER, HELMET }
 
-const NAMES := ["keiner", "Kochmütze", "Partyhut", "Krone", "Katzenohren", "Zylinder"]
+const NAMES := ["keiner", "Kochmütze", "Partyhut", "Krone", "Katzenohren", "Zylinder", "Raumhelm"]
 const PRICE := [0, 20, 40, 60]
 ## Diese gibt es für Goldknöpfe.
-const BUTTONS := { Kind.EARS: 8, Kind.TOPPER: 24 }
+const BUTTONS := { Kind.EARS: 8, Kind.TOPPER: 24, Kind.HELMET: 56 }
 
 
 static func has(kind: Kind) -> bool:
@@ -17,7 +17,7 @@ static func has(kind: Kind) -> bool:
 
 
 static func worn() -> Kind:
-	var kind: int = clampi(Settings.value("spiel", "hut", 0), 0, Kind.TOPPER)
+	var kind: int = clampi(Settings.value("spiel", "hut", 0), 0, Kind.size() - 1)
 	return kind if has(kind) else Kind.NONE
 
 
@@ -82,4 +82,13 @@ static func build(kind: Kind) -> Node3D:
 			Shapes.add(hat, Shapes.tube(0.187, 0.187, 0.08), Shapes.paint(Color("c23b2a")), Vector3(0, 0.09, 0))
 			var gold := Stoff.paint(Color("ffc22e"), "metall", 0.4, 0.35, 0.85)
 			Shapes.add(hat, Shapes.tube(0.06, 0.06, 0.03), gold, Vector3(0, 0.1, 0.19)).rotation.x = PI / 2.0
+		Kind.HELMET:
+			# Sitzt um den Kopf herum, das Gesicht bleibt frei zu sehen.
+			var steel := Stoff.paint(Color("d8e2e8"), "metall", 0.6, 0.4, 0.6)
+			var dome := Shapes.add(hat, Shapes.ball(0.3), Shapes.paint(Color(0.8, 0.93, 1.0, 0.28), 0.03, 0.1), Vector3(0, 0.14, 0))
+			dome.scale.y = 0.85
+			Shapes.add(hat, Shapes.ring(0.26, 0.33), steel, Vector3(0, 0.04, 0))
+			Shapes.add(hat, Shapes.tube(0.012, 0.012, 0.26), steel, Vector3(0.12, 0.46, 0))
+			Shapes.add(hat, Shapes.ball(0.045), Shapes.paint(Color("ff5a3a"), 0.3, 2.2), Vector3(0.12, 0.6, 0))
+			Shapes.add(hat, Shapes.ball(0.05), Shapes.paint(Color("ffd34a"), 0.4, 0.8), Vector3(0, 0.05, 0.32))
 	return hat

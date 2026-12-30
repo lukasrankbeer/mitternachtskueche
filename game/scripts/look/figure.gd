@@ -43,6 +43,7 @@ var _hat: Node3D
 var _rest := 0.0
 var _dream: Node3D
 var asleep := false
+var ghost: MeshInstance3D
 var _wade := 0.0
 var _finery: Finery
 var _legs: Node3D
@@ -315,6 +316,19 @@ func _fidget(delta: float, speed: float) -> void:
 		2: _tilt.nudge(Vector3(0, 0, randf_range(1.2, 2.2) * (1.0 if randf() < 0.5 else -1.0)))
 
 
+## Leuchtender Umriss hinter Wänden und Tassen, damit man sich nie aus den Augen verliert.
+func _build_ghost() -> void:
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://scripts/look/durchblick.gdshader")
+	paint.render_priority = 100
+	paint.set_shader_parameter("color", Color("ff8a2a") if player.kind == Player.Kind.FUNKE else Color("5cc8ff"))
+	paint.set_shader_parameter("cube", player.kind == Player.Kind.EIS)
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2.ONE * 1.5
+	ghost = Shapes.add(self, sheet, paint, Vector3(0, 0.52, 0))
+	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 ## Alles, was die Figur lebendig macht: Glut oder Kältehauch, Spuren, Falter.
 func _build_life() -> void:
 	_trail = Trail.make(player)
@@ -325,6 +339,7 @@ func _build_life() -> void:
 			add_child(Moth.new())
 	else:
 		_wake = Efx.steady(self, "aura_eis")
+	_build_ghost()
 	for part in find_children("*", "GeometryInstance3D", true, false):
 		(part as GeometryInstance3D).layers = 2
 	for part in player.get_node("Shadow").get_children() + [player.get_node("Shadow")]:

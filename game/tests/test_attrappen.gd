@@ -3,7 +3,7 @@ extends "res://tests/test_verstecke.gd"
 
 
 ## Attrappen lassen sich betreten, führen aber nirgends hin und halten niemanden fest.
-func test_most_are_only_decoration() -> void:
+func test_some_are_only_decoration() -> void:
 	var fake := 0
 	var real := 0
 	for title in Game.LEVELS:
@@ -24,7 +24,7 @@ func test_most_are_only_decoration() -> void:
 				await frames(1)
 			button(FUNKE, JOY_BUTTON_A, false)
 			check(Vector2(person(FUNKE).position.x - out.x, person(FUNKE).position.z - out.z).length() < 1.0, "%s, %s: kommt wieder heraus, steht bei %s" % [title, h.name, h.to_local(person(FUNKE).global_position)])
-	check(real >= 9 and fake > real, "%d echte, %d Attrappen" % [real, fake])
+	check(real >= 17 and fake >= 10, "%d echte, %d Attrappen" % [real, fake])
 
 
 ## Knöpfe draußen: vom Weg aus zu Fuß erreichbar, über alles, was dort herumsteht.
