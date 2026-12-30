@@ -3,6 +3,7 @@ extends VBoxContainer
 ## Oben links: Stufe und Weg zur nächsten. Beim Aufstieg zeigt eine Tafel, was beide jetzt können.
 
 const SHOW_TIME := 7.0
+const BOARD_WIDTH := 500.0
 
 var _label := Label.new()
 var _bar := ProgressBar.new()
@@ -50,7 +51,7 @@ func refresh() -> void:
 		_bar.value = Growth.progress()
 
 
-## Tafel in der Bildmitte oben, das Spiel läuft weiter.
+## Tafel links unter dem Balken: Die Figuren in der Mitte und die Ergebnistafel bleiben frei.
 func announce(level: int) -> void:
 	if is_instance_valid(_board):
 		_board.queue_free()
@@ -64,9 +65,7 @@ func announce(level: int) -> void:
 		_line(list, "%s ist jetzt %s" % [Tips.NAMES[kind], Growth.NAMES[kind][level - 1]], 34, Palette.HEAT if kind == Player.Kind.FUNKE else Palette.COLD)
 		_line(list, Growth.GIFTS[level - 1][kind], 30, Palette.MOON)
 	get_parent().add_child(_board)
-	_board.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
-	_board.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_board.offset_top = 110.0
+	_board.position = Vector2(offset_left, 120.0)
 	_board.modulate.a = 0.0
 	var show_up := _board.create_tween()
 	show_up.tween_property(_board, "modulate:a", 1.0, 0.25)
@@ -79,6 +78,8 @@ func _line(list: VBoxContainer, text: String, font_size: int, color: Color) -> v
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = BOARD_WIDTH
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	list.add_child(label)

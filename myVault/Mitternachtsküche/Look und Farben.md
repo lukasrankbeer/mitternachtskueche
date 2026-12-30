@@ -63,7 +63,7 @@ Funkenflug, Dampf, Schneesterne, Frost, der sich ausbreitet, Popcorn-Ploppen, Gl
 - **Ton des Spiels:** gemütlich, etwas unheimlich, viel Humor. Niemand stirbt.
 - **Musik:** leise Nachtmusik, bei Bossen kommen Töpfe und Besteck als Schlagzeug dazu.
 - **Geräusche:** Funke knistert, Eiswürfel klirrt. Beide sprechen nicht, sie geben nur Laute von sich.
-- **Anzeigen:** im Spiel sparsam: Hinweiskarten mit Tastenkappen, Stufe, Sternenzucker. Menüs aus Kohle und Eis mit runder, gut lesbarer Schrift.
+- **Anzeigen:** im Spiel sparsam: Hinweiskarten mit Tastenkappen, Stufe, Sternenzucker. In der Pause verschwinden sie. Die Tafel beim Stufenaufstieg steht links, damit die Figuren frei bleiben. Menüs aus Kohle und Eis mit runder, gut lesbarer Schrift.
 - **Hilfe für Farbsehschwäche:** Heiß flimmert, kalt glitzert. Die Farbe ist nie der einzige Hinweis.
 
 ## Feinschliff vom 29.12.2026

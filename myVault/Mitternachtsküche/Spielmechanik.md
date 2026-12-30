@@ -85,7 +85,7 @@ Auch ohne einen Stern erreicht man vor dem Boss Stufe 4. Kein Rätsel setzt eine
 | Doppelregler | heiß und kalt gleichzeitig halten | Glas, Herdkante |
 | Topf | Zeiger je 2 s im grünen Feld halten: warm, kalt, dazwischen. Auf der Flucht heizt er von selbst weiter | Butterdose, Herdkante |
 | Schwammwaage | gefroren zählt ein Schwamm seine Punkte, trocken nichts. Ziel 5 | Popcorn |
-| Katzenwache | sie schaut zu dem, der ruft. Wen sie ansieht, der muss stillstehen. Ring am Boden weiß: noch Zeit zum Anhalten, gelb: stillstehen, rot: gleich schlägt sie zu | Popcorn |
+| Katzenwache | sie schaut zu dem, der ruft. Wen sie ansieht, der muss stillstehen. Ring am Boden weiß und groß, zieht sich zu: noch Zeit zum Anhalten, gelb und eng: stillstehen, rot und zitternd: gleich schlägt sie zu | Popcorn |
 | Topfdeckel-Memory | jeder hält einen Deckel offen, fünf Paare. Beim Mäusepaar werden zwei Deckel vertauscht | Glas |
 | Was ist anders? | 5, 6, dann 7 Sachen merken, ein Tuch fällt davor. Danach ist eine neu, zwei sind vertauscht oder eine Farbe ist anders. Beide wählen gemeinsam. Nach einem falschen Tipp hüpft kurz, was anders war | Butterdose |
 

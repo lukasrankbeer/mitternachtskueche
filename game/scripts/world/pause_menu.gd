@@ -16,6 +16,7 @@ var _options: MenuPage
 
 func _ready() -> void:
 	MenuPage.add_controls()
+	visibility_changed.connect(_clear_the_view)
 	hide()
 	$Center/List/Heading.add_theme_font_override("font", Ui.headline())
 	$Center/List/Heading.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -30,6 +31,13 @@ func _ready() -> void:
 	_list.add_child(settings)
 	_list.move_child(settings, _buttons[&"title"].get_index())
 	settings.pressed.connect(show_options)
+
+
+## Titel, Hinweise und Zähler des Abschnitts schienen sonst durch das Menü.
+func _clear_the_view() -> void:
+	var hud := get_parent().get_node_or_null("Hud") as CanvasLayer
+	if hud != null:
+		hud.visible = not visible
 
 
 func _input(event: InputEvent) -> void:

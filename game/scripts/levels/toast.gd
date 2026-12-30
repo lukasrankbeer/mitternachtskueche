@@ -13,7 +13,7 @@ var slots: Array[ToastSlot] = []
 var _age := 0.0
 var _landed := false
 var _slab: Node3D
-var _shadow: MeshInstance3D
+var _mark: LandingMark
 
 
 func _ready() -> void:
@@ -21,8 +21,7 @@ func _ready() -> void:
 	_slab = slab(self)
 	if randi() % 5 == 0:
 		_burn_a_smile()
-	_shadow = Shapes.add(self, Shapes.tube(HIT_RADIUS, HIT_RADIUS, 0.02), Shapes.paint(Color(0.78, 0.2, 0.12, 0.55)), Vector3(0, 0.05, 0))
-	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mark = LandingMark.make(self, HIT_RADIUS)
 	_move(0.0)
 
 
@@ -64,11 +63,11 @@ func _move(part: float) -> void:
 		return
 	_slab.position.y = 0.25 + 13.0 * (1.0 - part * part)
 	_slab.rotation = Vector3(0.6, 0.3, 0.4) * (1.0 - part) * 5.0
-	_shadow.scale = Vector3(0.25 + 0.75 * part, 1, 0.25 + 0.75 * part)
+	_mark.close_in(part)
 
 
 func _land() -> void:
-	_shadow.hide()
+	_mark.hide()
 	for slot in slots:
 		if slot.covers(global_position) and slot.catch_toast():
 			queue_free()

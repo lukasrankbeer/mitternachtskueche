@@ -55,6 +55,9 @@ func _ready() -> void:
 	_words.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_words.alignment = BoxContainer.ALIGNMENT_CENTER
 	_words.add_theme_constant_override("separation", 10)
+	for label: Label in [_small, _saying]:
+		label.add_theme_color_override("font_outline_color", Palette.NIGHT)
+		label.add_theme_constant_override("outline_size", 14)
 	for label: Label in [_small, _big, _saying]:
 		_words.add_child(label)
 	_words.modulate.a = 0.0

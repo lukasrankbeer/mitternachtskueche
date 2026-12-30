@@ -22,6 +22,8 @@ var showing := -1.0
 ## Fliesen, die nach einem Fehler kurz blinken: Vector3i(Seite, Reihe, Spalte).
 var marks := {}
 var _mark_left := 0.0
+## Zwei Linien über beide Seiten: Diese Reihe ist dran, für beide.
+var row_mark: Node3D
 var _tiles: Array = [[], []]
 var _stand: Array[float] = [0.0, 0.0]
 var _tile: Array = [Vector2i(-1, -1), Vector2i(-1, -1)]
@@ -62,6 +64,12 @@ func _build() -> void:
 				tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_tiles[side].append(paint)
 	Shapes.add(self, Shapes.box(Vector3(0.12, 0.06, ROWS * DEEP)), Shapes.paint(Palette.MOON, 0.4, 0.5), Vector3(0, 0.03, FIRST + (ROWS - 1) * DEEP / 2.0))
+	row_mark = Node3D.new()
+	add_child(row_mark)
+	for edge: float in [-0.5, 0.5]:
+		var line := Shapes.add(row_mark, Shapes.box(Vector3(6 * WIDE + 1.0, 0.03, 0.09)), Shapes.paint(Color("ffd76a"), 0.4, 1.2), Vector3(0, 0.03, edge * DEEP))
+		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	row_mark.position = Vector3(0, 0.02, spot(0, 0, 0).z)
 	lamp = RiddlePart.make(self, Vector3(0, 0.02, FIRST + ROWS * DEEP + 0.75), Vector3(1.3, 0.4, 1.3), [H, C], 0.4)
 	together(lamp, show_paths)
 	Shapes.add(lamp, Shapes.tube(0.3, 0.46, 0.5), Stoff.paint(Color("7d8fb8"), "metall", 1.0, 0.6, 0.6), Vector3(0, 0.25, 0))
@@ -113,6 +121,9 @@ func _work(delta: float) -> void:
 		if _mark_left <= 0.0:
 			marks.clear()
 		_paint()
+	var row := mini(done[0], done[1])
+	row_mark.visible = showing < 0.0 and row < ROWS
+	row_mark.position.z = move_toward(row_mark.position.z, spot(0, mini(row, ROWS - 1), 0).z, delta * 5.0)
 	for p: Player in _players():
 		_follow(p, delta)
 	if done[0] >= ROWS and done[1] >= ROWS:

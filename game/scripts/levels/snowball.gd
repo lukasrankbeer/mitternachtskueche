@@ -12,7 +12,7 @@ var floes: Array[Floe] = []
 var _age := 0.0
 var _landed := false
 var _ball: Node3D
-var _shadow: MeshInstance3D
+var _mark: LandingMark
 
 
 func _ready() -> void:
@@ -23,8 +23,7 @@ func _ready() -> void:
 	Shapes.add(_ball, Shapes.ball(0.62), snow)
 	for i in 5:
 		Shapes.add(_ball, Shapes.ball(0.24), snow, Vector3(sin(i * 2.4), cos(i * 1.7), cos(i * 2.4)) * 0.48)
-	_shadow = Shapes.add(self, Shapes.tube(HIT_RADIUS, HIT_RADIUS, 0.02), Shapes.paint(Color(0.78, 0.2, 0.12, 0.55)), Vector3(0, 0.06, 0))
-	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mark = LandingMark.make(self, HIT_RADIUS)
 	_move(0.0)
 
 
@@ -45,11 +44,11 @@ func reset() -> void:
 func _move(part: float) -> void:
 	_ball.global_position = from.lerp(global_position + Vector3.UP * 0.4, part) + Vector3.UP * sin(part * PI) * 4.5
 	_ball.rotation = Vector3(4.0, 2.0, 3.0) * part
-	_shadow.scale = Vector3(0.25 + 0.75 * part, 1, 0.25 + 0.75 * part)
+	_mark.close_in(part)
 
 
 func _land() -> void:
-	_shadow.hide()
+	_mark.hide()
 	_ball.hide()
 	Efx.burst(get_parent(), "schneeplatz", global_position + Vector3.UP * 0.2)
 	SharedCamera.shake(self, 0.3)

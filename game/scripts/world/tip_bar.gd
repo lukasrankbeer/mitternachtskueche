@@ -3,6 +3,8 @@ extends HBoxContainer
 ## Unten im Bild: links Funkes Hinweis, rechts der für Eiswürfel, darüber jeweils die Tasten.
 
 const TEXT_SIZE := 34
+## Die Tasten sollen auch vom Sofa aus lesbar sein.
+const KEY_ZOOM := 1.3
 
 var _names: Array[Label] = []
 var _keys: Array[KeyCaps] = []
@@ -42,17 +44,18 @@ func _add_card(color: Color, title: String) -> void:
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 4)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 22)
+	top.add_theme_constant_override("separation", 18)
 	var name_label := Ui.burn(Ui.label(title, 32, color, true), cold, 10)
 	top.add_child(name_label)
 	var keys := KeyCaps.new()
+	keys.zoom = KEY_ZOOM
 	keys.tint = color.lerp(Palette.MOON, 0.55)
 	keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(keys)
 	list.add_child(top)
 	var text := Label.new()
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.y = 96
+	text.custom_minimum_size.y = 90
 	text.add_theme_font_size_override("font_size", TEXT_SIZE)
 	list.add_child(text)
 	card.add_child(list)

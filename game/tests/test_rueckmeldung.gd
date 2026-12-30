@@ -68,6 +68,8 @@ func test_slide_answers_from_the_wrong_side() -> void:
 	await frames(3)
 	check_eq(r.pushes, 0, "von der Seite geht es nicht")
 	check(r.refused == 0 and r.refused_left > 0.0, "aber es antwortet")
+	await frames(12)
+	check(r._arrows[0][1][0].material_override.emission_energy_multiplier > 2.5, "eigene Pfeile leuchten auf")
 	await frames(80)
 	check(r.refused_left <= 0.0, "und beruhigt sich")
 
@@ -163,3 +165,84 @@ func test_cat_light_shows_grace() -> void:
 	check(not w._spots[0].light_color.is_equal_approx(calm), "Schonzeit sieht anders aus")
 	await frames(60)
 	check(w._spots[0].light_color.is_equal_approx(calm), "danach wieder gelb")
+
+
+func test_pause_hides_what_lies_behind() -> void:
+	await open_level("levels/butterdose")
+	check(room.get_node("Hud").visible, "im Spiel zu sehen")
+	room.pause_menu.open("Stufe 1")
+	check(not room.get_node("Hud").visible, "in der Pause weg")
+	room.pause_menu.choose(&"resume")
+	check(room.get_node("Hud").visible, "danach wieder da")
+
+
+func test_growth_board_leaves_figures_and_result_free() -> void:
+	await open_level("levels/butterdose")
+	unleash()
+	for at in 4:
+		room._growth_bar.announce(at + 1)
+		room._show_result()
+		await frames(30)
+		var growth: Control = room._growth_bar._board
+		check(get_viewport().get_visible_rect().encloses(growth.get_global_rect()), "passt ins Bild: %s" % growth.get_global_rect())
+		check(not growth.get_global_rect().intersects(room._board.get_global_rect()), "verdeckt das Ergebnis nicht")
+		check(growth.get_global_rect().end.x < get_viewport().get_visible_rect().get_center().x - 60.0, "Mitte bleibt frei: %s" % growth.get_global_rect())
+
+
+func test_key_caps_are_large_and_fit() -> void:
+	await open_level("levels/butterdose")
+	await frames(10)
+	for keys: KeyCaps in room.find_children("*", "KeyCaps", true, false):
+		check(keys.zoom > 1.0, "größer als früher: %.2f" % keys.zoom)
+		check(keys.used > 0.0 and keys.used <= keys.size.x, "%.0f von %.0f" % [keys.used, keys.size.x])
+	var tight := KeyCaps.new()
+	room.get_node("Hud").add_child(tight)
+	tight.zoom = 1.25
+	tight.size = Vector2(300, 60)
+	tight.show_for(PlayerInput.keyboard(1))
+	await frames(12)
+	check(tight.zoom < 1.25, "wird kleiner, wenn der Platz nicht reicht")
+
+
+func test_landing_mark_closes_in() -> void:
+	await open_level("levels/toaster")
+	for thing: Node3D in [Toast.new(), Snowball.new()]:
+		room.toaster.active = false
+		room.add_child(thing)
+		await frames(3)
+		var wide: float = thing._mark.ring.scale.x
+		await frames(68)
+		check(wide > 1.3 and thing._mark.ring.scale.x < 1.15 and thing._mark.ring.scale.x >= 1.0, "zieht sich zusammen: %.2f, %.2f" % [wide, thing._mark.ring.scale.x])
+		thing.queue_free()
+
+
+func test_step_path_shows_the_row() -> void:
+	await open_level("levels/eisschale")
+	unleash()
+	var r: StepPath = room.steps
+	await frames(3)
+	check(r.row_mark.visible and absf(r.row_mark.position.z - r.spot(0, 0, 0).z) < 0.05, "erste Reihe")
+	r.done = [1, 0]
+	await frames(30)
+	check(absf(r.row_mark.position.z - r.spot(0, 0, 0).z) < 0.05, "wartet auf beide")
+	r.done = [1, 1]
+	await frames(60)
+	check(absf(r.row_mark.position.z - r.spot(0, 1, 0).z) < 0.05, "zweite Reihe")
+	r.showing = 0.0
+	await frames(2)
+	check(not r.row_mark.visible, "lenkt beim Merken nicht ab")
+
+
+func test_cat_ring_differs_without_color() -> void:
+	await open_level("levels/popcorn")
+	unleash()
+	await start_at(3)
+	var w: CatWatch = room.watch
+	person(EIS).place(w.global_position + Vector3(4, 0.05, w.length - 2))
+	person(FUNKE).place(w.global_position + Vector3(0, 0.05, w.length - 2))
+	await frames(90)
+	w.hear(person(FUNKE))
+	await frames(4)
+	var early := w._rings[0].scale.x
+	await frames(60)
+	check(early > 1.25 and is_equal_approx(w._rings[0].scale.x, 1.0), "weit: %.2f, dann eng: %.2f" % [early, w._rings[0].scale.x])

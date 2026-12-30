@@ -113,6 +113,11 @@ func _work(delta: float) -> void:
 			var paint: StandardMaterial3D = ring.material_override
 			paint.albedo_color = spot.light_color
 			paint.emission = spot.light_color
+			# Auch ohne Farben zu lesen: Der Ring zieht sich zu, liegt still oder zittert.
+			var wide := 1.0 + 0.7 * clampf(-seen / TURN_GRACE, 0.0, 1.0)
+			if seen > 0.05:
+				wide += 0.16 * absf(sin(Time.get_ticks_msec() * 0.03))
+			ring.scale = Vector3(wide, 0.15, wide)
 		var moves := p.velocity.length() > STILL and not p.is_gliding()
 		if not p in inside or not is_seen(p) or not moves:
 			var before: float = _moving.get(p, 0.0)
