@@ -40,11 +40,11 @@ func _walk_in(kind: int, h: Hideout, seconds := 2.5) -> void:
 	var goal := h.global_transform * Vector3(0, 0, 0 if h.form in [Hideout.Form.PIPE, Hideout.Form.CLOTH] else -0.8)
 	for i in int(seconds * 60):
 		steer_at(kind, goal.x, goal.z)
-		button(kind, JOY_BUTTON_A, h.form == Hideout.Form.PIPE and i % 50 < 25 and not h.is_in(person(kind).global_position))
+		button(kind, JOY_BUTTON_B, h.form == Hideout.Form.PIPE and i % 50 < 25 and not h.is_in(person(kind).global_position))
 		await frames(1)
 		if h.inside != null and h.inside.visible:
 			break
-	button(kind, JOY_BUTTON_A, false)
+	button(kind, JOY_BUTTON_B, false)
 
 
 func _before(h: Hideout, side: float) -> Vector3:
@@ -64,7 +64,7 @@ func _collect(b: GoldButton, start: Vector3, route: Array) -> void:
 		if b.taken:
 			return
 		steer_at(EIS, b.global_position.x, b.global_position.z)
-		button(EIS, JOY_BUTTON_A, i % 50 < 25 and i > 60)
+		button(EIS, JOY_BUTTON_B, i % 50 < 25 and i > 60)
 		await frames(1)
 
 
@@ -92,9 +92,9 @@ func _rooms_of(titles: Array) -> void:
 				check(not h.is_open, "zugefroren")
 				person(FUNKE).facing = -h.global_basis.z
 				person(FUNKE).place(h.global_transform * Vector3(0, 0.1, 1.2))
-				button(FUNKE, JOY_BUTTON_B, true)
+				button(FUNKE, JOY_BUTTON_A, true)
 				await frames(50)
-				button(FUNKE, JOY_BUTTON_B, false)
+				button(FUNKE, JOY_BUTTON_A, false)
 				check(h.is_open, what + ": Funke taut es auf")
 			await _walk_in(FUNKE, h)
 			check(h.is_in(person(FUNKE).global_position), what + ": passt hinein, steht bei %s" % h.to_local(person(FUNKE).global_position))

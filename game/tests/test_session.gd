@@ -81,7 +81,7 @@ func test_jump_pressed_while_falling_is_forgotten() -> void:
 	var input := PlayerInput.joypad(0)
 	var e := InputEventJoypadButton.new()
 	e.device = 0
-	e.button_index = JOY_BUTTON_A
+	e.button_index = JOY_BUTTON_B
 	e.pressed = true
 	input.feed(e)
 	input.forget_presses()

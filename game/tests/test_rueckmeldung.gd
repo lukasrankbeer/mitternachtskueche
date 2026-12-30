@@ -9,12 +9,12 @@ func test_charge_shows_until_it_strikes() -> void:
 	person(FUNKE).place(lid.global_position + Vector3(0, 0.05, 0))
 	await frames(5)
 	check_eq(lid.charge, 0.0, "ohne Taste kein Balken")
-	button(FUNKE, JOY_BUTTON_B, true)
+	button(FUNKE, JOY_BUTTON_A, true)
 	await frames(8)
 	check(person(FUNKE).power.target == lid and lid.charge > 0.2 and lid.charge < 0.9, "lädt sichtbar: %.2f" % lid.charge)
 	await frames(24)
 	check_eq(lid.charge, 0.0, "nach dem Wirken kein Flackern, solange gehalten wird")
-	button(FUNKE, JOY_BUTTON_B, false)
+	button(FUNKE, JOY_BUTTON_A, false)
 
 
 func test_toaster_takes_turns_and_hurries_for_butter() -> void:

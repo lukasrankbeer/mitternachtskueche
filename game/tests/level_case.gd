@@ -175,12 +175,12 @@ func cross_baths(baths: Array) -> void:
 
 func use_power(kind: int, thing: Thing, wanted: Reaction.State) -> bool:
 	person(kind).facing = Vector3.FORWARD
-	button(kind, JOY_BUTTON_B, true)
+	button(kind, JOY_BUTTON_A, true)
 	for i in 60:
 		await frames(1)
 		if thing.reaction.state == wanted:
 			break
-	button(kind, JOY_BUTTON_B, false)
+	button(kind, JOY_BUTTON_A, false)
 	return thing.reaction.state == wanted
 
 
@@ -194,8 +194,8 @@ func force_ahead(kind: int, seconds: float) -> float:
 	var farthest := 0.0
 	for i in int(seconds * 60):
 		steer_to(kind, 0.0 if i % 600 < 300 else 2.0, -200)
-		button(kind, JOY_BUTTON_A, i % 45 < 25)
-		button(kind, JOY_BUTTON_B, i % 40 < 30)
+		button(kind, JOY_BUTTON_B, i % 45 < 25)
+		button(kind, JOY_BUTTON_A, i % 40 < 30)
 		await frames(1)
 		if person(kind).is_on_floor() and not person(kind).fallen:
 			farthest = minf(farthest, pos(kind).z)
@@ -224,10 +224,10 @@ func tap_button(kind: int, which: JoyButton) -> void:
 func hop_to(kind: int, x: float, z: float, height: float, seconds := 10.0) -> bool:
 	for i in int(seconds * 60):
 		steer_to(kind, x, z)
-		button(kind, JOY_BUTTON_A, i % 50 < 25)
+		button(kind, JOY_BUTTON_B, i % 50 < 25)
 		await frames(1)
 		if pos(kind).y >= height and person(kind).is_on_floor():
-			button(kind, JOY_BUTTON_A, false)
+			button(kind, JOY_BUTTON_B, false)
 			steer_at(kind, person(kind).position.x, person(kind).position.z)
 			return true
 	return false
@@ -237,10 +237,10 @@ func hop_to(kind: int, x: float, z: float, height: float, seconds := 10.0) -> bo
 func hop_at(kind: int, x: float, z: float, height: float, seconds := 10.0) -> bool:
 	for i in int(seconds * 60):
 		steer_at(kind, x, z)
-		button(kind, JOY_BUTTON_A, i % 50 < 25)
+		button(kind, JOY_BUTTON_B, i % 50 < 25)
 		await frames(1)
 		if person(kind).position.y >= height and person(kind).is_on_floor():
-			button(kind, JOY_BUTTON_A, false)
+			button(kind, JOY_BUTTON_B, false)
 			steer_at(kind, person(kind).position.x, person(kind).position.z)
 			return true
 	return false
@@ -265,12 +265,12 @@ func take(corn: Corn) -> bool:
 ## Beide stehen am Mais, Funke lässt ihn ploppen, beide steuern in der Luft nach vorn.
 func pop_and_fly(corn: Corn, landing_z: float, height: float) -> bool:
 	person(FUNKE).facing = (corn.global_position - person(FUNKE).global_position).slide(Vector3.UP).normalized()
-	button(FUNKE, JOY_BUTTON_B, true)
+	button(FUNKE, JOY_BUTTON_A, true)
 	for i in 60:
 		await frames(1)
 		if corn.reaction.state == Reaction.State.POPPED:
 			break
-	button(FUNKE, JOY_BUTTON_B, false)
+	button(FUNKE, JOY_BUTTON_A, false)
 	for i in 300:
 		steer_to(FUNKE, -1.0, landing_z)
 		steer_to(EIS, 1.0, landing_z)
@@ -375,19 +375,19 @@ func work_at(kind: int, x: float, lane: float, stand: float, done: Callable) -> 
 	if not await go({kind: Vector2(pos(kind).x, lane)}) or not await go({kind: Vector2(x, lane)}) or not await go({kind: Vector2(x, stand)}):
 		return false
 	look_ahead(kind)
-	button(kind, JOY_BUTTON_B, true)
+	button(kind, JOY_BUTTON_A, true)
 	for i in 120:
 		await frames(1)
 		if done.call():
 			break
-	button(kind, JOY_BUTTON_B, false)
+	button(kind, JOY_BUTTON_A, false)
 	return done.call()
 
 
 func _solve_window(r: FrostWindow, z: float) -> void:
 	check(await go({EIS: Vector2(0, z + 2.0), FUNKE: Vector2(0, z + 8.0)}), "vor Fenster und Kerzen")
 	look_ahead(EIS)
-	button(EIS, JOY_BUTTON_B, true)
+	button(EIS, JOY_BUTTON_A, true)
 	for i in 90:
 		await frames(1)
 		if r.is_frosted():
@@ -395,7 +395,7 @@ func _solve_window(r: FrostWindow, z: float) -> void:
 	check(r.is_frosted(), "Zeichnung zu sehen")
 	for number: int in r.order.duplicate():
 		check(await work_at(FUNKE, FrostWindow.PLACES[number], z + 8.0, z + 7.1, func() -> bool: return number in r.lit or r.solved), "Kerze %d brennt" % number)
-	button(EIS, JOY_BUTTON_B, false)
+	button(EIS, JOY_BUTTON_A, false)
 
 
 func _solve_song(r: GlassSong, z: float) -> void:
@@ -434,26 +434,26 @@ func _solve_kettle(r: Kettle, z: float) -> void:
 	look_ahead(EIS)
 	for i in 60 * 40:
 		var goal := float(r.zones[r.step])
-		button(FUNKE, JOY_BUTTON_B, r.heat < goal - 2.0)
-		button(EIS, JOY_BUTTON_B, r.heat > goal + 2.0)
+		button(FUNKE, JOY_BUTTON_A, r.heat < goal - 2.0)
+		button(EIS, JOY_BUTTON_A, r.heat > goal + 2.0)
 		await frames(1)
 		if r.solved:
 			break
-	button(FUNKE, JOY_BUTTON_B, false)
-	button(EIS, JOY_BUTTON_B, false)
+	button(FUNKE, JOY_BUTTON_A, false)
+	button(EIS, JOY_BUTTON_A, false)
 
 
 func _solve_dials(r: TwinDials, z: float) -> void:
 	check(await go({FUNKE: Vector2(r.dials[0].position.x, z + 2.95), EIS: Vector2(r.dials[1].position.x, z + 2.95)}), "an die Regler")
 	for kind: int in [FUNKE, EIS]:
 		look_ahead(kind)
-		button(kind, JOY_BUTTON_B, true)
+		button(kind, JOY_BUTTON_A, true)
 	for i in 240:
 		await frames(1)
 		if r.solved:
 			break
 	for kind: int in [FUNKE, EIS]:
-		button(kind, JOY_BUTTON_B, false)
+		button(kind, JOY_BUTTON_A, false)
 
 
 ## Beide wirken zugleich auf dasselbe Ding, links Funke, rechts Eiswürfel.
@@ -462,13 +462,13 @@ func both_at(x: float, stand: float, done: Callable, gap := 0.42) -> bool:
 		return false
 	for kind: int in [FUNKE, EIS]:
 		look_ahead(kind)
-		button(kind, JOY_BUTTON_B, true)
+		button(kind, JOY_BUTTON_A, true)
 	for i in 90:
 		await frames(1)
 		if done.call():
 			break
 	for kind: int in [FUNKE, EIS]:
-		button(kind, JOY_BUTTON_B, false)
+		button(kind, JOY_BUTTON_A, false)
 	return done.call()
 
 
@@ -484,13 +484,13 @@ func _solve_memory(r: LidMemory, z: float) -> void:
 		check(await go({FUNKE: Vector2(at[0].x, at[0].z + 1.35), EIS: Vector2(at[1].x + 0.1, at[1].z + 1.35)}), "vor Paar %d" % sign)
 		for kind: int in [FUNKE, EIS]:
 			look_ahead(kind)
-			button(kind, JOY_BUTTON_B, true)
+			button(kind, JOY_BUTTON_A, true)
 		for i in 120:
 			await frames(1)
 			if r.done[pair[0]]:
 				break
 		for kind: int in [FUNKE, EIS]:
-			button(kind, JOY_BUTTON_B, false)
+			button(kind, JOY_BUTTON_A, false)
 		check(r.done[pair[0]], "Paar %d offen" % sign)
 	check(r.solved, "alle Paare")
 
@@ -526,12 +526,12 @@ func _solve_pantry(r: Pantry, z: float) -> void:
 	for kind: int in [FUNKE, EIS]:
 		look_ahead(kind)
 		var goal := posmod(r.shown_hour + pulls[kind] * Pantry.STEPS[kind] - 1, 12) + 1
-		button(kind, JOY_BUTTON_B, pulls[kind] > 0)
+		button(kind, JOY_BUTTON_A, pulls[kind] > 0)
 		for i in 900:
 			if r.shown_hour == goal:
 				break
 			await frames(1)
-		button(kind, JOY_BUTTON_B, false)
+		button(kind, JOY_BUTTON_A, false)
 		await frames(3)
 	check_eq(r.true_hour(), 12, "auf Mitternacht gestellt")
 	for kind: int in [FUNKE, EIS]:
@@ -547,14 +547,14 @@ func _solve_lens(r: LensNook, z: float) -> void:
 	check(await go({EIS: Vector2(x + 1.7, z + 6.6), FUNKE: Vector2(x, z + 6.3)}), "zur Linse")
 	check(await go({EIS: Vector2(x + 0.3, z + 4.0), FUNKE: Vector2(x, z + 5.6)}), "an die Linse")
 	look_ahead(EIS)
-	button(EIS, JOY_BUTTON_B, true)
+	button(EIS, JOY_BUTTON_A, true)
 	await frames(50)
 	check(r.is_frosted(), "Linse aus Eis")
 	for i in 3:
 		check(await go({FUNKE: Vector2(x + LensNook.STANDS[i], z + 5.6)}), "Platz %d" % i)
 		await frames(45)
 		check(r._clear[i] > 0.6, "Bild %d scharf: %.2f" % [i, r._clear[i]])
-	button(EIS, JOY_BUTTON_B, false)
+	button(EIS, JOY_BUTTON_A, false)
 	var number := r.cookies.find(r.wanted)
 	var plate := plan(r.plates[number])
 	check(await both_at(plate.x, plate.z + 0.9, func() -> bool: return r.solved, 0.35), "Keks %d" % number)
@@ -574,7 +574,7 @@ func _solve_jar(r: JarNook, z: float) -> void:
 	check(await go({FUNKE: Vector2(at.x + 1.9, at.z - 2.4), EIS: Vector2(at.x - 1.7, at.z - 1.6)}), "zum Glas")
 	check(await go({FUNKE: Vector2(at.x + 1.9, at.z + 0.6), EIS: Vector2(at.x - 1.75, at.z)}), "Hahn und Leck")
 	look_ahead(FUNKE)
-	button(FUNKE, JOY_BUTTON_B, true)
+	button(FUNKE, JOY_BUTTON_A, true)
 	var goal := 0
 	for i in 60 * 40:
 		if r.frozen[goal] > 4.0 and r.frozen[1 - goal] < 3.4:
@@ -585,12 +585,12 @@ func _solve_jar(r: JarNook, z: float) -> void:
 			if Vector2(pos(EIS).x - corner.x, pos(EIS).z - corner.z).length() > 0.5:
 				spot = corner
 		steer_to(EIS, spot.x, spot.z)
-		button(EIS, JOY_BUTTON_B, true)
+		button(EIS, JOY_BUTTON_A, true)
 		await frames(1)
 		if r.solved:
 			break
 	for kind: int in [FUNKE, EIS]:
-		button(kind, JOY_BUTTON_B, false)
+		button(kind, JOY_BUTTON_A, false)
 	steer_to(EIS, pos(EIS).x, pos(EIS).z)
 	check(r.solved, "Korken oben: %.2f" % r.level)
 
@@ -605,12 +605,12 @@ func _solve_cat(r: CatWatch, z: float) -> void:
 
 
 func press_until(kind: int, done: Callable) -> void:
-	button(kind, JOY_BUTTON_B, true)
+	button(kind, JOY_BUTTON_A, true)
 	for i in 90:
 		await frames(1)
 		if done.call():
 			break
-	button(kind, JOY_BUTTON_B, false)
+	button(kind, JOY_BUTTON_A, false)
 
 
 func _solve_lights(r: LightLids, z: float) -> void:

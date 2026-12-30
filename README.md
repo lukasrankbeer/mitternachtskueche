@@ -27,8 +27,8 @@ Ein Koop-Spiel für **genau zwei Personen an einem PC**. Nachts, wenn die Riesen
 | | Person 1 | Person 2 | Controller |
 |---|---|---|---|
 | Laufen | W A S D | Pfeiltasten | linker Stick |
-| Springen | Leertaste | `-` | untere Taste |
-| Kraft (halten) | F | `.` | rechte Taste |
+| Springen | Leertaste | `-` | rechte Taste |
+| Kraft (halten) | F | `.` | untere Taste |
 | Greifen, ziehen | G | `,` | linke Taste |
 | Rufen | R | M | obere Taste |
 | Pause | Esc | Esc | Plus oder Minus |

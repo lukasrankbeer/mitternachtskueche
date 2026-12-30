@@ -19,6 +19,9 @@ float box(vec2 p, vec2 b, float r) {
 
 void fragment() {
 	float raw = texture(depth_map, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	raw = raw * 2.0 - 1.0;
+#endif
 	vec4 seen = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
 	float front = seen.z / seen.w - VERTEX.z;
 	vec2 p = (UV - 0.5) * vec2(2.0, -2.0);

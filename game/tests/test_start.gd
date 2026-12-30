@@ -54,7 +54,7 @@ func test_lost_controller_frees_its_place() -> void:
 	for down: bool in [true, false]:
 		var e := InputEventJoypadButton.new()
 		e.device = 0
-		e.button_index = JOY_BUTTON_A
+		e.button_index = JOY_BUTTON_B
 		e.pressed = down
 		Input.parse_input_event(e)
 		await get_tree().process_frame

@@ -7,9 +7,9 @@ func press(kind: int, x: float, z: float, count: int) -> void:
 	put(kind, Vector3(x, pos(kind).y + 0.05, z))
 	await frames(5)
 	look_ahead(kind)
-	button(kind, JOY_BUTTON_B, true)
+	button(kind, JOY_BUTTON_A, true)
 	await frames(count)
-	button(kind, JOY_BUTTON_B, false)
+	button(kind, JOY_BUTTON_A, false)
 
 
 func text(kind: int) -> String:
@@ -121,9 +121,9 @@ func test_kettle_alone() -> void:
 		await frames(5)
 		look_ahead(kind)
 		for i in 60 * 15:
-			button(kind, JOY_BUTTON_B, r.heat < 42.0 if kind == FUNKE else true)
+			button(kind, JOY_BUTTON_A, r.heat < 42.0 if kind == FUNKE else true)
 			await frames(1)
-		button(kind, JOY_BUTTON_B, false)
+		button(kind, JOY_BUTTON_A, false)
 		check(r.heat > 34.0 if kind == FUNKE else r.heat < 20.0, "wirkt: %.0f" % r.heat)
 		check(not r.solved, "allein kocht er über oder bleibt kalt")
 

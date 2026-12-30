@@ -23,14 +23,14 @@ func resume_from_disk() -> Level:
 	Lobby.reset()
 	Game.to_title()
 	await frames(10)
-	await pad(0, JOY_BUTTON_A)
+	await pad(0, JOY_BUTTON_B)
 	await frames(10)
 	for number in 2:
 		Input.joy_connection_changed.emit(number, true)
-	await pad(0, JOY_BUTTON_A)
-	await pad(1, JOY_BUTTON_A)
+	await pad(0, JOY_BUTTON_B)
+	await pad(1, JOY_BUTTON_B)
 	await frames(40)
-	await pad(0, JOY_BUTTON_A)
+	await pad(0, JOY_BUTTON_B)
 	await frames(10)
 	return get_tree().current_scene as Level
 

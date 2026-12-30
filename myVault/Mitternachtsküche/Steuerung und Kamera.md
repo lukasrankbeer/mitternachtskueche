@@ -8,13 +8,13 @@ Ausgelegt auf **einen quer gehaltenen Joy-Con pro Person**. Damit passt sie auch
 | Aktion | Joy-Con quer | Tastatur Person 1 | Tastatur Person 2 |
 |---|---|---|---|
 | Laufen | Stick | W A S D | Pfeiltasten |
-| Springen (halten: höher) | untere Taste | Leertaste | `-` |
-| Kraft (halten) | rechte Taste | F | `.` |
+| Springen (halten: höher) | rechte Taste | Leertaste | `-` |
+| Kraft (halten) | untere Taste | F | `.` |
 | Greifen | linke Taste | G | `,` |
 | Rufen, „Hier!“ | obere Taste | R | `M` |
 | Pause | + oder − | Esc | Esc |
 
-- Alle Tastaturtasten sind im Menü frei belegbar, getrennt für jede Person. Controllertasten auch, gemeinsam für alle Controller (vier Tasten rechts, Schultertasten, Stick drücken). In den Menüs bleiben sie fest: untere Taste wählt, rechte Taste geht zurück.
+- Alle Tastaturtasten sind im Menü frei belegbar, getrennt für jede Person. Controllertasten auch, gemeinsam für alle Controller (vier Tasten rechts, Schultertasten, Stick drücken). In den Menüs bleiben sie fest: rechte Taste wählt, untere Taste geht zurück.
 - Tastatur und Controller lassen sich mischen.
 - Wird ein Controller getrennt, pausiert das Spiel.
 - Viele Tastaturen erkennen nicht beliebig viele Tasten gleichzeitig. Falls beim Testen Eingaben fehlen, hilft eine andere Belegung.

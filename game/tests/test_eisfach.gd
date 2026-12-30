@@ -74,12 +74,12 @@ func solve_heart() -> void:
 			var near := steer_to(kind, spot.x, spot.y)
 			if near:
 				person(kind).facing = Vector3.FORWARD
-			button(kind, JOY_BUTTON_B, true)
+			button(kind, JOY_BUTTON_A, true)
 		await frames(1)
 		if room.heart.is_done():
 			break
 	for kind: int in [FUNKE, EIS]:
-		button(kind, JOY_BUTTON_B, false)
+		button(kind, JOY_BUTTON_A, false)
 	check(room.heart.is_done(), "aufgetaut: Runde %d" % room.heart.round_number)
 
 
@@ -121,7 +121,7 @@ func test_not_alone() -> void:
 			var dial: RiddlePart = room.heart.dials[kind]
 			steer_to(kind, plan(dial).x, plan(dial).z + 1.35)
 			person(kind).facing = Vector3.FORWARD
-			button(kind, JOY_BUTTON_B, true)
+			button(kind, JOY_BUTTON_A, true)
 			away.position = room.world(Vector3(0, 0.05, -53))
 			await frames(1)
 		check_eq(room.heart.round_number, 0, "ein Regler allein reicht nicht")

@@ -65,7 +65,7 @@ func test_roller_hits_both_but_can_be_jumped() -> void:
 	for i in 170:
 		await frames(1)
 		if marble.hits(person(FUNKE).position, FUNKE, 0.2, 0.1):
-			await hold(FUNKE, JOY_BUTTON_A, 0.35)
+			await hold(FUNKE, JOY_BUTTON_B, 0.35)
 			break
 	check(not await _hit(FUNKE, 0.8), "darübergesprungen")
 

@@ -41,7 +41,7 @@ func _clear_the_view() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and _options != null and event.is_pressed() and (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B):
+	if visible and _options != null and event.is_pressed() and (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A):
 		get_viewport().set_input_as_handled()
 		_close_options()
 

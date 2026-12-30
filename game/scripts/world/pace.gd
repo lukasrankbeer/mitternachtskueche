@@ -16,8 +16,11 @@ const SETTLE := 20
 const ENOUGH := 20
 const SCOUT_STEP := 9.0
 
-## Bleibt über Abschnitte hinweg gültig, damit nicht jeder neu suchen muss.
-static var sharpness := 0.8
+## Unter der Blende beim Laden sieht niemand das Bild. Da reicht ein winziges, das keine Grafikkarte überfordert.
+const HIDDEN_SCALE := 0.25
+
+## Bleibt über Abschnitte hinweg gültig, damit nicht jeder neu suchen muss. 0: noch nichts gemessen.
+static var sharpness := 0.0
 ## Höchste mittlere Rechenzeit im laufenden Abschnitt und Zahl der Messungen.
 static var _peak := 0.0
 static var _measured := 0
@@ -33,6 +36,10 @@ var _screen: RID
 
 
 static func keep(scene: Node) -> void:
+	if Gentle.is_plain():
+		for moon: DirectionalLight3D in scene.find_children("*", "DirectionalLight3D", true, false):
+			moon.shadow_bias = 0.3
+			moon.shadow_normal_bias = 4.0
 	for light: Node in scene.find_children("*", "Light3D", true, false):
 		if light is OmniLight3D or light is SpotLight3D:
 			light.distance_fade_enabled = true
@@ -45,6 +52,10 @@ static func keep(scene: Node) -> void:
 
 
 func _ready() -> void:
+	if sharpness <= 0.0:
+		sharpness = LOWEST if Gentle.is_on() else 0.8
+	if Gentle.is_on():
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	_screen = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_screen, true)
 	if get_parent() is Level:
@@ -56,6 +67,10 @@ func _ready() -> void:
 	Sfx.warm_up()
 	if get_parent() is Level:
 		warming = DisplayServer.get_name() != "headless"
+		if warming:
+			Gentle.loading()
+			get_tree().create_timer(Gentle.SAFE_AFTER).timeout.connect(Gentle.survived)
+			get_viewport().scaling_3d_scale = HIDDEN_SCALE
 		_warm_up_effects.call_deferred()
 
 
@@ -83,10 +98,7 @@ func _warm_up_effects() -> void:
 	var room := get_parent() as Level
 	var stops := room.route.walk(SCOUT_STEP) if room.route != null else PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -20)])
 	var back := from - room.camera.focus
-	var at := from - camera.global_basis.z * 12.0
-	for file in ResourceLoader.list_directory("res://effects/"):
-		if file.ends_with(".efkefc"):
-			Efx.burst(get_parent(), file.trim_suffix(".efkefc"), at, 0.004)
+	var effects := Array(ResourceLoader.list_directory("res://effects/")).filter(func(file: String) -> bool: return file.ends_with(".efkefc"))
 	# Diese Sachen bleiben danach unsichtbar liegen. Wären sie weg, vergäße Godot auch, wie man sie zeichnet.
 	var kept := Node3D.new()
 	scout.add_child(kept)
@@ -103,15 +115,20 @@ func _warm_up_effects() -> void:
 	# Verstecktes kurz mitzeichnen, nur auf der Grafikkarte. Sonst stockt es, wenn ein Rätsel es zum ersten Mal zeigt.
 	var hidden := get_parent().find_children("*", "GeometryInstance3D", true, false).filter(
 		func(part: GeometryInstance3D) -> bool: return not part.is_visible_in_tree())
-	for part: GeometryInstance3D in hidden:
-		RenderingServer.instance_set_visible(part.get_instance(), true)
-	for stop in stops:
+	# Häppchenweise: Alles in einem einzigen Bild dauert auf schwachen Grafikkarten so lange, dass Windows den Treiber abbricht.
+	for i in stops.size():
 		await get_tree().process_frame
-		scout.global_position = stop + back
+		scout.global_position = stops[i] + back
+		for file: String in _share(effects, i, stops.size()):
+			Efx.burst(get_parent(), file.trim_suffix(".efkefc"), stops[i] + back - camera.global_basis.z * 12.0, 0.004)
+		for part: Variant in _share(hidden, i, stops.size()):
+			if is_instance_valid(part):
+				RenderingServer.instance_set_visible(part.get_instance(), true)
 	await get_tree().process_frame
 	for part: Variant in hidden:
 		if is_instance_valid(part):
 			RenderingServer.instance_set_visible(part.get_instance(), part.is_visible_in_tree())
+	get_viewport().scaling_3d_scale = sharpness
 	camera.make_current()
 	kept.hide()
 	kept.reparent(self)
@@ -122,6 +139,16 @@ func _warm_up_effects() -> void:
 	var fade := night.create_tween()
 	fade.tween_property(night, "modulate:a", 0.0, 0.3)
 	fade.tween_callback(cover.queue_free)
+
+
+## Der i-te von so vielen gleich großen Teilen.
+static func _share(all: Array, i: int, parts: int) -> Array:
+	return all.slice(all.size() * i / parts, all.size() * (i + 1) / parts)
+
+
+func _exit_tree() -> void:
+	if get_parent() is Level and DisplayServer.get_name() != "headless":
+		Gentle.survived()
 
 
 func _process(delta: float) -> void:

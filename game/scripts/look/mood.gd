@@ -5,11 +5,13 @@ extends RefCounted
 
 ## Schön: Nebel, Raumschatten, Tiefenunschärfe. Schnell: ohne, für schwächere Rechner.
 static func is_rich() -> bool:
-	return Settings.value("grafik", "schön", true)
+	return Settings.value("grafik", "schön", not Gentle.is_on())
 
 
 static func set_rich(on: bool) -> void:
 	Settings.store("grafik", "schön", on)
+	if on:
+		Settings.store("grafik", "stufe", Gentle.NORMAL)
 
 
 ## Spiegelungen und Umgebungslicht aus einem gedachten Küchenraum statt aus einer einzigen Farbe.
@@ -122,7 +124,7 @@ static func window_light(parent: Node3D, from: Vector3, to: Vector3, energy := 2
 	spot.light_color = Color("d5ebf9")
 	spot.light_energy = energy
 	spot.light_projector = Stoff.mask("fensterlicht")
-	spot.shadow_enabled = true
+	spot.shadow_enabled = not Gentle.is_plain()
 	spot.light_volumetric_fog_energy = 3.0
 	spot.spot_range = from.distance_to(to) + 8.0
 	spot.spot_angle = 24.0

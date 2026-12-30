@@ -100,7 +100,7 @@ func _line_up_ducks() -> void:
 
 func _is_back(event: InputEvent) -> bool:
 	return event.is_pressed() and (event is InputEventKey and event.physical_keycode == KEY_ESCAPE
-		or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B)
+		or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A)
 
 
 func show_main() -> void:

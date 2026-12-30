@@ -34,7 +34,7 @@ func test_stick_up_is_into_the_picture() -> void:
 
 func test_jump_height() -> void:
 	var p: Player = await floor_and_player()
-	press(p, JOY_BUTTON_A)
+	press(p, JOY_BUTTON_B)
 	var top := 0.0
 	for i in 50:
 		await frames(1)
@@ -72,7 +72,7 @@ func test_does_not_pull_up_without_room() -> void:
 
 func test_shadow_below_in_air() -> void:
 	var p: Player = await floor_and_player()
-	press(p, JOY_BUTTON_A)
+	press(p, JOY_BUTTON_B)
 	await frames(18)
 	check(p.position.y > 0.8, "ist in der Luft")
 	check_near(p.shadow.global_position.y, 0.0, 0.05, "Schatten am Boden")
@@ -82,6 +82,6 @@ func test_no_move_when_cannot_act() -> void:
 	var p: Player = await floor_and_player()
 	p.can_act = false
 	steer(p, Vector2(1, 0))
-	press(p, JOY_BUTTON_A)
+	press(p, JOY_BUTTON_B)
 	await frames(30)
 	check_near(p.position.length(), 0.0, 0.05, "bleibt stehen")

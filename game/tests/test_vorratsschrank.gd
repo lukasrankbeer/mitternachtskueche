@@ -33,7 +33,7 @@ func test_no_way_back() -> void:
 	for i in 240:
 		for kind: int in [FUNKE, EIS]:
 			steer_to(kind, kind * 3, 0)
-			button(kind, JOY_BUTTON_A, i % 50 < 25)
+			button(kind, JOY_BUTTON_B, i % 50 < 25)
 		await frames(1)
 	check(pos(FUNKE).z < -21.9 and pos(EIS).z < -21.9, "eingesperrt")
 

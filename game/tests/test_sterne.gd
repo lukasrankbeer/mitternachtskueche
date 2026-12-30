@@ -33,7 +33,7 @@ func collect_all(title: String) -> void:
 			await frames(50)
 			for i in 60 * 6:
 				steer_at(kind, at.x, at.z)
-				button(kind, JOY_BUTTON_A, i % 50 < 25)
+				button(kind, JOY_BUTTON_B, i % 50 < 25)
 				await frames(1)
 				if star.taken:
 					break

@@ -27,7 +27,7 @@ func test_two_halves_two_people() -> void:
 	var right := PlayerInput.joypad(1)
 	var press := InputEventJoypadButton.new()
 	press.device = 1
-	press.button_index = JOY_BUTTON_A
+	press.button_index = JOY_BUTTON_B
 	press.pressed = true
 	left.feed(press)
 	right.feed(press)

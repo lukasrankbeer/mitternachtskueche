@@ -146,10 +146,14 @@ static func _swell(button: Button, wanted: float) -> void:
 
 
 ## Godot kennt für Menüs nur Pfeile, Eingabe und Steuerkreuz. Hier kommen die Spieltasten dazu.
+## Wie im Spiel bestätigt die rechte Taste des Controllers, die untere geht zurück.
 static func add_controls() -> void:
+	for event in InputMap.action_get_events(&"ui_accept"):
+		if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A:
+			InputMap.action_erase_event(&"ui_accept", event)
 	var pad := InputEventJoypadButton.new()
 	pad.device = -1
-	pad.button_index = JOY_BUTTON_A
+	pad.button_index = JOY_BUTTON_B
 	_bind(&"ui_accept", pad)
 	for code: Key in EXTRA_KEYS:
 		var key := InputEventKey.new()

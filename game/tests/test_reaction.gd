@@ -151,7 +151,7 @@ func test_wading_is_slow_without_jump() -> void:
 	await frames(10)
 	check(p.in_danger, "in Gefahr")
 	steer(p, Vector2(1, 0))
-	press(p, JOY_BUTTON_A)
+	press(p, JOY_BUTTON_B)
 	await frames(60)
 	check_near(p.position.x, 1.25, 0.15, "Weg in 1 s")
 	check_near(p.position.y, -0.4, 0.05, "kein Sprung")

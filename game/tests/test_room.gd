@@ -228,7 +228,7 @@ func test_pause_menu_confirm_with_own_buttons() -> void:
 	await pad(0, JOY_BUTTON_START)
 	check(get_tree().paused, "Pause")
 	await pad(1, JOY_BUTTON_DPAD_DOWN)
-	await pad(1, JOY_BUTTON_A)
+	await pad(1, JOY_BUTTON_B)
 	check(not get_tree().paused, "A bestätigt")
 	check_eq(person(EIS).input.device, 0, "Figuren getauscht")
 	check(person(FUNKE).is_on_floor() and person(EIS).is_on_floor(), "niemand springt dabei")

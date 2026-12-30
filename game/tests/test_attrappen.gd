@@ -20,9 +20,9 @@ func test_some_are_only_decoration() -> void:
 			check(person(FUNKE).global_position.distance_to(h.global_position) < 3.0, "nirgends hin")
 			for i in 150:
 				steer_at(FUNKE, out.x, out.z)
-				button(FUNKE, JOY_BUTTON_A, i % 50 < 25)
+				button(FUNKE, JOY_BUTTON_B, i % 50 < 25)
 				await frames(1)
-			button(FUNKE, JOY_BUTTON_A, false)
+			button(FUNKE, JOY_BUTTON_B, false)
 			check(Vector2(person(FUNKE).position.x - out.x, person(FUNKE).position.z - out.z).length() < 1.0, "%s, %s: kommt wieder heraus, steht bei %s" % [title, h.name, h.to_local(person(FUNKE).global_position)])
 	check(real >= 17 and fake >= 10, "%d echte, %d Attrappen" % [real, fake])
 
@@ -61,11 +61,11 @@ func test_buttons_beside_the_path() -> void:
 					await hop_at(EIS, step.x, step.y, step.z, 3.0)
 				for i in 60 * 4:
 					steer_at(EIS, at.x, at.z)
-					button(EIS, JOY_BUTTON_A, i % 50 < 25)
+					button(EIS, JOY_BUTTON_B, i % 50 < 25)
 					await frames(1)
 					if b.taken:
 						break
-				button(EIS, JOY_BUTTON_A, false)
+				button(EIS, JOY_BUTTON_B, false)
 			check(b.taken, "%s: Knopf bei %s, Figur bei %s" % [title, at, person(EIS).position])
 
 

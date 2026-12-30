@@ -10,11 +10,11 @@ func ground(at := Vector3.ZERO, kind := Player.Kind.FUNKE) -> Player:
 
 
 func jump_top(p: Player, held: int) -> float:
-	press(p, JOY_BUTTON_A)
+	press(p, JOY_BUTTON_B)
 	var top := 0.0
 	for i in 60:
 		if i == held:
-			press(p, JOY_BUTTON_A, false)
+			press(p, JOY_BUTTON_B, false)
 		await frames(1)
 		top = maxf(top, p.position.y)
 	return top

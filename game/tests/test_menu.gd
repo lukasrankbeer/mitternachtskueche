@@ -98,34 +98,34 @@ func test_controller_buttons_can_be_changed() -> void:
 	var title := get_tree().current_scene
 	title.show_keys(0)
 	await frames(3)
-	await pad(JOY_BUTTON_A)
+	await pad(JOY_BUTTON_B)
 	check_eq(title._waiting_for, &"jump", "wartet auf Taste")
 	await pad(JOY_BUTTON_DPAD_UP)
 	check_eq(title._waiting_for, &"jump", "Steuerkreuz bleibt fürs Menü")
 	await pad(JOY_BUTTON_RIGHT_SHOULDER)
 	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_RIGHT_SHOULDER)
-	await pad(JOY_BUTTON_A)
 	await pad(JOY_BUTTON_B)
-	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_B)
-	check_eq(PlayerInput.button_for(&"power"), JOY_BUTTON_RIGHT_SHOULDER, "getauscht statt doppelt")
 	await pad(JOY_BUTTON_A)
+	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_A)
+	check_eq(PlayerInput.button_for(&"power"), JOY_BUTTON_RIGHT_SHOULDER, "getauscht statt doppelt")
+	await pad(JOY_BUTTON_B)
 	await pad(JOY_BUTTON_START)
 	check_eq(title._waiting_for, &"", "Plus bricht ab")
-	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_B, "unverändert")
+	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_A, "unverändert")
 	Settings._file = null
 	var input := PlayerInput.joypad(0)
 	var e := InputEventJoypadButton.new()
 	e.device = 0
-	e.button_index = JOY_BUTTON_B
+	e.button_index = JOY_BUTTON_A
 	e.pressed = true
 	input.feed(e)
 	check(input.take_pressed(&"jump"), "neue Taste wirkt nach Neustart")
 	check_eq(input.key_name(&"power"), "die rechte Schultertaste", "Hinweis nennt die neue Taste")
-	await pad(JOY_BUTTON_B)
-	await pad(JOY_BUTTON_B)
-	check(title._title.visible, "rechte Taste geht zurück bis ins Hauptmenü")
+	await pad(JOY_BUTTON_A)
+	await pad(JOY_BUTTON_A)
+	check(title._title.visible, "untere Taste geht zurück bis ins Hauptmenü")
 	PlayerInput.reset_buttons()
-	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_A)
+	check_eq(PlayerInput.button_for(&"jump"), JOY_BUTTON_B)
 
 
 func test_graphics_switch() -> void:

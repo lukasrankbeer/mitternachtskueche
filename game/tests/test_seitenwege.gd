@@ -22,13 +22,13 @@ func test_no_side_is_a_shortcut() -> void:
 				var best := far
 				for i in 60 * 9:
 					steer_to(kind, side.position.x - shift.x if i % 270 < 90 else 6.2 if i % 270 < 180 else 2.0, limit - 8.0)
-					button(kind, JOY_BUTTON_A, i % 45 < 25)
-					button(kind, JOY_BUTTON_B, i % 40 < 30)
+					button(kind, JOY_BUTTON_B, i % 45 < 25)
+					button(kind, JOY_BUTTON_A, i % 40 < 30)
 					await frames(1)
 					if p.is_on_floor() and not p.fallen:
 						best = minf(best, plan(p).z)
-				button(kind, JOY_BUTTON_A, false)
 				button(kind, JOY_BUTTON_B, false)
+				button(kind, JOY_BUTTON_A, false)
 				check(best > limit - 1.0, "%s: Figur %d kam von %s bis %.1f, erlaubt %.1f" % [title, kind, side.name, best, limit])
 	check(tried >= 20, "nur %d Versuche" % tried)
 

@@ -89,9 +89,9 @@ func test_wave_jumps_over() -> void:
 	put(FUNKE, Vector3(0, 0.05, -20.2))
 	await frames(5)
 	look_ahead(FUNKE)
-	button(FUNKE, JOY_BUTTON_B, true)
+	button(FUNKE, JOY_BUTTON_A, true)
 	await frames(40)
-	button(FUNKE, JOY_BUTTON_B, false)
+	button(FUNKE, JOY_BUTTON_A, false)
 	var cooled := room.get_node("%Tiles").get_children().filter(func(t: Thing) -> bool: return t.reaction.state == S.COOLED).size()
 	check(cooled >= 3, "%d Felder auf einmal" % cooled)
 	Growth.forced = 0

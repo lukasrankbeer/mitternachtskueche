@@ -108,11 +108,11 @@ func test_settings_from_pause() -> void:
 	check_fits(room.pause_menu)
 	check(room.pause_menu._options.is_ancestor_of(room.get_viewport().gui_get_focus_owner()), "mit Tasten erreichbar")
 	var pad := InputEventJoypadButton.new()
-	pad.button_index = JOY_BUTTON_B
+	pad.button_index = JOY_BUTTON_A
 	pad.pressed = true
 	Input.parse_input_event(pad)
 	await frames(3)
-	check(room.pause_menu._options == null and get_tree().paused, "rechte Taste geht zurück in die Pause")
+	check(room.pause_menu._options == null and get_tree().paused, "untere Taste geht zurück in die Pause")
 	room.pause_menu.choose(&"resume")
 	check(not get_tree().paused, "weiter")
 	check(not AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index("Musik"), 0), "Musik wieder klar")

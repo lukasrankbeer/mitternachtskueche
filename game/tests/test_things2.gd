@@ -132,7 +132,7 @@ func test_melted_cheese_becomes_step() -> void:
 	c.reaction.apply(HEAT)
 	await frames(5)
 	e.facing = Vector3.FORWARD
-	press(e, JOY_BUTTON_B)
+	press(e, JOY_BUTTON_A)
 	await frames(40)
 	check_eq(c.reaction.state, S.SOLID, "vom Boden aus erreichbar")
 	e.place(Vector3(3, 1.7, 0))

@@ -69,7 +69,7 @@ func rescue(helper: Player, victim: Player) -> void:
 	helper.place(Vector3(-0.8, 0.05, 0))
 	helper.facing = Vector3.RIGHT
 	await frames(3)
-	press(helper, JOY_BUTTON_B)
+	press(helper, JOY_BUTTON_A)
 	await frames(80)
 	check(victim.danger.helpless, "nach 1,3 s noch nicht gerettet")
 	await frames(20)
@@ -104,17 +104,17 @@ func test_thawing_ice_gives_full_3s() -> void:
 
 func test_power_stops_when_helpless() -> void:
 	await scene(K.WATER)
-	press(funke, JOY_BUTTON_B)
+	press(funke, JOY_BUTTON_A)
 	await wade_until_helpless(funke)
 	check(not funke.power.is_active() and funke.power.target == null, "keine Kraft")
 	for down: bool in [false, true]:
 		var e := InputEventJoypadButton.new()
 		e.device = funke.input.device
-		e.button_index = JOY_BUTTON_B
+		e.button_index = JOY_BUTTON_A
 		e.pressed = down
 		funke.input.feed(e)
 	await frames(40)
 	check(not funke.power.is_active(), "auch neu gedrückt keine Kraft")
-	press(funke, JOY_BUTTON_A)
+	press(funke, JOY_BUTTON_B)
 	await frames(10)
 	check(funke.position.y < 0.0, "kein Sprung")

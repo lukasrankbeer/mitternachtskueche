@@ -14,13 +14,13 @@ func solve_stairs() -> void:
 		var z := plan(slot).z
 		check(await reach({FUNKE: Vector2(0.7, z), EIS: Vector2(-3, z)}), "neben die Butter")
 		person(FUNKE).facing = Vector3.RIGHT
-		button(FUNKE, JOY_BUTTON_B, true)
+		button(FUNKE, JOY_BUTTON_A, true)
 		for i in 240:
 			await frames(1)
 			person(FUNKE).facing = Vector3.RIGHT
 			if slot.reaction.state == S.MELTED:
 				break
-		button(FUNKE, JOY_BUTTON_B, false)
+		button(FUNKE, JOY_BUTTON_A, false)
 		check(await reach({FUNKE: Vector2(-3, z)}), "zur Seite")
 		for i in 600:
 			await frames(1)
@@ -28,13 +28,13 @@ func solve_stairs() -> void:
 				break
 		check(slot.has_toast, "Toast klebt")
 		check(await reach({EIS: Vector2(0.7, z)}), "Eiswürfel hin")
-		button(EIS, JOY_BUTTON_B, true)
+		button(EIS, JOY_BUTTON_A, true)
 		for i in 240:
 			person(EIS).facing = Vector3.RIGHT
 			await frames(1)
 			if slot.is_fixed():
 				break
-		button(EIS, JOY_BUTTON_B, false)
+		button(EIS, JOY_BUTTON_A, false)
 		check(slot.is_fixed(), "Stufe fest")
 	await frames(140)
 	for kind: int in [FUNKE, EIS]:
@@ -86,23 +86,23 @@ func solve_floor() -> void:
 		check(await reach({FUNKE: Vector2(0, plan(tile).z + 2.0)}), "vor Reihe %d" % row)
 		for i in 240:
 			person(FUNKE).facing = Vector3.FORWARD
-			button(FUNKE, JOY_BUTTON_B, true)
+			button(FUNKE, JOY_BUTTON_A, true)
 			await frames(1)
 			if tile.reaction.state == S.COOLED:
 				break
-		button(FUNKE, JOY_BUTTON_B, false)
+		button(FUNKE, JOY_BUTTON_A, false)
 		check(await reach({EIS: Vector2(0, plan(tile).z)}), "Eiswürfel folgt")
 	check(await reach({FUNKE: Vector2(-0.4, -36.2), EIS: Vector2(0.4, -36.2)}), "zum Regler")
 	for i in 600:
 		for kind: int in [FUNKE, EIS]:
 			person(kind).facing = Vector3.FORWARD
-			button(kind, JOY_BUTTON_B, true)
+			button(kind, JOY_BUTTON_A, true)
 			steer_to(kind, -0.4 + kind * 0.8, -36.2)
 		await frames(1)
 		if room.dome.reaction.state == S.BROKEN:
 			break
 	for kind: int in [FUNKE, EIS]:
-		button(kind, JOY_BUTTON_B, false)
+		button(kind, JOY_BUTTON_A, false)
 
 
 func solve_plug() -> void:

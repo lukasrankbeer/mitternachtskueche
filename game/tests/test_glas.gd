@@ -33,9 +33,9 @@ func play_from(point: int) -> void:
 	check(room.gate.is_open, "Tor offen")
 	check(await go({EIS: Vector2(0, -61)}, 25), "durchs Wasser auf die Platte")
 	person(EIS).facing = Vector3.BACK
-	button(EIS, JOY_BUTTON_B, true)
+	button(EIS, JOY_BUTTON_A, true)
 	await frames(40)
-	button(EIS, JOY_BUTTON_B, false)
+	button(EIS, JOY_BUTTON_A, false)
 	check_eq(room.last_pool.reaction.state, S.ICE, "von drüben gefroren")
 	check(await go({FUNKE: Vector2(-1, -62)}), "Funke kommt nach")
 	await last_part()

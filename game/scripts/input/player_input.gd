@@ -17,7 +17,7 @@ const KEYS := {
 	},
 }
 const BUTTONS := {
-	JOY_BUTTON_A: &"jump", JOY_BUTTON_B: &"power", JOY_BUTTON_X: &"grab",
+	JOY_BUTTON_B: &"jump", JOY_BUTTON_A: &"power", JOY_BUTTON_X: &"grab",
 	JOY_BUTTON_Y: &"call", JOY_BUTTON_START: &"pause", JOY_BUTTON_BACK: &"pause",
 }
 ## Diese Tasten lassen sich belegen. Ein einzelner Joy-Con quer meldet SL und SR als Schultertasten.
@@ -148,11 +148,16 @@ static func button_for(action: StringName) -> JoyButton:
 
 ## Belegt eine Controller-Taste neu, für alle Controller. War sie schon vergeben, tauschen die beiden Aufgaben.
 static func set_button(action: StringName, which: JoyButton) -> void:
-	var old := button_for(action)
-	var other: StringName = _buttons_now().get(which, &"")
-	if other != &"":
-		Settings.store("controller", other, old)
-	Settings.store("controller", action, which)
+	var now := _buttons_now()
+	var old: JoyButton = now.find_key(action)
+	if which in now:
+		now[old] = now[which]
+	else:
+		now.erase(old)
+	now[which] = action
+	for button: JoyButton in now:
+		if now[button] != &"pause":
+			Settings.store("controller", now[button], button)
 
 
 static func reset_buttons() -> void:
@@ -161,9 +166,13 @@ static func reset_buttons() -> void:
 
 static func _buttons_now() -> Dictionary:
 	var buttons := {}
+	# Früher sprang die untere Taste. Ältere eigene Belegungen kennen nur, was damals geändert wurde.
+	var own := Settings.keys("controller")
+	var before := { &"jump": JOY_BUTTON_A, &"power": JOY_BUTTON_B }
 	for which: JoyButton in BUTTONS:
 		var action: StringName = BUTTONS[which]
-		buttons[which if action == &"pause" else int(Settings.value("controller", action, which)) as JoyButton] = action
+		var usual: JoyButton = before[action] if not own.is_empty() and action in before else which
+		buttons[which if action == &"pause" else int(Settings.value("controller", action, usual)) as JoyButton] = action
 	return buttons
 
 
