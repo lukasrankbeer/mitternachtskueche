@@ -36,7 +36,7 @@ Man geht nur zu zweit hinein und zu zweit wieder heraus. Vorbild sind die Rohre 
 
 ## Goldknöpfe
 
-44 Stück, in Geheimräumen und auf den Seitenflächen. 8 bringen die Katzenohren, 24 den Zylinder. Sie bleiben auch bei „Neues Spiel“. Wie viele es sind, steht im Titelbild unter „Über das Spiel“, sobald man den ersten hat.
+44 Stück, in Geheimräumen und auf den Seitenflächen. 8 bringen die Katzenohren, 24 den Zylinder. Sie bleiben auch bei „Neues Spiel“. Wie viele es sind, steht im Titelbild unter „Abschnitt wählen“, sobald man den ersten hat.
 
 ## Neben dem Weg
 
