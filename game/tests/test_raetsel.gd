@@ -4,7 +4,7 @@ extends LevelCase
 
 ## Setzt eine Figur vor ein Rätselteil und hält die Kraft.
 func press(kind: int, x: float, z: float, count: int) -> void:
-	person(kind).place(Vector3(x, person(kind).position.y + 0.05, z))
+	put(kind, Vector3(x, pos(kind).y + 0.05, z))
 	await frames(5)
 	look_ahead(kind)
 	button(kind, JOY_BUTTON_B, true)
@@ -18,8 +18,8 @@ func text(kind: int) -> String:
 
 func test_hints_come_late_and_step_by_step() -> void:
 	await open_level("levels/zuckerdose")
-	person(FUNKE).place(Vector3(-1, 2.05, -26))
-	person(EIS).place(Vector3(1, 2.05, -26))
+	put(FUNKE, Vector3(-1, 2.05, -26))
+	put(EIS, Vector3(1, 2.05, -26))
 	await frames(60)
 	for kind: int in [FUNKE, EIS]:
 		check(not text(kind).contains("Hinweis"), "zuerst nur das Ziel: " + text(kind))
@@ -71,7 +71,7 @@ func test_window_wrong_order_puts_candles_out() -> void:
 		r.light_up(number)
 	check(r.solved and r.door.is_open, "richtig herum geht die Tür auf")
 	for kind: int in [FUNKE, EIS]:
-		person(kind).place(Vector3(kind * 2 - 1, 2.05, -28))
+		put(kind, Vector3(kind * 2 - 1, 2.05, -28))
 	await frames(3)
 	check(text(FUNKE).contains("Tür ist offen"), text(FUNKE))
 
@@ -79,7 +79,7 @@ func test_window_wrong_order_puts_candles_out() -> void:
 func test_song_wrong_note_starts_over() -> void:
 	await open_level("levels/glas")
 	var r: GlassSong = room.song_room
-	person(FUNKE).place(Vector3(0, 0.05, -4))
+	put(FUNKE, Vector3(0, 0.05, -4))
 	for i in 600:
 		await frames(1)
 		if r.is_listening():
@@ -116,8 +116,8 @@ func test_kettle_alone() -> void:
 	room.front.set_physics_process(false)
 	for kind: int in [FUNKE, EIS]:
 		room.session.restart()
-		var z := r.global_position.z + 6.8
-		person(kind).place(Vector3(r.pot_x, 0.05, z))
+		var z := plan(r).z + 6.8
+		put(kind, Vector3(r.pot_x, 0.05, z))
 		await frames(5)
 		look_ahead(kind)
 		for i in 60 * 15:
@@ -133,7 +133,7 @@ func test_dials_need_both_at_once() -> void:
 	var r: TwinDials = room.dials
 	unleash()
 	for kind: int in [FUNKE, EIS]:
-		person(kind).place(Vector3(0, 3.05, -36))
+		put(kind, Vector3(0, 3.05, -36))
 	for kind: int in [FUNKE, EIS]:
 		await press(kind, r.dials[kind].position.x, -40.05, 150)
 		check(r.charge[kind] > 0.9, "eigener Balken voll")
@@ -144,13 +144,13 @@ func test_cat_sees_tiny_steps() -> void:
 	await open_level("levels/popcorn")
 	unleash()
 	await start_at(3)
-	person(EIS).place(Vector3(4, 8.25, -68))
-	person(FUNKE).place(Vector3(0, 8.25, -70))
+	put(EIS, Vector3(4, 8.25, -68))
+	put(FUNKE, Vector3(0, 8.25, -70))
 	var farthest := 0.0
 	for i in 60 * 14:
-		steer_to(FUNKE, 0, -200 if i % 40 < 16 else person(FUNKE).position.z)
+		steer_to(FUNKE, 0, -200 if i % 40 < 16 else pos(FUNKE).z)
 		await frames(1)
-		farthest = minf(farthest, person(FUNKE).position.z)
+		farthest = minf(farthest, pos(FUNKE).z)
 	check(farthest > -82.0, "Trippeln hilft nicht: %.1f" % farthest)
 	check(not room.watch.solved, "nicht gelöst")
 

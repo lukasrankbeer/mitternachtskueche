@@ -46,15 +46,15 @@ func solve_floes() -> void:
 	var floes: Array[Node] = room.get_node("World/Floes").get_children()
 	for row in 5:
 		var floe: Floe = floes[row * 3 + 1]
-		var before := Vector2(0, -29.8 if row == 0 else floes[row * 3 - 2].position.z)
+		var before := Vector2(0, -29.8 if row == 0 else plan(floes[row * 3 - 2]).z)
 		for i in 900:
-			steer_to(EIS, 0.8, floe.position.z)
+			steer_to(EIS, 0.8, plan(floe).z)
 			steer_to(FUNKE, -0.6, before.y)
 			await frames(1)
 			if floe.reaction.state == S.ICE:
 				break
 		check(floe.reaction.state == S.ICE, "Scholle %d" % row)
-		check(await go({FUNKE: Vector2(-0.6, floe.position.z)}), "Funke folgt")
+		check(await go({FUNKE: Vector2(-0.6, plan(floe).z)}), "Funke folgt")
 	check(await go({FUNKE: Vector2(-0.6, -46), EIS: Vector2(0.6, -46)}), "drüben")
 	for attempt in 6:
 		if await both_at(0.0, -46.4, func() -> bool: return room.dome.reaction.state == S.BROKEN):
@@ -67,10 +67,10 @@ func solve_heart() -> void:
 	for i in 60 * 60:
 		for kind: int in [FUNKE, EIS]:
 			var dial: RiddlePart = room.heart.dials[kind]
-			var spot := Vector2(dial.global_position.x, dial.global_position.z + 1.35)
+			var spot := Vector2(plan(dial).x, plan(dial).z + 1.35)
 			for ball: Snowball in get_tree().get_nodes_in_group("resettable").filter(func(n: Node) -> bool: return n is Snowball and not n._landed):
-				if Vector2(ball.position.x - person(kind).position.x, ball.position.z - person(kind).position.z).length() < 1.5:
-					spot.x = ball.position.x + 1.7 * (1.0 if ball.position.x < 0.0 else -1.0)
+				if Vector2(plan(ball).x - pos(kind).x, plan(ball).z - pos(kind).z).length() < 1.5:
+					spot.x = plan(ball).x + 1.7 * (1.0 if plan(ball).x < 0.0 else -1.0)
 			var near := steer_to(kind, spot.x, spot.y)
 			if near:
 				person(kind).facing = Vector3.FORWARD
@@ -89,7 +89,7 @@ func test_salt_water_freezes_only_by_snowball() -> void:
 	await start_at(1)
 	room.boss.active = false
 	var floe: Floe = room.get_node("World/Floes").get_child(1)
-	person(EIS).place(Vector3(0, 0.05, -30.4))
+	put(EIS, Vector3(0, 0.05, -30.4))
 	check(not await use_power(EIS, floe, S.ICE), "Eiswürfel allein kann es nicht")
 	var ball := Snowball.new()
 	ball.from = room.boss.mouth()
@@ -107,7 +107,8 @@ func test_restart_keeps_phase() -> void:
 	for number in 3:
 		await start_at(number)
 		check_eq(room.phase, number)
-		check(room.boss.position.z <= room.TRACK[number].x + 0.1 and room.boss.position.z >= room.TRACK[number].y - 0.1, "Platz")
+		var z: float = room.boss.position.z - room.route.offsets[number].z
+		check(absf(z - (room.TRACK[number].x + room.TRACK[number].y) / 2.0) < (room.TRACK[number].x - room.TRACK[number].y) / 2.0 + 0.1, "Platz")
 
 
 func test_not_alone() -> void:
@@ -118,9 +119,9 @@ func test_not_alone() -> void:
 		var away := person(1 - kind)
 		for i in 60 * 10:
 			var dial: RiddlePart = room.heart.dials[kind]
-			steer_to(kind, dial.global_position.x, dial.global_position.z + 1.35)
+			steer_to(kind, plan(dial).x, plan(dial).z + 1.35)
 			person(kind).facing = Vector3.FORWARD
 			button(kind, JOY_BUTTON_B, true)
-			away.position = Vector3(0, 0.05, -53)
+			away.position = room.world(Vector3(0, 0.05, -53))
 			await frames(1)
 		check_eq(room.heart.round_number, 0, "ein Regler allein reicht nicht")

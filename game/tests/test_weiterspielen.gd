@@ -11,7 +11,7 @@ func test_point_is_saved_and_cleared() -> void:
 	var room := get_tree().current_scene as Level
 	for p in room.session.players:
 		p.move_filter = Callable()
-		p.place(Vector3(p.kind, 2.1, -13))
+		p.place(room.world(Vector3(p.kind, 2.1, -13)))
 	await frames(30)
 	check_eq(Game.saved_point(), 1, "erreicht und gespeichert")
 	room._on_menu_chosen(&"restart")

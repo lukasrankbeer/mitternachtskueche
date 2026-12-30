@@ -1,24 +1,28 @@
 class_name HeatFront
 extends Node3D
-## Glühende Luft, die von hinten nachrückt. Wen sie erreicht, der bringt beide zum Kontrollpunkt zurück.
+## Glühende Luft, die von hinten nachrückt und dem Weg um jede Ecke folgt. Wen sie erreicht, der bringt beide zum Kontrollpunkt zurück.
 
 signal caught
 
 ## Am Anfang gemütlich, am Ende drängend.
 const SPEED := 1.2
 const END_SPEED := 1.65
-const END_Z := -115.0
 ## So breit wie der Abschnitt.
 const WIDTH := 14.0
 const FAST := 5.0
 ## Weiter fällt sie nicht zurück, sonst wäre die Flucht keine.
 const MAX_LEAD := 22.0
 
-## Ab hier liegt der Boden eine Stufe höher.
+## In den Gängen ist weniger Platz.
+const NARROW := 0.5
+## Ab hier liegt der Boden im Bauplan eine Stufe höher.
 const STEP_Z := -70.0
 const HEAT := preload("res://scripts/look/heat.gdshader")
 
 var running := false
+## Zurückgelegter Weg, siehe Route.length_at.
+var length := 0.0
+var route: Route
 
 
 func _ready() -> void:
@@ -38,10 +42,6 @@ func _ready() -> void:
 	add_child(light)
 
 
-func _process(delta: float) -> void:
-	position.y = move_toward(position.y, 1.0 if position.z < STEP_Z else 0.0, 3.0 * delta)
-
-
 func _flames(mesh: Mesh, at: Vector3, carpet: float, shift: float) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = HEAT
@@ -53,20 +53,39 @@ func _flames(mesh: Mesh, at: Vector3, carpet: float, shift: float) -> void:
 
 
 func speed() -> float:
-	return lerpf(SPEED, END_SPEED, clampf(position.z / END_Z, 0.0, 1.0))
+	return lerpf(SPEED, END_SPEED, clampf(length / route.whole_length(), 0.0, 1.0))
 
 
-func place(z: float) -> void:
-	position.z = z
+func place(at: float) -> void:
+	length = at
 	running = false
+	_move(INF)
 
 
 func _physics_process(delta: float) -> void:
 	var players := get_tree().get_nodes_in_group("players").filter(func(p: Player) -> bool: return not p.fallen)
 	if not running or players.is_empty():
 		return
-	var last: float = players.map(func(p: Player) -> float: return p.position.z).max()
-	position.z -= (FAST if position.z - last > MAX_LEAD else speed()) * delta
-	if last > position.z:
+	var last: float = players.map(func(p: Player) -> float: return route.length_at(p.global_position)).min()
+	length += (FAST if last - length > MAX_LEAD else speed()) * delta
+	_move(delta)
+	if last < length:
 		running = false
 		caught.emit()
+
+
+## Hinter dem Anfang steht sie einfach weiter vorn.
+func _move(delta: float) -> void:
+	var spot := route.spot_at(maxf(length, 0.0))
+	var at := spot[0]
+	var inside := is_nan(at.y)
+	if inside:
+		var shift := route.offset_at(length)
+		at.y = shift.y + (1.0 if at.z - shift.z < STEP_Z else 0.0)
+	at.z += maxf(-length, 0.0)
+	var turn := atan2(-spot[1].x, -spot[1].z)
+	var smooth := 1.0 - exp(-5.0 * delta)
+	position = Vector3(at.x, lerpf(position.y, at.y, smooth), at.z)
+	rotation.y = lerp_angle(rotation.y, turn, smooth)
+	scale.x = lerpf(scale.x, 1.0 if inside else NARROW, smooth)
+

@@ -12,7 +12,7 @@ func _put(hazard: Hazard) -> void:
 	hazard.position = Vector3(0, 0, -4)
 	hazard.time = 1.5
 	for kind: int in [FUNKE, EIS]:
-		person(kind).place(Vector3(-4 + kind * 8, 0.05, 0))
+		put(kind, Vector3(-4 + kind * 8, 0.05, 0))
 
 
 func _hit(kind: int, seconds := 2.4) -> bool:
@@ -25,43 +25,43 @@ func _hit(kind: int, seconds := 2.4) -> bool:
 
 func test_drip_hits_only_funke() -> void:
 	await _put(Drip.new())
-	person(EIS).place(Vector3(0, 0.05, -4))
+	put(EIS, Vector3(0, 0.05, -4))
 	check(not await _hit(EIS), "Eiswürfel bleibt trocken")
-	person(EIS).place(Vector3(4, 0.05, 0))
-	person(FUNKE).place(Vector3(0, 0.05, -4))
+	put(EIS, Vector3(4, 0.05, 0))
+	put(FUNKE, Vector3(0, 0.05, -4))
 	check(await _hit(FUNKE, 3.2), "Funke wird getroffen")
 	check(person(FUNKE).danger.exposure > 0.5 and not person(FUNKE).danger.helpless, "geschwächt, nicht hilflos")
 
 
 func test_eis_shields_funke() -> void:
 	await _put(Drip.new())
-	person(FUNKE).place(Vector3(0.5, 0.05, -4))
-	person(EIS).place(Vector3(-0.4, 0.05, -4))
+	put(FUNKE, Vector3(0.5, 0.05, -4))
+	put(EIS, Vector3(-0.4, 0.05, -4))
 	check(not await _hit(FUNKE, 3.4), "Eiswürfel fängt den Tropfen auf")
 
 
 func test_jet_hits_only_eis_and_funke_smothers_it() -> void:
 	await _put(GasJet.new())
-	person(FUNKE).place(Vector3(0, 0.05, -4))
+	put(FUNKE, Vector3(0, 0.05, -4))
 	check(not await _hit(FUNKE, 3.2), "Funke bleibt heil")
-	person(EIS).place(Vector3(0.6, 0.05, -4))
+	put(EIS, Vector3(0.6, 0.05, -4))
 	check(not await _hit(EIS, 3.4), "Funke erstickt die Flamme")
-	person(FUNKE).place(Vector3(-4, 0.05, 0))
-	person(EIS).place(Vector3(0, 0.05, -4))
+	put(FUNKE, Vector3(-4, 0.05, 0))
+	put(EIS, Vector3(0, 0.05, -4))
 	check(await _hit(EIS, 3.4), "allein trifft sie Eiswürfel")
 
 
 func test_roller_hits_both_but_can_be_jumped() -> void:
 	for kind: int in [FUNKE, EIS]:
 		await _put(Roller.new())
-		person(kind).place(Vector3(0, 0.05, -4))
+		put(kind, Vector3(0, 0.05, -4))
 		check(await _hit(kind, 3.2), "getroffen")
 		check(person(kind).guarded > 0.0, "danach kurz sicher")
 		room.queue_free()
 		await frames(2)
 	await _put(Roller.new())
 	var marble: Roller = get_tree().get_nodes_in_group("hazards")[0]
-	person(FUNKE).place(Vector3(0, 0.05, -4))
+	put(FUNKE, Vector3(0, 0.05, -4))
 	for i in 170:
 		await frames(1)
 		if marble.hits(person(FUNKE).position, FUNKE, 0.2, 0.1):
@@ -94,9 +94,9 @@ func test_every_level_is_harder() -> void:
 		else:
 			check(get_tree().get_nodes_in_group("hazards").size() > 0, title + " hat Gefahren")
 		if title == "herdkante":
-			room.front.position.z = 0.0
+			room.front.place(0.0)
 			var slow: float = room.front.speed()
-			room.front.position.z = -110.0
+			room.front.place(room.route.whole_length() * 0.9)
 			check(room.front.speed() > slow + 0.3, "die Hitze wird schneller")
 		room.queue_free()
 		await frames(3)
@@ -105,7 +105,7 @@ func test_every_level_is_harder() -> void:
 func test_tips_explain_hazards() -> void:
 	await open_level("levels/glas")
 	await start_at(3)
-	person(FUNKE).place(Vector3(0, 3.05, -64))
+	put(FUNKE, Vector3(0, 3.05, -65.4))
 	check(Tips.for_player(room, person(FUNKE)).contains("Tropfen"), "Hinweis für Funke")
-	person(EIS).place(Vector3(0, 3.05, -64))
+	put(EIS, Vector3(0, 3.05, -65.4))
 	check(Tips.for_player(room, person(EIS)).contains("Tropfen"), "Hinweis für Eiswürfel")

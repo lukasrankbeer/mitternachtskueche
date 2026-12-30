@@ -42,7 +42,7 @@ func in_lee(point: Vector3) -> bool:
 
 func is_ahead_of(p: Player) -> bool:
 	var ahead := p.global_position.z - global_position.z
-	return blowing and ahead > -length / 2.0 and ahead < length / 2.0 + 3.5 and absf(p.global_position.y - global_position.y) < 2.0
+	return blowing and ahead > -length / 2.0 and ahead < length / 2.0 + 3.5 and absf(p.global_position.y - global_position.y) < 2.0 and absf(p.global_position.x - global_position.x) < width / 2.0 + 0.6
 
 
 func tip(kind: Player.Kind) -> String:
@@ -94,7 +94,7 @@ func _show() -> void:
 
 
 func _beat() -> void:
-	if get_tree().get_nodes_in_group("players").any(func(p: Player) -> bool: return absf(p.global_position.z - global_position.z) < length / 2.0 + 8.0):
+	if get_tree().get_nodes_in_group("players").any(func(p: Player) -> bool: return absf(p.global_position.z - global_position.z) < length / 2.0 + 8.0 and absf(p.global_position.x - global_position.x) < 16.0):
 		Sfx.play("wind", -9.0)
 
 
@@ -102,4 +102,4 @@ func _strike(p: Player) -> void:
 	p.stun(0.8, Vector3.ZERO)
 	p.figure.call_out("Huiii!")
 	Sfx.play("weggeweht", -4.0)
-	p.glide_to(Vector3(clampf(p.global_position.x, -5.5, 5.5), global_position.y + 0.05, global_position.z + length / 2.0 + 0.7), 0.6)
+	p.glide_to(Vector3(clampf(p.global_position.x, global_position.x - 5.5, global_position.x + 5.5), global_position.y + 0.05, global_position.z + length / 2.0 + 0.7), 0.6)

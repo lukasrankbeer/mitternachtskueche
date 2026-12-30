@@ -11,7 +11,7 @@ func reach(goals: Dictionary, seconds := 20.0) -> bool:
 func solve_stairs() -> void:
 	var slots: Array[Node] = room.get_node("World/Slots").get_children()
 	for slot: ToastSlot in slots:
-		var z := slot.position.z
+		var z := plan(slot).z
 		check(await reach({FUNKE: Vector2(0.7, z), EIS: Vector2(-3, z)}), "neben die Butter")
 		person(FUNKE).facing = Vector3.RIGHT
 		button(FUNKE, JOY_BUTTON_B, true)
@@ -83,7 +83,7 @@ func solve_floor() -> void:
 	var tiles: Array[Node] = room.get_node("World/Tiles").get_children()
 	for row in 5:
 		var tile: Thing = tiles[row * 3 + 1]
-		check(await reach({FUNKE: Vector2(0, tile.position.z + 2.0)}), "vor Reihe %d" % row)
+		check(await reach({FUNKE: Vector2(0, plan(tile).z + 2.0)}), "vor Reihe %d" % row)
 		for i in 240:
 			person(FUNKE).facing = Vector3.FORWARD
 			button(FUNKE, JOY_BUTTON_B, true)
@@ -91,7 +91,7 @@ func solve_floor() -> void:
 			if tile.reaction.state == S.COOLED:
 				break
 		button(FUNKE, JOY_BUTTON_B, false)
-		check(await reach({EIS: Vector2(0, tile.position.z)}), "Eiswürfel folgt")
+		check(await reach({EIS: Vector2(0, plan(tile).z)}), "Eiswürfel folgt")
 	check(await reach({FUNKE: Vector2(-0.4, -36.2), EIS: Vector2(0.4, -36.2)}), "zum Regler")
 	for i in 600:
 		for kind: int in [FUNKE, EIS]:
@@ -109,7 +109,7 @@ func solve_plug() -> void:
 	check(await reach({FUNKE: Vector2(2, -44), EIS: Vector2(1, -43)}), "durchs Tor")
 	for attempt in 4:
 		var corn: Corn = room.corn
-		await reach({EIS: Vector2(corn.position.x + 0.8, corn.position.z)})
+		await reach({EIS: Vector2(plan(corn).x + 0.8, plan(corn).z)})
 		if corn.carrier == null:
 			await tap_button(EIS, JOY_BUTTON_X)
 		await reach({EIS: Vector2(1, -44.2)})
@@ -120,7 +120,7 @@ func solve_plug() -> void:
 		if await pop_and_fly(corn, -62.5, 3.3):
 			break
 		await reach({FUNKE: Vector2(-2, -57), EIS: Vector2(1, -43)})
-	check(person(FUNKE).position.y > 3.3 and person(EIS).position.y > 3.3, "beide oben")
+	check(pos(FUNKE).y > 3.3 and pos(EIS).y > 3.3, "beide oben")
 	check(await reach({FUNKE: Vector2(-1, -62.8), EIS: Vector2(1, -62.8)}), "zum Stecker")
 	await pull(room.plug)
 
@@ -128,9 +128,9 @@ func solve_plug() -> void:
 func test_toast_stuns_and_shadow_warns() -> void:
 	await open_level(LEVEL)
 	room.toaster.active = false
-	person(FUNKE).place(Vector3(-2, 0.05, -4))
+	put(FUNKE, Vector3(-2, 0.05, -4))
 	var toast := Toast.new()
-	toast.position = Vector3(-2, 0, -4)
+	toast.position = room.world(Vector3(-2, 0, -4))
 	room.get_node("World").add_child(toast)
 	await frames(60)
 	check(person(FUNKE).can_act, "Zeit zum Ausweichen")
@@ -145,7 +145,7 @@ func test_restart_keeps_phase() -> void:
 	for number in 3:
 		await start_at(number)
 		check_eq(room.phase, number)
-		check_near(room.toaster.position.z, room.PLACES[number], 0.1, "Platz")
+		check(room.toaster.position.distance_to(room.world(room.PLACES[number])) < 0.1, "Platz")
 
 
 func test_not_alone() -> void:
@@ -153,12 +153,3 @@ func test_not_alone() -> void:
 		check(await farthest_alone(LEVEL, 0, kind, 10) > -13.8, "nicht hinauf")
 		check(await farthest_alone(LEVEL, 1, kind, 10) > -40.6, "nicht durchs zweite Tor")
 		check(await farthest_alone(LEVEL, 2, kind, 12) > -59.5, "nicht zum Stecker")
-
-
-func test_deck_hides_only_while_both_are_below() -> void:
-	await open_level(LEVEL)
-	check(room.lever.visible, "am Anfang sichtbar")
-	await start_at(1)
-	check(not room.lever.visible, "unten ist die Sicht frei")
-	await start_at(0)
-	check(room.lever.visible, "nach dem Neustart wieder da")

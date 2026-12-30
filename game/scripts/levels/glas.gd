@@ -26,21 +26,21 @@ func _ready() -> void:
 
 
 func tip(p: Player, partner: Player, power: String) -> String:
-	var z := p.position.z
+	var z := plan(p).z
 	var funke := p.kind == Player.Kind.FUNKE
 	if z > -15.0:
 		return "Die Tür ist offen, weiter!" if song_room.solved else "Wartet aufeinander, hier braucht es euch beide."
-	if p.position.y < 2.5:
-		if partner.position.z > -15.0:
+	if plan(p).y < 2.5:
+		if plan(partner).z > -15.0:
 			return "Warte kurz auf %s." % Tips.NAMES[partner.kind]
 		if funke:
-			if partner.position.y > 2.5:
+			if plan(partner).y > 2.5:
 				return "Lauf gegen die Stufen, du ziehst dich hoch." if _step_plate.is_pressed() \
 					else "Eiswürfel hilft dir jetzt hoch. Warte rechts neben dem Becken."
 			return "Zu hoch für euch. Stell dich ans Becken und halte %s: Dampf hebt Eiswürfel hoch." % power
 		return "Zu hoch für euch. Stell dich ins Becken, Funke macht Dampf und hebt dich hoch."
 	if z > -34.0:
-		if partner.position.y < 2.5:
+		if plan(partner).y < 2.5:
 			return "Stell dich auf die Platte und bleib stehen: Das hebt Stufen für %s." % Tips.NAMES[partner.kind]
 		return "Weiter, zusammen!"
 	if z > -43.0:
@@ -52,7 +52,7 @@ func tip(p: Player, partner: Player, power: String) -> String:
 			return "Stell dich auf die Platte, sie öffnet das Tor. Bleib stehen, bis Eiswürfel drüben ist."
 		return "Das Tor ist offen! Lauf durchs Wasser und stell dich drüben auf die Platte." if gate.is_open \
 			else "Funke öffnet dir das Tor mit der Platte. Geh schon mal ans Tor."
-	if not funke and partner.position.z > -60.0:
+	if not funke and plan(partner).z > -60.0:
 		return "Bleib auf der Platte, sie hält das Tor auf. Schau zurück zum Wasser und halte %s." % power
 	if z > -60.0:
 		return "Schnell weiter, das Eis taut!"

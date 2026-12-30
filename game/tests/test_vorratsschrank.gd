@@ -28,14 +28,14 @@ func test_no_way_back() -> void:
 	await open_level(LEVEL)
 	unleash()
 	for kind: int in [FUNKE, EIS]:
-		person(kind).place(Vector3(kind * 3, 0.05, -27))
+		put(kind, Vector3(kind * 3, 0.05, -27))
 	await frames(40)
 	for i in 240:
 		for kind: int in [FUNKE, EIS]:
 			steer_to(kind, kind * 3, 0)
 			button(kind, JOY_BUTTON_A, i % 50 < 25)
 		await frames(1)
-	check(person(FUNKE).position.z < -21.9 and person(EIS).position.z < -21.9, "eingesperrt")
+	check(pos(FUNKE).z < -21.9 and pos(EIS).z < -21.9, "eingesperrt")
 
 
 func test_one_statement_is_true() -> void:
@@ -87,7 +87,7 @@ func test_cuckoo_tells_the_truth() -> void:
 	await open_level(LEVEL)
 	var r: Pantry = room.pantry
 	for kind: int in [FUNKE, EIS]:
-		person(kind).place(Vector3(kind * 2 - 1, 0.05, -31))
+		put(kind, Vector3(kind * 2 - 1, 0.05, -31))
 	await frames(5)
 	r.hear(person(FUNKE))
 	r.hear(person(EIS))
@@ -117,8 +117,8 @@ func test_cuckoo_tells_the_truth() -> void:
 func test_hints_belong_to_the_corner() -> void:
 	await open_level(LEVEL)
 	var r: Pantry = room.pantry
-	person(FUNKE).place(Vector3(-4.5, 0.05, -31))
-	person(EIS).place(Vector3(4.5, 0.05, -31.2))
+	put(FUNKE, Vector3(-4.5, 0.05, -31))
+	put(EIS, Vector3(4.5, 0.05, -31.2))
 	await frames(10)
 	var texts := [Tips.for_player(room, person(FUNKE)), Tips.for_player(room, person(EIS))]
 	check(texts[0].contains("Kekse") and texts[1].contains("Tassen"), str(texts))

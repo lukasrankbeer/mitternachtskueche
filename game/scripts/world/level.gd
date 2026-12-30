@@ -1,7 +1,7 @@
 class_name Level
 extends Node3D
 ## Grundlage jedes Abschnitts: Figuren, Kontrollpunkte, Ziel, Pause und Hinweise.
-## Die Räume verlaufen in Richtung -z.
+## Im Bauplan verlaufen die Räume in Richtung -z. Wie sie wirklich im Raum liegen, weiß der Weg (route.gd).
 
 signal finished
 
@@ -23,6 +23,7 @@ var help_after := 18.0
 ## Was es zu sehen gibt: [bis z, Text für Funke, Text für Eiswürfel]. Leer: Hier wird gleich alles erklärt.
 var sights: Array = []
 var checkpoint := 0
+var route: Route
 var _stuck := 0.0
 var _way := 0.0
 ## Spielzeit in diesem Abschnitt. Nur wer vorn beginnt, bekommt eine Bestzeit.
@@ -48,6 +49,7 @@ var _effects: Array[Resource] = []
 
 
 func _ready() -> void:
+	route = get_node_or_null("%Weg")
 	if Lobby.size() < 2:
 		Lobby.reset()
 		Lobby.join(PlayerInput.keyboard(1))
@@ -110,7 +112,7 @@ func _physics_process(delta: float) -> void:
 		play_time += delta
 	_rules(delta)
 	_watch_progress(delta)
-	while checkpoint + 1 < _spots.size() and _both_stand_past(_spots[checkpoint + 1].position.z + CHECKPOINT_AHEAD):
+	while checkpoint + 1 < _spots.size() and _both_stand_past(plan(_spots[checkpoint + 1]).z + CHECKPOINT_AHEAD):
 		checkpoint += 1
 		session.set_checkpoint(_spots[checkpoint].global_position)
 		Sfx.play("kontrollpunkt")
@@ -154,7 +156,7 @@ func _wants_on() -> bool:
 
 ## Kommen beide zusammen voran, brauchen sie keine Hilfe. Gegebene Hilfe bleibt ein Stück lang stehen.
 func _watch_progress(delta: float) -> void:
-	var way := session.players[0].position.z + session.players[1].position.z
+	var way := _way_left()
 	if way < _way - (8.0 if _helping else 2.0):
 		_forget_help()
 	_stuck += delta
@@ -164,19 +166,39 @@ func _watch_progress(delta: float) -> void:
 			Sfx.play("hinweis", -6.0)
 
 
+## Wo etwas im Bauplan steht. Ohne Weg ist das dasselbe wie im Raum.
+func plan(node: Node3D) -> Vector3:
+	return route.plan_of(node) if route != null else node.global_position
+
+
+## Eine Stelle des Bauplans im Raum.
+func world(at: Vector3) -> Vector3:
+	return route.world(at) if route != null else at
+
+
+func _way_left() -> float:
+	var sum := 0.0
+	for p in session.players:
+		sum -= route.length_at(p.global_position) if route != null else -p.position.z
+	return sum
+
+
 ## Beide sind weit getrennt und kommen schon lange nicht weiter.
 func is_lost_apart() -> bool:
 	return _stuck > help_after + LOST_TIME and session.players[0].global_position.distance_to(session.players[1].global_position) > 10.0
 
 
 func _forget_help() -> void:
-	_way = session.players[0].position.z + session.players[1].position.z
+	_way = _way_left()
 	_stuck = 0.0
 	_helping = false
 
 
 ## Der Hinweis, wie er jetzt schon verraten werden darf.
 func shown_tip(p: Player, partner: Player, power: String) -> String:
+	var between := _way_tip(p, partner)
+	if between != "":
+		return between
 	var text := tip(p, partner, power)
 	var seen := sight(p).replace("{kraft}", power)
 	if text == "" or seen == "" or help_after <= 0.0:
@@ -187,9 +209,20 @@ func shown_tip(p: Player, partner: Player, power: String) -> String:
 	return "Hinweis:  " + text if _helping else seen
 
 
+## In den Gängen zwischen zwei Teilen: erst nur ein Fingerzeig, später der Weg.
+func _way_tip(p: Player, partner: Player) -> String:
+	if route == null or not route.is_between(p.global_position) or route.station_at(partner.global_position) < route.station_at(p.global_position):
+		return ""
+	var number := route.station_at(p.global_position) / 2
+	var waiting := Lift.tip_for(p)
+	if waiting != "":
+		return waiting
+	return "Hinweis:  " + route.advice[number] if _helping or help_after <= 0.0 else route.looks[number]
+
+
 func sight(p: Player) -> String:
 	for part: Array in sights:
-		if p.position.z > part[0]:
+		if plan(p).z > part[0]:
 			return part[1 + p.kind]
 	return ""
 
@@ -221,15 +254,15 @@ func tip(_p: Player, _partner: Player, _power: String) -> String:
 
 ## Hinweise für Becken und heiße Platten, auch wenn sie ohne Land dazwischen aufeinander folgen.
 func bath_tip(p: Player, partner: Player, power: String, baths: Array[Node]) -> String:
-	var z := p.position.z
+	var z := plan(p).z
 	var funke := p.kind == Player.Kind.FUNKE
 	for i in baths.size():
 		var bath: Thing = baths[i]
-		var from := bath.position.z + bath.size.z / 2.0
-		var end := bath.position.z - bath.size.z / 2.0
+		var from := plan(bath).z + bath.size.z / 2.0
+		var end := plan(bath).z - bath.size.z / 2.0
 		var water := bath.kind == Reaction.Kind.WATER
 		var safe := bath.reaction.state in [S.ICE, S.COOLED]
-		if z <= end and z > end - 4.0 and partner.position.z > end and not safe:
+		if z <= end and z > end - 4.0 and plan(partner).z > end and not safe:
 			if water != funke:
 				return "%s fehlt noch. Schau zurück und halte %s." % [Tips.NAMES[partner.kind], power]
 		if z <= end or z > from + 5.0:
@@ -239,7 +272,7 @@ func bath_tip(p: Player, partner: Player, power: String, baths: Array[Node]) -> 
 				return "Eiswürfel, schnell zufrieren!" if funke else "Wasser zufrieren: %s halten!" % power
 			return "Hitze aufsaugen: %s halten!" % power if funke else "Funke, schnell abkühlen!"
 		var next: Thing = baths[i + 1] if i + 1 < baths.size() else null
-		if next != null and next.position.z + next.size.z / 2.0 > end - 0.1 and z < end + 4.5 and not next.reaction.state in [S.ICE, S.COOLED]:
+		if next != null and plan(next).z + next.size.z / 2.0 > end - 0.1 and z < end + 4.5 and not next.reaction.state in [S.ICE, S.COOLED]:
 			if next.kind == Reaction.Kind.WATER:
 				return "Schnell, das Wasser vor euch: Eiswürfel friert es zu!" if funke else "Gleich das nächste Wasser: %s halten!" % power
 			return "Gleich die Platte davor abkühlen: %s halten!" % power if funke else "Bleib auf dem Eis, bis Funke die Platte abgekühlt hat."
@@ -257,7 +290,7 @@ func _on_checkpoint() -> void:
 
 
 func _is_solved() -> bool:
-	return _both_stand_past(_goal.global_position.z + 1.5)
+	return _both_stand_past(plan(_goal).z + 1.5)
 
 
 ## Falsch, wenn ein Test den Abschnitt nur einzeln lädt.
@@ -279,8 +312,10 @@ func _leave() -> void:
 
 
 func _both_stand_past(z: float) -> bool:
+	if camera.stage.is_finite():
+		return false
 	return session.players.all(func(p: Player) -> bool:
-		return p.can_act and p.is_on_floor() and p.global_position.z <= z)
+		return p.can_act and p.is_on_floor() and plan(p).z <= z)
 
 
 func stars_taken() -> int:

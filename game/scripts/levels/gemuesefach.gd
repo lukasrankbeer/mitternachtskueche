@@ -16,26 +16,26 @@ func _ready() -> void:
 
 
 func tip(p: Player, partner: Player, power: String) -> String:
-	var z := p.position.z
+	var z := plan(p).z
 	var funke := p.kind == Player.Kind.FUNKE
-	if p.position.y < 2.5:
-		if partner.position.y > 2.5 and corn.reaction.state == S.RAW:
+	if plan(p).y < 2.5:
+		if plan(partner).y > 2.5 and corn.reaction.state == S.RAW:
 			return "%s ist schon oben und kommt zurück. Dann noch einmal zu zweit." % Tips.NAMES[partner.kind]
 		if corn.reaction.state != S.RAW:
 			return "Plopp! Steuert in der Luft nach vorn!"
 		if corn.carrier != null:
 			return "Eiswürfel bringt den Mais zur Wand. Geh mit." if funke \
 				else "Trag den Mais an die Wand und leg ihn mit %s ab." % p.input.key_name(&"grab")
-		if corn.position.z < -17.0:
+		if plan(corn).z < -17.0:
 			return "Stell dich dicht an den Mais, warte auf Eiswürfel und halte %s." % power if funke \
 				else "Bleib dicht beim Mais. Wenn er ploppt, fliegt ihr beide hoch."
 		return "Dort oben geht es weiter. Eiswürfel kann den Mais tragen." if funke \
 			else "Heb den Mais auf: Stell dich daneben und drück %s." % p.input.key_name(&"grab")
-	if partner.position.y < 2.5:
+	if plan(partner).y < 2.5:
 		return "%s ist noch unten. Spring zurück, dann versucht ihr es zusammen." % Tips.NAMES[partner.kind]
 	if z > -40.0:
 		return "Die Tür ist offen, weiter!" if slider.solved else "Wartet aufeinander, hier braucht es euch beide."
-	if z > -57.0 or partner.position.z > -57.0:
+	if z > -57.0 or plan(partner).z > -57.0:
 		return _bridge(p, power)
 	return "Vorsicht, Kirschtomaten! Zusammen ins Licht." if z > -72.0 else "Zusammen ins Licht!"
 

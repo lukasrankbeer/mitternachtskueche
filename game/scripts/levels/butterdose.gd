@@ -20,16 +20,16 @@ func _ready() -> void:
 
 
 func tip(p: Player, partner: Player, power: String) -> String:
-	var z := p.position.z
+	var z := plan(p).z
 	if z > -13.5:
 		return _build(butter, p, power, "Butter", "Lücke", "Die Brücke steht, rüber mit euch!")
-	if p.position.y < 3.0:
+	if plan(p).y < 3.0:
 		return _build(cheese, p, power, "Käse", "Pfütze aus Käse", "Eine Stufe! Spring hinauf und dann nach oben.")
 	if z > -44.0:
 		return "Die Tür ist offen, weiter!" if chocolate.solved else "Wartet aufeinander, hier braucht es euch beide."
 	if z > -60.0:
 		return _soft(soft_2, p, partner, power, -60.0)
-	if partner.position.z > -60.0:
+	if plan(partner).z > -60.0:
 		return _soft(soft_2, p, partner, power, -60.0)
 	if z > -96.0:
 		return "Die Tür ist offen, weiter!" if change.solved else "Wartet aufeinander, hier braucht es euch beide."
@@ -55,6 +55,6 @@ func _soft(thing: Thing, p: Player, partner: Player, power: String, shore: float
 		if p.kind == Player.Kind.EIS:
 			return "Mach die Butter fest (%s halten) und lauft sofort los. Sie bleibt nicht lange hart." % power
 		return "Gleich macht Eiswürfel die Butter fest. Dann lauft sofort los!"
-	if p.position.z <= shore and partner.position.z > shore:
+	if plan(p).z <= shore and plan(partner).z > shore:
 		return "Warte auf %s." % Tips.NAMES[partner.kind]
 	return _build(thing, p, power, "Butter", "Lücke", "Rüber!")

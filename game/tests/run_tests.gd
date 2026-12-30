@@ -28,6 +28,8 @@ func _run() -> void:
 	OS.add_logger(counter)
 	Settings.use_file("user://test_%d.cfg" % OS.get_process_id())
 	var wanted := OS.get_cmdline_user_args()
+	# Beim Suchen eines Fehlers: GEDULD=1 bricht einen Test beim ersten Fehler ab.
+	var patience := int(OS.get_environment("GEDULD")) if OS.has_environment("GEDULD") else 100000
 	var passed := 0
 	var failed := 0
 	for file in DirAccess.get_files_at("res://tests"):
@@ -57,7 +59,7 @@ func _run() -> void:
 			var progress := Progress.new()
 			_invoke(case, title, progress)
 			var waited := 0
-			while not progress.done and counter.errors.is_empty() and waited < MAX_FRAMES:
+			while not progress.done and counter.errors.is_empty() and waited < MAX_FRAMES and case.failures.size() < patience:
 				await process_frame
 				waited += 1
 			var reasons := case.failures.duplicate()

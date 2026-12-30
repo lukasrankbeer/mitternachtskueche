@@ -12,6 +12,6 @@ func _ready() -> void:
 
 
 func tip(p: Player, _partner: Player, _power: String) -> String:
-	if p.position.z > -36.0:
+	if plan(p).z > -36.0:
 		return "Die Tür ist offen, weiter!" if pantry.solved else "Geht zusammen hinein, was soll schon passieren?"
 	return "Frische Luft! Zusammen ins Mondlicht."

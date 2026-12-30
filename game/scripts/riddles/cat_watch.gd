@@ -76,7 +76,7 @@ func _restart() -> void:
 ## Wer im Raum oder dicht dahinter ruft, zieht ihren Blick auf sich.
 func hear(p: Player) -> void:
 	var z := p.global_position.z - global_position.z
-	if solved or z < -6.0 or z > length + 3.0:
+	if solved or z < -6.0 or z > length + 3.0 or absf(p.global_position.x - global_position.x) > REACH:
 		return
 	if watched != p:
 		_moving[p] = -TURN_GRACE
@@ -101,7 +101,7 @@ func _work(delta: float) -> void:
 		_cat.target = inside[int(Time.get_ticks_msec() / 900.0) % inside.size()]
 	for p: Player in _players():
 		var spot := _spots[p.kind]
-		spot.visible = is_seen(p) and p.global_position.z - global_position.z < length + 1.0 and not p.fallen
+		spot.visible = is_seen(p) and p.global_position.z - global_position.z < length + 1.0 and absf(p.global_position.x - global_position.x) < REACH and not p.fallen
 		var ring := _rings[p.kind]
 		ring.visible = spot.visible and p in inside and p.is_on_floor()
 		if spot.visible:
@@ -129,13 +129,13 @@ func _work(delta: float) -> void:
 		_moving[p] = _moving.get(p, 0.0) + delta
 		if _moving[p] > GRACE:
 			_swat(p)
-	if _players().size() == 2 and _players().all(func(p: Player) -> bool: return p.global_position.z < global_position.z and p.global_position.z > global_position.z - 12.0 and p.is_on_floor()):
+	if _players().size() == 2 and _players().all(func(p: Player) -> bool: return p.global_position.z < global_position.z and p.global_position.z > global_position.z - 12.0 and absf(p.global_position.x - global_position.x) < REACH and p.is_on_floor()):
 		solve()
 
 
 func _is_in_sight(p: Player) -> bool:
 	var at := p.global_position - global_position
-	return at.z > 0.0 and at.z < length and absf(at.y) < 3.0 and not p.fallen
+	return at.z > 0.0 and at.z < length and absf(at.y) < 3.0 and absf(at.x) < REACH and not p.fallen
 
 
 ## Ein sanfter Schubs mit der Pfote.
@@ -147,7 +147,7 @@ func _swat(p: Player) -> void:
 	SharedCamera.shake(self, 0.3)
 	p.stun(0.9, Vector3.ZERO)
 	p.velocity = Vector3.ZERO
-	p.glide_to(Vector3(clampf(p.global_position.x, -5.0, 5.0), global_position.y + 0.05, global_position.z + length + 1.0 + p.kind * 0.5), 0.7)
+	p.glide_to(Vector3(clampf(p.global_position.x, global_position.x - 5.0, global_position.x + 5.0), global_position.y + 0.05, global_position.z + length + 1.0 + p.kind * 0.5), 0.7)
 
 
 func _after(_delta: float) -> void:
@@ -160,4 +160,4 @@ func _after(_delta: float) -> void:
 
 func _is_inside(p: Player) -> bool:
 	var at := p.global_position - global_position
-	return at.z > -8.0 and at.z < length + 2.5 and absf(at.y) < 3.0
+	return at.z > -8.0 and at.z < length + 2.5 and absf(at.y) < 3.0 and absf(at.x) < REACH

@@ -6,8 +6,8 @@ extends Node3D
 enum Mood { ANGRY, WARNING, SLEEPING }
 
 const WARN_TIME := 0.9
-## Steht tiefer als der Weg, damit man sein Gesicht sieht.
-@export var base_y := 0.0
+## Beide sind gerade unterwegs zu seinem nächsten Platz.
+var calm := false
 
 const BODY := Vector3(3.4, 4.6, 6.0)
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	if mood == Mood.SLEEPING or not active:
+	if mood == Mood.SLEEPING or not active or calm:
 		return
 	_wait += delta
 	var wanted := slots.any(func(s: ToastSlot) -> bool: return s.wants_toast())
@@ -71,27 +71,26 @@ func _process(_delta: float) -> void:
 
 
 ## Stellt ihn sofort an einen Platz.
-func stand_at(z: float) -> void:
+func stand_at(place: Vector3) -> void:
 	if _hop != null:
 		_hop.kill()
-	position.y = base_y
-	position.z = z
+	position = place
 	mood = Mood.ANGRY
 	_wait = 0.0
 
 
-func hop_to(z: float) -> void:
+## In drei Sätzen, auch um die Ecke und auf eine andere Ebene.
+func hop_to(place: Vector3) -> void:
 	if _hop != null:
 		_hop.kill()
 	mood = Mood.ANGRY
 	_wait = -1.5
 	_hop = create_tween()
-	var start := position.z
+	var start := position
 	for i in 3:
 		_hop.tween_callback(_stomp)
 		_hop.tween_method(func(part: float) -> void:
-			position.z = lerpf(start, z, (i + part) / 3.0)
-			position.y = base_y + sin(part * PI) * 2.0, 0.0, 1.0, 0.5)
+			position = start.lerp(place, (i + part) / 3.0) + Vector3.UP * sin(part * PI) * 3.0, 0.0, 1.0, 0.6)
 
 
 func _stomp() -> void:

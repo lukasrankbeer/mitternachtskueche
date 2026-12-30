@@ -14,7 +14,7 @@ const TITLES: Array[String] = [
 	"Das Türfach", "Das Gemüsefach", "Die Eiswürfelschale", "Der Frostbart",
 ]
 ## So viele Goldknöpfe stecken in jedem Abschnitt.
-const BUTTONS: Array[int] = [8, 5, 5, 6, 5, 0, 0, 5, 5, 5, 0]
+const BUTTONS: Array[int] = [9, 6, 7, 7, 6, 0, 0, 6, 6, 6, 0]
 ## Nummer des Toasters. Danach beginnt der Kühlschrank.
 const TOASTER := 6
 

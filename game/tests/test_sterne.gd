@@ -25,14 +25,14 @@ func collect_all(title: String) -> void:
 				kind = FUNKE
 		var p := person(kind)
 		# Von der Seite, sonst vom Boden dahinter.
-		for from: Vector3 in [Vector3(-signf(at.x) * 2.8, 2.3, 0), Vector3(0, 0.3, -2.8)]:
+		for from: Vector3 in [Vector3(-signf(plan(star).x) * 2.8, 2.3, 0), Vector3(0, 0.3, -2.8)]:
 			if star.taken:
 				break
 			p.danger.rescue()
 			p.place(at + from)
 			await frames(50)
 			for i in 60 * 6:
-				steer_to(kind, at.x, at.z)
+				steer_at(kind, at.x, at.z)
 				button(kind, JOY_BUTTON_A, i % 50 < 25)
 				await frames(1)
 				if star.taken:

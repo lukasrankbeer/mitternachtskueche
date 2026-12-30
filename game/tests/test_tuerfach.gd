@@ -12,7 +12,7 @@ func test_playable_from_start_to_goal() -> void:
 func play_from(point: int) -> void:
 	if point <= 0:
 		check(await go({EIS: Vector2(0, -2), FUNKE: Vector2(0, -0.8)}), "los")
-		check(await escort(-18.0), "durch den Wind")
+		check(await escort(-17.0), "durch den Wind")
 	if point <= 1:
 		check(await go({EIS: Vector2(1, -23), FUNKE: Vector2(-1, -21.8)}), "an die Milch")
 		await frames(5)
@@ -31,14 +31,14 @@ func test_wind_blows_only_funke_back() -> void:
 	unleash()
 	careful = false
 	var wind: Gust = room.get_node("World/Wind1")
-	person(EIS).place(Vector3(3, 0.05, -10))
-	person(FUNKE).place(Vector3(-3, 0.05, -10))
+	put(EIS, Vector3(3, 0.05, -10))
+	put(FUNKE, Vector3(-3, 0.05, -10))
 	await frames(60 * 4)
-	check_near(person(EIS).position.z, -10.0, 0.3, "Eiswürfel steht fest")
-	check(person(FUNKE).position.z > wind.position.z + wind.length / 2.0, "Funke zurückgeweht: %s" % person(FUNKE).position)
-	person(FUNKE).place(Vector3(3, 0.05, -8.8))
+	check_near(pos(EIS).z, -10.0, 0.3, "Eiswürfel steht fest")
+	check(pos(FUNKE).z > plan(wind).z + wind.length / 2.0, "Funke zurückgeweht: %s" % pos(FUNKE))
+	put(FUNKE, Vector3(3, 0.05, -8.8))
 	await frames(60 * 4)
-	check_near(person(FUNKE).position.z, -8.8, 0.4, "im Windschatten sicher")
+	check_near(pos(FUNKE).z, -8.8, 0.4, "im Windschatten sicher")
 
 
 func test_not_alone() -> void:

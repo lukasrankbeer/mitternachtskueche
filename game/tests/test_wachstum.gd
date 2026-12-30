@@ -67,7 +67,7 @@ func test_cold_lasts_the_same() -> void:
 		Growth.forced = level
 		await open_level("levels/zuckerdose")
 		unleash()
-		person(EIS).place(Vector3(1, 2.05, -13.2))
+		put(EIS, Vector3(1, 2.05, -13.2))
 		await frames(5)
 		check(await use_power(EIS, room.puddle, S.ICE), "gefroren")
 		var i := 0
@@ -86,7 +86,7 @@ func test_wave_jumps_over() -> void:
 	await open_level("levels/toaster")
 	room.toaster.active = false
 	unleash()
-	person(FUNKE).place(Vector3(0, 0.05, -20.2))
+	put(FUNKE, Vector3(0, 0.05, -20.2))
 	await frames(5)
 	look_ahead(FUNKE)
 	button(FUNKE, JOY_BUTTON_B, true)

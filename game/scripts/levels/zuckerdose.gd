@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func tip(p: Player, partner: Player, power: String) -> String:
-	var z := p.position.z
+	var z := plan(p).z
 	var funke := p.kind == Player.Kind.FUNKE
 	var grab := p.input.key_name(&"grab")
 	if z > -9.8:
@@ -27,12 +27,12 @@ func tip(p: Player, partner: Player, power: String) -> String:
 			return "Schnell zusammen übers Eis, es taut gleich!"
 		return "Wasser löscht dich. Eiswürfel kann es für dich zufrieren." if funke \
 			else "Funke kann nicht durchs Wasser. Stell dich davor und halte %s." % power
-	if partner.position.z > -23.0 and puddle.reaction.state != S.ICE:
+	if plan(partner).z > -23.0 and puddle.reaction.state != S.ICE:
 		return "Warte kurz, Eiswürfel holt dich gleich nach." if partner.kind == Player.Kind.EIS \
 			else "Funke kommt nicht nach. Schau zum Wasser und halte %s." % power
 	if z > -35.0:
 		return "Die Tür ist offen, weiter!" if window.solved else "Wartet aufeinander, hier braucht es euch beide."
-	if p.position.y > 5.0:
+	if plan(p).y > 5.0:
 		return "Weiter, zusammen ins Mondlicht!"
 	if not tin.is_done():
 		return "Zu schwer für einen: Stellt euch beide hinter die Zuckerdose, haltet %s und lauft gegen die Dose." % grab

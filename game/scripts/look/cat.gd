@@ -98,6 +98,23 @@ func _ready() -> void:
 		Shapes.add(part, Shapes.ball(0.2 - i * 0.008), white if i == 6 else (short if i % 2 else fur), Vector3(0.18, 0, 0)).scale = Vector3(1.5, 1, 1)
 		_tail.append(part)
 		from = part
+	_lighten()
+
+
+## Kleine Kugeln brauchen wenig Ecken. Den Schatten wirft ein glatter Körper, sonst zeichnete jede Lampe jede Fellschicht mit.
+func _lighten() -> void:
+	var plain := StandardMaterial3D.new()
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		var size := part.mesh.get_aabb().size.x / 2.0
+		if part.mesh is SphereMesh:
+			var ball: SphereMesh = part.mesh
+			ball.radial_segments = 40 if size > 0.4 else (24 if size > 0.15 else 12)
+			ball.rings = ball.radial_segments / 2
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Als Riesin im Hintergrund fiele ihr Schatten ohnehin ins Dunkel.
+		if scale.x <= 2.0 and size > 0.15 and part.material_override is ShaderMaterial:
+			var shade := Shapes.add(part, part.mesh, plain)
+			shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 func _paw(at: Vector3, skin: Material, claw: Material) -> void:
@@ -120,10 +137,6 @@ func _collar(parent: Node3D) -> void:
 	Shapes.add(_bell, Shapes.ball(0.14), gold, Vector3(0, -0.12, 0.04))
 	Shapes.add(_bell, Shapes.ring(0.12, 0.155), gold, Vector3(0, -0.12, 0.04))
 	Shapes.add(_bell, Shapes.box(Vector3(0.03, 0.09, 0.03)), Shapes.paint(Color("1f0d0b")), Vector3(0, -0.2, 0.15))
-	# Als Riesin im Hintergrund: Ihr Schatten kostet viel und fiele ohnehin ins Dunkel.
-	if scale.x > 2.0:
-		for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _process(delta: float) -> void:

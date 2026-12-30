@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/pressure_plate.tscn" id="plate"]
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="pause"]
+[ext_resource type="Script" path="res://scripts/world/route.gd" id="weg"]
+[ext_resource type="Script" path="res://scripts/world/lift.gd" id="lift"]
 [ext_resource type="Script" path="res://scripts/things/corn.gd" id="corn"]
 [ext_resource type="Script" path="res://scripts/world/heavy.gd" id="heavy"]
 [ext_resource type="Script" path="res://scripts/world/handle.gd" id="handle"]
@@ -80,124 +82,110 @@ process_mode = 1
 [node name="Blocks" type="Node3D" parent="World"]
 
 [node name="Boden1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 0, -5.0)
+position = Vector3(0.0, 0.0, -5.0)
 script = ExtResource("block")
 size = Vector3(14, 1, 14)
 color = Color(0.5, 0.293, 0.236, 1)
 pattern = 8
 
-[node name="Wand1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 2.5, -5.0)
-script = ExtResource("block")
-size = Vector3(1, 4, 14)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
-
 [node name="Boden2" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 3.2, -22.0)
+position = Vector3(0.0, 3.2, -13.8)
 script = ExtResource("block")
-size = Vector3(14, 4.2, 20)
+size = Vector3(14, 4.2, 3.6)
 color = Color(0.5, 0.293, 0.236, 1)
 pattern = 8
 
-[node name="Wand2" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 5.7, -22.0)
+[node name="Boden3" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(22.0, 5.2, -29.75)
 script = ExtResource("block")
-size = Vector3(1, 7.2, 20)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
+size = Vector3(14, 4.2, 12.3)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Boden4" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 7.2, -45.95)
+script = ExtResource("block")
+size = Vector3(14, 4.2, 4.1)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
 
 [node name="Schwammwaage" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 3.2, -27)
+position = Vector3(22.0, 5.2, -35.0)
 script = ExtResource("sponges")
 length = 11.0
 
-[node name="Boden3" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 6.4, -35.0)
+[node name="Boden5" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 10.4, -51.0)
 script = ExtResource("block")
 size = Vector3(14, 7.4, 6)
 color = Color(0.5, 0.293, 0.236, 1)
 pattern = 8
 
-[node name="Wand3" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 8.9, -35.0)
-script = ExtResource("block")
-size = Vector3(1, 10.4, 6)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
-
-[node name="Boden4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 6.0, -42.5)
+[node name="Boden6" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 10.0, -58.5)
 script = ExtResource("block")
 size = Vector3(14, 7.0, 9)
 color = Color(0.20, 0.12, 0.11, 1)
 pattern = 8
 
-[node name="Wand4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 8.9, -42.5)
-script = ExtResource("block")
-size = Vector3(1, 10.4, 9)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
-
 [node name="Spill" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 6.4, -42.5)
+position = Vector3(0.0, 10.4, -58.5)
 script = ExtResource("thing")
 kind = 0
 size = Vector3(14, 0.4, 9)
 hold_time = 7.5
 
-[node name="Boden5" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 6.4, -49.5)
-script = ExtResource("block")
-size = Vector3(14, 7.4, 5)
-color = Color(0.5, 0.293, 0.236, 1)
-pattern = 8
-
-[node name="Wand5" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 8.9, -49.5)
-script = ExtResource("block")
-size = Vector3(1, 10.4, 5)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
-
-[node name="Wand6" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 8.9, -54.5)
-script = ExtResource("block")
-size = Vector3(1, 10.4, 5)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
-
 [node name="Boden7" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 8.2, -78.0)
+position = Vector3(0.0, 10.4, -63.45)
 script = ExtResource("block")
-size = Vector3(14, 9.2, 42)
+size = Vector3(14, 7.4, 0.9)
 color = Color(0.5, 0.293, 0.236, 1)
 pattern = 8
 
-[node name="Wand7" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 10.7, -78.0)
+[node name="Boden8" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(23.7, 7.4, -53.95)
 script = ExtResource("block")
-size = Vector3(1, 12.2, 42)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
+size = Vector3(14, 7.4, 4.1)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Boden9" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(23.7, 9.2, -67.85)
+script = ExtResource("block")
+size = Vector3(14, 9.2, 13.7)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Boden10" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 12.2, -89.6)
+script = ExtResource("block")
+size = Vector3(14, 9.2, 13.8)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Boden11" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-22.0, 14.2, -111.75)
+script = ExtResource("block")
+size = Vector3(14, 9.2, 14.5)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
 
 [node name="Katzenwache" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 8.2, -82)
+position = Vector3(0.0, 12.2, -94.0)
 script = ExtResource("watch")
 length = 10.0
 
 [node name="Roller1" type="Node3D" parent="World"]
-position = Vector3(0, 8.2, -90)
+position = Vector3(-22.0, 14.2, -110.0)
 script = ExtResource("roller")
 every = 5.2
 shift = 0.0
 
 [node name="Roller2" type="Node3D" parent="World"]
-position = Vector3(0, 8.2, -94)
+position = Vector3(-22.0, 14.2, -114.0)
 script = ExtResource("roller")
 every = 4.8
 shift = 1.2
@@ -206,25 +194,25 @@ shift = 1.2
 unique_name_in_owner = true
 
 [node name="Mais1" type="Node3D" parent="World/Corns"]
-position = Vector3(-1.5, 0, -3)
+position = Vector3(-1.5, 0.0, -3.0)
 script = ExtResource("corn")
 kind = 3
 size = Vector3(0.8, 0.8, 0.8)
 
 [node name="Mais2" type="Node3D" parent="World/Corns"]
-position = Vector3(-1.5, 3.2, -15)
+position = Vector3(-1.5, 3.2, -15.0)
 script = ExtResource("corn")
 kind = 3
 size = Vector3(0.8, 0.8, 0.8)
 
 [node name="Mais3" type="Node3D" parent="World/Corns"]
-position = Vector3(-1.5, 6.4, -35.5)
+position = Vector3(-1.5, 10.4, -51.5)
 script = ExtResource("corn")
 kind = 3
 size = Vector3(0.8, 0.8, 0.8)
 
 [node name="Schuessel" type="Node3D" parent="World"]
-position = Vector3(-12, 0, -6)
+position = Vector3(-12.0, 0.0, -6.0)
 rotation_degrees = Vector3(0, 0, 0)
 script = ExtResource("prop")
 shape = 1
@@ -232,35 +220,35 @@ size = 3.4
 color = Color(0.78, 0.2, 0.12, 1)
 
 [node name="Fenster" type="Node3D" parent="World"]
-position = Vector3(-12, 12, -26)
+position = Vector3(-9.5, 14.0, -34.0)
 rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("prop")
 shape = 3
 size = 3.4
 
 [node name="Topf" type="Node3D" parent="World"]
-position = Vector3(-12.5, 2, -46)
+position = Vector3(-12.5, 6.0, -62.0)
 rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("prop")
 shape = 6
 size = 3
 
 [node name="Krug" type="Node3D" parent="World"]
-position = Vector3(-11.4, 4, -60)
+position = Vector3(-10.7, 5.0, -64.0)
 rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("prop")
 shape = 5
 size = 2.6
 
 [node name="Dose1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(5.6, 1, -1)
+position = Vector3(5.6, 1.0, -1.0)
 script = ExtResource("block")
 size = Vector3(1.5, 1, 1.5)
 color = Color(0.36, 0.5, 0.62, 1)
 pattern = 4
 
 [node name="Dose2" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(5.6, 2, -2.5)
+position = Vector3(5.6, 2.0, -2.5)
 script = ExtResource("block")
 size = Vector3(1.5, 2, 1.5)
 color = Color(0.36, 0.5, 0.62, 1)
@@ -273,21 +261,21 @@ size = Vector3(2.4, 0.5, 3)
 color = Color(0.56, 0.38, 0.27, 1)
 
 [node name="Untersetzer4" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(5.2, 6.9, -34)
+position = Vector3(5.2, 10.9, -50.0)
 script = ExtResource("block")
 size = Vector3(2.6, 0.5, 2.6)
 color = Color(0.42, 0.642, 0.78, 1)
 pattern = 3
 
 [node name="Knaecke5" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-5.4, 6.8, -34)
+position = Vector3(-5.4, 10.8, -50.0)
 script = ExtResource("block")
 size = Vector3(2.2, 0.4, 2.2)
 color = Color(0.78, 0.52, 0.28, 1)
 pattern = 5
 
 [node name="Schachtel6" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(5.4, 9.2, -60)
+position = Vector3(29.1, 10.2, -64.0)
 script = ExtResource("block")
 size = Vector3(2.2, 1, 1.6)
 color = Color(0.62, 0.36, 0.24, 1)
@@ -295,16 +283,9 @@ pattern = 7
 
 [node name="Ente" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(6.2, 3.2, -31.3)
+position = Vector3(6.2, 7.2, -47.3)
 rotation_degrees = Vector3(0, -50, 0)
 script = ExtResource("duck")
-
-[node name="Seite1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(12.0, 0.3, -2.7)
-script = ExtResource("block")
-size = Vector3(10, 13.3, 8.6)
-color = Color(0.44, 0.24, 0.18, 1)
-pattern = 6
 
 [node name="Gelaende7" type="StaticBody3D" parent="World"]
 position = Vector3(12.0, 0.3, -2.7)
@@ -334,14 +315,8 @@ lock = 0
 position = Vector3(15.9, 0.3, -6.1)
 script = ExtResource("gold")
 
-[node name="Seite2" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(13.0, 8.2, -64.0)
-script = ExtResource("block")
-size = Vector3(12, 21.2, 12.8)
-color = Color(0.50, 0.30, 0.24, 1)
-
 [node name="Gelaende11" type="StaticBody3D" parent="World"]
-position = Vector3(13.0, 8.2, -64.0)
+position = Vector3(36.7, 9.2, -68.0)
 script = ExtResource("landscape")
 area = Vector2(12.0, 12.800000000000004)
 color = Color(0.90, 0.82, 0.62, 1)
@@ -349,7 +324,7 @@ texture = "zucker"
 bumps = Array[Vector4]([Vector4(4.0, 4.6, 3.2, 1.5), Vector4(-4.0, -5.6, 2.6, 0.9), Vector4(3.8, -5.4, 3.0, 1.3), Vector4(0.6, 5.4, 1.8, 0.6)])
 
 [node name="Versteck12" type="Node3D" parent="World"]
-position = Vector3(13.6, 8.2, -65.0)
+position = Vector3(37.3, 9.2, -69.0)
 rotation_degrees = Vector3(0, -6, 0)
 script = ExtResource("hideout")
 form = 3
@@ -360,7 +335,7 @@ room_at = Vector3(100, 8.2, -64.8)
 glow = 0.4
 
 [node name="Versteck13" type="Node3D" parent="World"]
-position = Vector3(9.6, 8.2, -60.8)
+position = Vector3(33.3, 9.2, -64.8)
 rotation_degrees = Vector3(0, 14, 0)
 script = ExtResource("hideout")
 form = 2
@@ -368,159 +343,96 @@ color = Color(0.72, 0.42, 0.20, 1)
 lock = 0
 
 [node name="Spielzeug14" type="Node3D" parent="World"]
-position = Vector3(8.4, 8.2, -67.2)
+position = Vector3(32.1, 9.2, -71.2)
 rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("tone")
 tone = 1
 
 [node name="Spielzeug15" type="Node3D" parent="World"]
-position = Vector3(9.7, 8.2, -67.2)
+position = Vector3(33.4, 9.2, -71.2)
 rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("tone")
 tone = 2
 
 [node name="Spielzeug16" type="Node3D" parent="World"]
-position = Vector3(11.0, 8.2, -67.2)
+position = Vector3(34.7, 9.2, -71.2)
 rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("tone")
 tone = 3
 
 [node name="Spielzeug17" type="Node3D" parent="World"]
-position = Vector3(12.3, 8.2, -67.2)
+position = Vector3(36.0, 9.2, -71.2)
 rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("tone")
 tone = 4
 
 [node name="Spielzeug18" type="Node3D" parent="World"]
-position = Vector3(13.6, 8.2, -67.2)
+position = Vector3(37.3, 9.2, -71.2)
 rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("tone")
 tone = 5
 
 [node name="Buch19" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(17.2, 9.1, -64.2)
+position = Vector3(40.9, 10.1, -68.2)
 script = ExtResource("block")
 size = Vector3(2.2, 0.9, 2.6)
 color = Color(0.16, 0.34, 0.46, 1)
 pattern = 7
 
 [node name="Buch20" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(17.4, 10.0, -64.4)
+position = Vector3(41.1, 11.0, -68.4)
 script = ExtResource("block")
 size = Vector3(1.8, 0.9, 2.0)
 color = Color(0.70, 0.52, 0.24, 1)
 pattern = 7
 
 [node name="Goldknopf21" type="Node3D" parent="World"]
-position = Vector3(17.4, 10.0, -64.4)
+position = Vector3(41.1, 11.0, -68.4)
 script = ExtResource("gold")
 
 [node name="Goldknopf22" type="Node3D" parent="World"]
-position = Vector3(17.0, 9.6, -59.4)
+position = Vector3(40.7, 10.6, -63.4)
 script = ExtResource("gold")
 
 [node name="Lauerkatze" type="Node3D" parent="World"]
-position = Vector3(27.0, -1.4, -68.0)
+position = Vector3(50.7, -0.4, -72.0)
 rotation_degrees = Vector3(0, -30, 0)
 scale = Vector3(4.2, 4.2, 4.2)
 script = ExtResource("cat")
 
-[node name="GrenzeLinks" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(-7.5, 30, -48.5)
+[node name="Nische23" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(33.6, 6.8, -40.0)
 script = ExtResource("block")
-size = Vector3(1, 40, 105)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
+size = Vector3(1.5, 0.9, 1.5)
+color = Color(0.85, 0.82, 0.74, 1)
+pattern = 2
+rotation_degrees = Vector3(0, 0, 0)
 
-[node name="GrenzeRechts0" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(7.5, 30, 2.8)
+[node name="Nische24" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(32.0, 7.7, -41.1)
 script = ExtResource("block")
-size = Vector3(1, 40, 2.4)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
+size = Vector3(1.6, 1.8, 1.6)
+color = Color(0.36, 0.5, 0.62, 1)
+pattern = 4
+rotation_degrees = Vector3(0, 0, 0)
 
-[node name="SeiteRand0" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(17.5, 30, -2.7)
+[node name="Nische25" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(30.4, 8.6, -41.1)
 script = ExtResource("block")
-size = Vector3(1, 40, 10.6)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
+size = Vector3(1.6, 2.7, 1.6)
+color = Color(0.70, 0.52, 0.24, 1)
+pattern = 7
+rotation_degrees = Vector3(0, 0, 0)
 
-[node name="SeiteVorn0" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(12.5, 30, 2.1)
-script = ExtResource("block")
-size = Vector3(9.98, 40, 1)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="SeiteHinten0" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(12.5, 30, -7.5)
-script = ExtResource("block")
-size = Vector3(9.98, 40, 1)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="GrenzeRechts1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(7.5, 30, -32.3)
-script = ExtResource("block")
-size = Vector3(1, 40, 50.6)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="SeiteRand1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(19.5, 30, -64.0)
-script = ExtResource("block")
-size = Vector3(1, 40, 14.8)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="SeiteVorn1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(13.5, 30, -57.1)
-script = ExtResource("block")
-size = Vector3(11.98, 40, 1)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="SeiteHinten1" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(13.5, 30, -70.9)
-script = ExtResource("block")
-size = Vector3(11.98, 40, 1)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="GrenzeRechts" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(7.5, 30, -85.7)
-script = ExtResource("block")
-size = Vector3(1, 40, 30.6)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="GrenzeVorn" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 30, 2.5)
-script = ExtResource("block")
-size = Vector3(16, 40, 1)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="GrenzeHinten" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 30, -99.5)
-script = ExtResource("block")
-size = Vector3(16, 40, 1)
-color = Color(0.44, 0.27, 0.21, 1)
-invisible = true
-
-[node name="WandEnde" type="StaticBody3D" parent="World/Blocks"]
-position = Vector3(0, 10.7, -99.5)
-script = ExtResource("block")
-size = Vector3(16, 12.2, 1)
-color = Color(0.30, 0.12, 0.085, 1)
-pattern = 9
+[node name="Goldknopf26" type="Node3D" parent="World"]
+position = Vector3(30.4, 8.6, -41.1)
+script = ExtResource("gold")
 
 [node name="Stars" type="Node3D" parent="World"]
 unique_name_in_owner = true
 
 [node name="Stern1" type="Node3D" parent="World/Stars"]
-position = Vector3(5.6, 2, -2.5)
+position = Vector3(5.6, 2.0, -2.5)
 script = ExtResource("star")
 
 [node name="Stern2" type="Node3D" parent="World/Stars"]
@@ -528,55 +440,1242 @@ position = Vector3(-5.4, 0.5, -4.6)
 script = ExtResource("star")
 
 [node name="Stern3" type="Node3D" parent="World/Stars"]
-position = Vector3(6, 0.0, -9)
+position = Vector3(6.0, 0.0, -9.0)
 script = ExtResource("star")
 
 [node name="Stern4" type="Node3D" parent="World/Stars"]
-position = Vector3(-6, 3.2, -14)
+position = Vector3(-6.0, 3.2, -14.0)
 script = ExtResource("star")
 
 [node name="Stern5" type="Node3D" parent="World/Stars"]
-position = Vector3(5.6, 3.2, -16)
+position = Vector3(27.6, 5.2, -24.0)
 script = ExtResource("star")
 
 [node name="Stern6" type="Node3D" parent="World/Stars"]
-position = Vector3(-6, 3.2, -24.8)
+position = Vector3(16.0, 5.2, -32.8)
 script = ExtResource("star")
 
 [node name="Stern7" type="Node3D" parent="World/Stars"]
-position = Vector3(5.2, 6.9, -34)
+position = Vector3(5.2, 10.9, -50.0)
 script = ExtResource("star")
 
 [node name="Stern8" type="Node3D" parent="World/Stars"]
-position = Vector3(5.5, 6.4, -42.5)
+position = Vector3(5.5, 10.4, -58.5)
 script = ExtResource("star")
 
 [node name="Stern9" type="Node3D" parent="World/Stars"]
-position = Vector3(5.6, 8.2, -65.5)
+position = Vector3(29.3, 9.2, -69.5)
 script = ExtResource("star")
 
 [node name="Stern10" type="Node3D" parent="World/Stars"]
-position = Vector3(5.4, 9.2, -60)
+position = Vector3(29.1, 10.2, -64.0)
 script = ExtResource("star")
+
+[node name="Seite1" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(12.0, 0.3, -2.7)
+script = ExtResource("block")
+size = Vector3(10.0, 13.3, 8.6)
+color = Color(0.44, 0.24, 0.18, 1)
+pattern = 6
+
+[node name="Platz1" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 3.2, -19.6)
+script = ExtResource("block")
+size = Vector3(14.0, 1.4, 8.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz2" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(22.0, 5.2, -20.1)
+script = ExtResource("block")
+size = Vector3(14.0, 3.4, 7.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Tritt3" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 3.867, -20.1)
+script = ExtResource("block")
+size = Vector3(4.0, 1.867, 5.2)
+color = Color(0.70, 0.52, 0.24, 1)
+pattern = 7
+
+[node name="Tritt4" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.0, 4.533, -20.1)
+script = ExtResource("block")
+size = Vector3(4.0, 2.533, 5.2)
+color = Color(0.36, 0.5, 0.62, 1)
+pattern = 4
+
+[node name="Platz5" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(22.0, 5.2, -39.9)
+script = ExtResource("block")
+size = Vector3(14.0, 1.4, 8.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz6" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 7.2, -40.4)
+script = ExtResource("block")
+size = Vector3(14.0, 3.4, 7.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz7" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(32.0, 5.9, -40.4)
+script = ExtResource("block")
+size = Vector3(6.0, 2.1, 6.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Tritt8" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.0, 5.867, -40.4)
+script = ExtResource("block")
+size = Vector3(4.0, 1.867, 5.2)
+color = Color(0.56, 0.38, 0.27, 1)
+
+[node name="Tritt9" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 6.533, -40.4)
+script = ExtResource("block")
+size = Vector3(4.0, 2.533, 5.2)
+color = Color(0.16, 0.34, 0.46, 1)
+pattern = 7
+
+[node name="Platz10" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(19.65, 7.4, -48.65)
+script = ExtResource("block")
+size = Vector3(22.1, 1.4, 6.5)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz11" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(11.6, 7.4, -54.138)
+script = ExtResource("block")
+size = Vector3(6.0, 1.4, 4.475)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Tritt12" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(11.6, 8.4, -57.737)
+script = ExtResource("block")
+size = Vector3(6.0, 2.2, 2.725)
+color = Color(0.52, 0.13, 0.08, 1)
+pattern = 7
+
+[node name="Tritt13" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(11.6, 9.4, -60.463)
+script = ExtResource("block")
+size = Vector3(6.0, 3.2, 2.725)
+color = Color(0.78, 0.52, 0.28, 1)
+pattern = 5
+
+[node name="Platz14" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(11.6, 10.4, -63.863)
+script = ExtResource("block")
+size = Vector3(6.0, 4.4, 4.075)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz15" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 10.4, -67.9)
+script = ExtResource("block")
+size = Vector3(14.0, 4.4, 8.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz16" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(11.6, 10.4, -68.9)
+script = ExtResource("block")
+size = Vector3(6.0, 4.4, 6.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz17" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.8, 10.4, -68.9)
+script = ExtResource("block")
+size = Vector3(1.6, 4.4, 5.2)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Seite2" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(36.7, 9.2, -68.0)
+script = ExtResource("block")
+size = Vector3(12.0, 22.2, 12.8)
+color = Color(0.50, 0.30, 0.24, 1)
+
+[node name="Platz18" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(23.7, 9.2, -78.7)
+script = ExtResource("block")
+size = Vector3(14.0, 1.4, 8.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz19" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 12.2, -79.2)
+script = ExtResource("block")
+size = Vector3(14.0, 4.4, 7.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz20" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.85, 9.2, -79.2)
+script = ExtResource("block")
+size = Vector3(5.7, 1.4, 5.2)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Aufzug21" type="StaticBody3D" parent="World"]
+position = Vector3(9.0, 9.2, -79.2)
+script = ExtResource("lift")
+size = Vector3(3.94, 0.5, 5.14)
+color = Color(0.72, 0.60, 0.30, 1)
+pattern = 4
+rise = 3.0
+
+[node name="Platz22" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 12.2, -100.5)
+script = ExtResource("block")
+size = Vector3(14.0, 1.4, 8.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Platz23" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-22.0, 14.2, -101.0)
+script = ExtResource("block")
+size = Vector3(14.0, 3.4, 7.0)
+color = Color(0.5, 0.293, 0.236, 1)
+pattern = 8
+
+[node name="Tritt24" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-9.0, 12.867, -101.0)
+script = ExtResource("block")
+size = Vector3(4.0, 1.867, 5.2)
+color = Color(0.70, 0.52, 0.24, 1)
+pattern = 7
+
+[node name="Tritt25" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-13.0, 13.533, -101.0)
+script = ExtResource("block")
+size = Vector3(4.0, 2.533, 5.2)
+color = Color(0.36, 0.5, 0.62, 1)
+pattern = 4
+
+[node name="Grenze1" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 16.0, -5.0)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 14.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand1" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 2.5, -5.0)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 14.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze2" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 16.0, -9.5)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 5.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze3" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 16.0, 1.8)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.4)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze4" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 16.0, 2.3)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze5" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(17.3, 16.3, -2.7)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 8.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze6" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(12.0, 16.3, -7.3)
+script = ExtResource("block")
+size = Vector3(10.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze7" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(12.0, 16.3, 1.9)
+script = ExtResource("block")
+size = Vector3(10.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze8" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 19.2, -13.8)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 3.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand2" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 5.7, -13.8)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 3.6)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze9" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 19.2, -13.8)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 3.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze10" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 19.2, -19.6)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 8.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand3" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 5.7, -19.6)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 8.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze11" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 19.2, -23.15)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze12" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 19.2, -16.55)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 1.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze13" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 19.2, -23.9)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck1" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 5.7, -24.1)
+script = ExtResource("block")
+size = Vector3(14.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze14" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.7, 21.2, -23.15)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze15" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.7, 21.2, -17.05)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze16" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(29.3, 21.2, -20.1)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 7.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze17" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(22.0, 21.2, -16.3)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze18" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 19.867, -23.0)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze19" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 19.867, -17.2)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze20" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.0, 20.533, -23.0)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze21" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.0, 20.533, -17.2)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze22" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.7, 21.2, -29.75)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 12.3)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand4" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.5, 7.7, -29.75)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 12.3)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze23" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(29.3, 21.2, -29.75)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 12.3)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze24" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.7, 21.2, -43.45)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze25" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.7, 21.2, -36.85)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 1.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand5" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.5, 7.7, -36.85)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 1.9)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze26" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(29.3, 21.2, -43.65)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.5)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze27" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(29.3, 21.2, -36.65)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 1.5)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze28" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(22.0, 21.2, -44.2)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck2" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(22.0, 7.7, -44.4)
+script = ExtResource("block")
+size = Vector3(14.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze29" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 23.2, -40.4)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 7.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand6" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 9.7, -40.4)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 7.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze30" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 23.2, -43.45)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze31" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 23.2, -37.35)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze32" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 23.2, -36.6)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze33" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(35.3, 21.9, -40.4)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 6.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze34" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(32.0, 21.9, -43.7)
+script = ExtResource("block")
+size = Vector3(6.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck3" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(32.0, 8.4, -43.9)
+script = ExtResource("block")
+size = Vector3(6.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze35" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(32.0, 21.9, -37.1)
+script = ExtResource("block")
+size = Vector3(6.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze36" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.0, 21.867, -43.3)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze37" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.0, 21.867, -37.5)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze38" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 22.533, -43.3)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze39" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 22.533, -37.5)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze40" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 23.2, -45.95)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.1)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand7" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 9.7, -45.95)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 4.1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze41" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 23.2, -45.95)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.1)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze42" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 26.4, -51.0)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 6.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand8" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 12.9, -51.0)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 6.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze43" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 26.4, -51.0)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 6.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze44" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 26.4, -58.5)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 9.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand9" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 12.9, -58.5)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 9.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze45" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 26.4, -58.5)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 9.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze46" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 26.4, -63.45)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze47" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 26.4, -63.45)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze48" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.3, 23.4, -48.65)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 6.5)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand10" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.1, 9.9, -48.65)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 6.5)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze49" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(31.0, 23.4, -48.65)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 6.5)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze50" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(15.65, 23.4, -52.2)
+script = ExtResource("block")
+size = Vector3(2.1, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck4" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(15.65, 9.9, -52.4)
+script = ExtResource("block")
+size = Vector3(2.1, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze51" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(19.65, 23.4, -45.1)
+script = ExtResource("block")
+size = Vector3(22.1, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze52" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.3, 23.4, -54.138)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.475)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand11" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.1, 9.9, -54.138)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 4.475)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze53" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.9, 23.4, -54.138)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.475)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze54" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.3, 24.4, -57.737)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 2.725)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze55" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.9, 24.4, -57.737)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 2.725)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze56" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.3, 25.4, -60.463)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 2.725)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze57" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.9, 25.4, -60.463)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 2.725)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze58" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.3, 26.4, -63.863)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.075)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand12" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.1, 12.9, -63.863)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 4.075)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze59" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.9, 26.4, -63.863)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.075)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze60" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 26.4, -67.9)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 8.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand13" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 12.9, -67.9)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 8.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze61" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 26.4, -71.7)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.4)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze62" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 26.4, -65.1)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 2.4)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze63" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 26.4, -72.2)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck5" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 12.9, -72.4)
+script = ExtResource("block")
+size = Vector3(14.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze64" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.3, 26.4, -71.7)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.4)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze65" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(8.3, 26.4, -66.1)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.4)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze66" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(14.9, 26.4, -68.9)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 6.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze67" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(11.6, 26.4, -72.2)
+script = ExtResource("block")
+size = Vector3(6.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck6" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(11.6, 12.9, -72.4)
+script = ExtResource("block")
+size = Vector3(6.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze68" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.8, 26.4, -71.8)
+script = ExtResource("block")
+size = Vector3(1.6, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck7" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.8, 12.9, -72.0)
+script = ExtResource("block")
+size = Vector3(1.6, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze69" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.8, 26.4, -66.0)
+script = ExtResource("block")
+size = Vector3(1.6, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze70" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.4, 23.4, -53.95)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.1)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand14" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.2, 9.9, -53.95)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 4.1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze71" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(31.0, 23.4, -53.95)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 4.1)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze72" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.4, 23.4, -58.5)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 5.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand15" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.2, 9.9, -58.5)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 5.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze73" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(31.0, 23.4, -58.5)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 5.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze74" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.4, 25.2, -67.85)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 13.7)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand16" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.2, 11.7, -67.85)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 13.7)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze75" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(31.0, 25.2, -74.55)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.3)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze76" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(31.0, 25.2, -61.3)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze77" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(43.0, 25.2, -68.0)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 12.8)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze78" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(36.7, 25.2, -74.7)
+script = ExtResource("block")
+size = Vector3(12.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze79" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(36.7, 25.2, -61.3)
+script = ExtResource("block")
+size = Vector3(12.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze80" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.4, 25.2, -82.25)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze81" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.4, 25.2, -75.65)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 1.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand17" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(16.2, 11.7, -75.65)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 1.9)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze82" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(31.0, 25.2, -78.7)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 8.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze83" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(23.7, 25.2, -83.0)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck8" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(23.7, 11.7, -83.2)
+script = ExtResource("block")
+size = Vector3(14.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze84" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 28.2, -79.2)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 7.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand18" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 14.7, -79.2)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 7.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze85" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 28.2, -82.25)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze86" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 28.2, -76.15)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze87" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 28.2, -75.4)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze88" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.85, 25.2, -82.1)
+script = ExtResource("block")
+size = Vector3(5.7, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck9" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.85, 11.7, -82.3)
+script = ExtResource("block")
+size = Vector3(5.7, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze89" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(13.85, 25.2, -76.3)
+script = ExtResource("block")
+size = Vector3(5.7, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze90" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 28.2, -82.1)
+script = ExtResource("block")
+size = Vector3(4.0, 23.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze91" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(9.0, 28.2, -76.3)
+script = ExtResource("block")
+size = Vector3(4.0, 23.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze92" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 28.2, -89.6)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 13.8)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand19" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 14.7, -89.6)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 13.8)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze93" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 28.2, -89.6)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 13.8)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze94" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 28.2, -104.05)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze95" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.3, 28.2, -97.45)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 1.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand20" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-7.5, 14.7, -97.45)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 1.9)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze96" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(7.3, 28.2, -100.5)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 8.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze97" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 28.2, -104.8)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Rueck10" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(0.0, 14.7, -105.0)
+script = ExtResource("block")
+size = Vector3(14.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze98" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-29.3, 30.2, -101.0)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 7.0)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand21" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-29.5, 16.7, -101.0)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 7.0)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze99" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-14.7, 30.2, -104.05)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze100" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-14.7, 30.2, -97.95)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 0.9)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze101" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-22.0, 30.2, -97.2)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze102" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-9.0, 28.867, -103.9)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze103" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-9.0, 28.867, -98.1)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze104" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-13.0, 29.533, -103.9)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze105" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-13.0, 29.533, -98.1)
+script = ExtResource("block")
+size = Vector3(4.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze106" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-29.3, 30.2, -111.75)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 14.5)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Wand22" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-29.5, 16.7, -111.75)
+script = ExtResource("block")
+size = Vector3(1, 4.2, 14.5)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Grenze107" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-14.7, 30.2, -111.75)
+script = ExtResource("block")
+size = Vector3(0.6, 20.0, 14.5)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="Grenze108" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-22.0, 30.2, -119.3)
+script = ExtResource("block")
+size = Vector3(14.0, 20.0, 0.6)
+color = Color(0.44, 0.27, 0.21, 1)
+invisible = true
+
+[node name="WandEnde" type="StaticBody3D" parent="World/Blocks"]
+position = Vector3(-22.0, 16.7, -119.5)
+script = ExtResource("block")
+size = Vector3(16.0, 4.2, 1)
+color = Color(0.30, 0.12, 0.085, 1)
+pattern = 9
+
+[node name="Weg" type="Node" parent="World"]
+unique_name_in_owner = true
+script = ExtResource("weg")
+cuts = PackedFloat32Array(-15.6, -27.9, -47.9, -70.7, -84.5)
+last = -99.0
+offsets = PackedVector3Array(0.0, 0.0, 0.0, 22.0, 2.0, -8.0, 0.0, 4.0, -16.0, 23.7, 1.0, -4.0, 0.0, 4.0, -12.0, -22.0, 6.0, -20.0)
+areas = Array[AABB]([AABB(-7.0, 1.6, -23.6, 14.0, 13.0, 8.0), AABB(7.0, 2.267, -22.7, 4.0, 13.0, 5.2), AABB(11.0, 2.933, -22.7, 4.0, 13.0, 5.2), AABB(15.0, 3.6, -23.6, 14.0, 13.0, 7.0), AABB(15.0, 3.6, -43.9, 14.0, 13.0, 8.0), AABB(11.0, 4.267, -43.0, 4.0, 13.0, 5.2), AABB(7.0, 4.933, -43.0, 4.0, 13.0, 5.2), AABB(-7.0, 5.6, -43.9, 14.0, 13.0, 7.0), AABB(29.0, 4.3, -43.4, 6.0, 13.0, 6.0), AABB(-7.0, 8.8, -71.9, 14.0, 13.0, 8.0), AABB(7.0, 8.8, -71.5, 1.6, 13.0, 5.2), AABB(8.6, 8.8, -71.9, 6.0, 13.0, 6.0), AABB(8.6, 8.8, -65.9, 6.0, 13.0, 4.075), AABB(8.6, 7.8, -61.825, 6.0, 13.0, 2.725), AABB(8.6, 6.8, -59.1, 6.0, 13.0, 2.725), AABB(8.6, 5.8, -56.375, 6.0, 13.0, 4.475), AABB(8.6, 5.8, -51.9, 22.1, 13.0, 6.5), AABB(16.7, 7.6, -82.7, 14.0, 13.0, 8.0), AABB(11.0, 7.6, -81.8, 5.7, 13.0, 5.2), AABB(7.0, 7.6, -81.8, 4.0, 16.0, 5.2), AABB(-7.0, 10.6, -82.7, 14.0, 13.0, 7.0), AABB(-7.0, 10.6, -104.5, 14.0, 13.0, 8.0), AABB(-11.0, 11.267, -103.6, 4.0, 13.0, 5.2), AABB(-15.0, 11.933, -103.6, 4.0, 13.0, 5.2), AABB(-29.0, 12.6, -104.5, 14.0, 13.0, 7.0), AABB(-7.0, -1.6, -12.0, 14.0, 13.0, 14.0), AABB(-7.0, 1.6, -15.6, 14.0, 13.0, 3.6), AABB(15.0, 3.6, -35.9, 14.0, 13.0, 12.3), AABB(-7.0, 5.6, -48.0, 14.0, 13.0, 4.1), AABB(-7.0, 8.8, -54.0, 14.0, 13.0, 6.0), AABB(-7.0, 8.8, -63.0, 14.0, 13.0, 9.0), AABB(-7.0, 8.8, -63.9, 14.0, 13.0, 0.9), AABB(16.7, 5.8, -56.0, 14.0, 13.0, 4.1), AABB(16.7, 5.8, -61.0, 14.0, 13.0, 5.0), AABB(16.7, 7.6, -74.7, 14.0, 13.0, 13.7), AABB(-7.0, 10.6, -96.5, 14.0, 13.0, 13.8), AABB(-29.0, 12.6, -119.0, 14.0, 13.0, 14.5), AABB(7.0, -1.3, -7.0, 10.0, 13.0, 8.6), AABB(30.7, 7.6, -74.4, 12.0, 13.0, 12.8)])
+stations = PackedInt32Array(1, 1, 1, 1, 3, 3, 3, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 7, 7, 9, 9, 9, 9, 0, 0, 2, 4, 4, 4, 4, 6, 6, 6, 8, 10, 0, 6)
+ways = Array[PackedVector3Array]([PackedVector3Array(0.0, 3.2, -15.6, 0.0, 3.2, -20.1, 7.0, 3.2, -20.1, 15.0, 5.2, -20.1, 22.0, 5.2, -20.1, 22.0, 5.2, -23.6), PackedVector3Array(22.0, 5.2, -35.9, 22.0, 5.2, -40.4, 15.0, 5.2, -40.4, 7.0, 7.2, -40.4, 0.0, 7.2, -40.4, 0.0, 7.2, -43.9), PackedVector3Array(0.0, 10.4, -63.9, 0.0, 10.4, -68.9, 11.6, 10.4, -68.9, 11.6, 10.4, -61.825, 11.6, 7.4, -56.375, 11.6, 7.4, -48.65, 23.7, 7.4, -48.65, 23.7, 7.4, -51.9), PackedVector3Array(23.7, 9.2, -74.7, 23.7, 9.2, -79.2, 16.7, 9.2, -79.2, 7.0, 12.2, -79.2, 0.0, 12.2, -79.2, 0.0, 12.2, -82.7), PackedVector3Array(0.0, 12.2, -96.5, 0.0, 12.2, -101.0, -7.0, 12.2, -101.0, -15.0, 14.2, -101.0, -22.0, 14.2, -101.0, -22.0, 14.2, -104.5)])
+looks = PackedStringArray("Der Turm geht weiter. Nur wo?", "Weiter hinauf! Vergesst den Mais nicht.", "Hier geht es um die Ecke.", "Oben schnurrt etwas.", "Fast an der Spitze.")
+advice = PackedStringArray("Rechts die Bücher hinauf. Eiswürfel nimmt den Mais mit.", "Links die Bücher hinauf, mit dem Mais.", "Rechts herum und zurück nach vorn, mit dem Mais.", "Stellt euch beide auf die Waagschale links, sie trägt euch hinauf.", "Links die letzten Bücher hinauf.")
 
 [node name="Checkpoints" type="Node3D" parent="World"]
 unique_name_in_owner = true
 
 [node name="Punkt1" type="Marker3D" parent="World/Checkpoints"]
-position = Vector3(0, 0, 0)
+position = Vector3(0.0, 0.0, 0.0)
 
 [node name="Punkt2" type="Marker3D" parent="World/Checkpoints"]
-position = Vector3(0, 3.2, -14.5)
+position = Vector3(0.0, 3.2, -14.5)
 
 [node name="Punkt3" type="Marker3D" parent="World/Checkpoints"]
-position = Vector3(0, 6.4, -34.5)
+position = Vector3(0.0, 10.4, -50.5)
 
 [node name="Punkt4" type="Marker3D" parent="World/Checkpoints"]
-position = Vector3(0, 8.2, -63)
+position = Vector3(23.7, 9.2, -67.0)
 
 [node name="Goal" type="Node3D" parent="World"]
 unique_name_in_owner = true
-position = Vector3(0, 8.2, -96.5)
+position = Vector3(-22.0, 14.2, -116.5)
 
 [node name="Funke" parent="World" instance=ExtResource("player")]
 unique_name_in_owner = true

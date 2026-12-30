@@ -80,8 +80,9 @@ func _warm_up_effects() -> void:
 	scout.global_transform = camera.global_transform
 	scout.make_current()
 	var from := camera.global_position
-	var ends := get_parent().find_children("*", "Block", true, false).map(func(b: Block) -> float: return b.global_position.z)
-	var last: float = ends.min() if not ends.is_empty() else from.z
+	var room := get_parent() as Level
+	var stops := room.route.walk(SCOUT_STEP) if room.route != null else PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -20)])
+	var back := from - room.camera.focus
 	var at := from - camera.global_basis.z * 12.0
 	for file in ResourceLoader.list_directory("res://effects/"):
 		if file.ends_with(".efkefc"):
@@ -104,9 +105,9 @@ func _warm_up_effects() -> void:
 		func(part: GeometryInstance3D) -> bool: return not part.is_visible_in_tree())
 	for part: GeometryInstance3D in hidden:
 		RenderingServer.instance_set_visible(part.get_instance(), true)
-	while scout.global_position.z > last + 4.0:
+	for stop in stops:
 		await get_tree().process_frame
-		scout.global_position.z -= SCOUT_STEP
+		scout.global_position = stop + back
 	await get_tree().process_frame
 	for part: Variant in hidden:
 		if is_instance_valid(part):

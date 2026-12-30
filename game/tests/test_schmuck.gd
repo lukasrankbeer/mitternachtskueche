@@ -6,7 +6,7 @@ func test_crumbs_fly_and_never_block() -> void:
 	await open_level("levels/zuckerdose")
 	var crumbs: Crumbs = room.get_node("World/Schmuck").crumbs
 	check(crumbs.size() > 5, "%d Krümel" % crumbs.size())
-	person(FUNKE).place(Vector3(0, 0.05, 0))
+	put(FUNKE, Vector3(0, 0.05, 0))
 	crumbs.add(Vector3(0, 0, -2), 0)
 	var pea: RigidBody3D = crumbs._bodies[-1]
 	await frames(20)
@@ -27,7 +27,7 @@ func test_same_look_every_time() -> void:
 
 func test_things_change_with_a_mask() -> void:
 	await open_level("levels/zuckerdose")
-	person(EIS).place(Vector3(1, 2.05, -13))
+	put(EIS, Vector3(1, 2.05, -13))
 	room.puddle.reaction.apply(Reaction.Power.COLD)
 	await frames(2)
 	var paint: ShaderMaterial = room.puddle._material

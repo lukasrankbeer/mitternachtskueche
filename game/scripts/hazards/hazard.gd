@@ -94,7 +94,7 @@ func _sound(title: String, volume := -8.0) -> void:
 
 func is_ahead_of(p: Player) -> bool:
 	var ahead := p.global_position.z - global_position.z
-	return ahead > -0.5 and ahead < TIP_RANGE and absf(p.global_position.y - global_position.y) < 2.0
+	return ahead > -0.5 and ahead < TIP_RANGE and absf(p.global_position.y - global_position.y) < 2.0 and absf(p.global_position.x - global_position.x) < 9.0
 
 
 ## Hinweis zur nächsten Gefahr vor dieser Figur.

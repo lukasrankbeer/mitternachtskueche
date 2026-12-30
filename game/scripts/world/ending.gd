@@ -20,7 +20,7 @@ func _ready() -> void:
 	boss.rotation.y = 0.35
 	boss.scale = Vector3.ONE * 0.6
 	add_child(boss)
-	boss.stand_at(boss.position.z)
+	boss.stand_at(boss.position)
 	boss.fall_asleep()
 	var total := Game.STARS * Game.LEVELS.size()
 	Ui.frame(%Tafel, Ui.BOTH, 30, 0.88, 0.9, 34.0)

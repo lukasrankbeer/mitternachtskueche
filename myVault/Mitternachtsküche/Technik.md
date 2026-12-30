@@ -60,6 +60,9 @@ Alle Tests: `bash test.sh` im Ordner `newGame`.
 
 Automatische Spieler spielen jeden Abschnitt und das ganze Spiel über echte Eingaben durch.
 Texturen und Masken neu rechnen: Aufruf steht oben in `tools_src/texturen/backen.gd`. Abschnitte neu schreiben: `python tools_src/abschnitte.py` (Änderungen an Abschnitten dort machen, nicht in der Szene).
+Wege im Raum: `tools_src/wege.py` legt die Teile eines Abschnitts in den Raum (`l.weg(z, 'seite' | 'kehre' | 'hoch', …)` in `abschnitte.py`), baut Treppen, Rampen und Waagschalen und meldet Überschneidungen. `python tools_src/abschnitte.py --karte` zeichnet die Karten. Gefahren, Rätsel und Tests rechnen weiter entlang des Plans, `game/scripts/world/route.gd` übersetzt zwischen Plan und Raum. Nie mit Weltkoordinaten vergleichen, ob jemand „weiter“ ist, sondern mit `level.plan(…)`. Die Waagschale steht in `lift.gd`.
+Tests schneller abbrechen: `GEDULD=2 bash test.sh name` hört nach zwei Fehlern auf.
+Fell ist teuer: Schatten wirft bei der Katze nur ein glatter Körper, nicht jede Fellschicht.
 Effekte neu bauen: `python tools_src/effekte.py`. Farben müssen dort ganze Zahlen sein, sonst bleibt alles unsichtbar. Das Skript startet Effekseer nacheinander: Mehrere zugleich schreiben beim Beenden dieselbe `config.option.xml`, dann erscheint ein Fehlerfenster.
 Rätselräume liegen in `game/scripts/riddles/`, gemeinsame Regeln in `riddle.gd`. Stufen und Fähigkeiten stehen in `game/scripts/player/growth.gd`, das Aussehen in `game/scripts/look/finery.gd`.
 Bildrate: `game/scripts/world/pace.gd` misst die Rechenzeit der Grafikkarte und rechnet das 3D-Bild bei Bedarf gröber (50 bis 100 %). Jeder Wechsel kostet selbst ein bis zwei Bilder. Im Spiel wird es darum nur im Notfall gröber, in einem Schritt, und feiner erst beim Laden des nächsten Abschnitts. Texte bleiben scharf. Geräusche und Effekte werden beim Laden vorbereitet.

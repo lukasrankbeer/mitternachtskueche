@@ -10,6 +10,11 @@ const HURRY_TIMES := [6.0, 11.0, 16.0]
 ## So kurz hintereinander zählen Hitze und Kälte als gemeinsam.
 const TOGETHER := 1.6
 const DOOR := Vector3(14, 3, 0.5)
+## Daneben liegt vielleicht schon ein anderer Teil des Abschnitts.
+const REACH := 8.0
+## So weit hinter der Tür wird durchsichtig, was davor steht.
+const BEHIND := 8.0
+const SEE_THROUGH := 0.78
 const H := Reaction.Power.HEAT
 const C := Reaction.Power.COLD
 
@@ -26,6 +31,9 @@ var front: Node3D
 var _told := 0
 var _random := RandomNumberGenerator.new()
 var _clock := 0.0
+## Wie durchsichtig alles hier gerade ist und was dazu gehört.
+var _veil := 0.0
+var _veiled: Array[Node] = []
 
 
 func _ready() -> void:
@@ -61,6 +69,22 @@ func _physics_process(delta: float) -> void:
 			_told = stage()
 			Sfx.play("hinweis", -4.0)
 	_work(delta)
+
+
+## Ist das Rätsel gelöst und steht jemand gleich dahinter, verdecken Tafel und Uhr ihn nicht mehr.
+func _process(delta: float) -> void:
+	var behind := solved and _has_door() and _players().any(func(p: Player) -> bool:
+		var at := p.global_position - global_position
+		return at.z < 0.4 and at.z > -BEHIND and absf(at.x) < REACH and absf(at.y) < 3.0)
+	var now := move_toward(_veil, SEE_THROUGH if behind else 0.0, 2.5 * delta)
+	if is_equal_approx(now, _veil):
+		return
+	if _veil == 0.0:
+		_veiled = find_children("*", "GeometryInstance3D", true, false)
+	_veil = now
+	for part: Variant in _veiled:
+		if is_instance_valid(part):
+			(part as GeometryInstance3D).transparency = _veil
 
 
 func reset() -> void:
@@ -177,7 +201,7 @@ func _progress() -> void:
 
 func _is_inside(p: Player) -> bool:
 	var at := p.global_position - global_position
-	return at.z > -1.0 and at.z < length and absf(at.y) < 3.0
+	return at.z > -1.0 and at.z < length and absf(at.y) < 3.0 and absf(at.x) < REACH
 
 
 func _players() -> Array[Node]:

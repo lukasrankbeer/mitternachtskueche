@@ -45,7 +45,7 @@ func test_front_catches_and_resets() -> void:
 	check(await go({EIS: Vector2(1, -6), FUNKE: Vector2(-1, -6)}), "los")
 	check(room.front.running, "läuft")
 	await frames(60 * 16)
-	check(person(EIS).position.z > -3.0 and person(FUNKE).position.z > -3.0, "beide zurück am Anfang")
+	check(pos(EIS).z > -3.0 and pos(FUNKE).z > -3.0, "beide zurück am Anfang")
 	check(not room.front.running, "wartet wieder")
 
 

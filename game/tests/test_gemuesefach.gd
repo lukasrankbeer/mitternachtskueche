@@ -17,7 +17,7 @@ func play_from(point: int) -> void:
 		await frames(5)
 		var corn: Corn = room.corn
 		check(corn.carrier == null, "abgelegt")
-		check(await go({FUNKE: Vector2(corn.position.x - 1.1, corn.position.z + 0.1)}), "daneben")
+		check(await go({FUNKE: Vector2(plan(corn).x - 1.1, plan(corn).z + 0.1)}), "daneben")
 		check(await pop_and_fly(corn, -22.5, 3.0), "beide oben")
 	if point <= 1:
 		check(await go({EIS: Vector2(1, -26), FUNKE: Vector2(-1, -26)}), "weiter")

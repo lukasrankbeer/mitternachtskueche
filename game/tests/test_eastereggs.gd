@@ -16,6 +16,7 @@ func test_every_level_hides_one_reachable_duck() -> void:
 			room.toaster.active = false
 		if room.get("boss") != null:
 			room.boss.active = false
+		unleash()
 		var ducks := get_tree().get_nodes_in_group("ducks")
 		check_eq(ducks.size(), 1, Game.LEVELS[i])
 		var duck: Duck = ducks[0]
@@ -24,9 +25,9 @@ func test_every_level_hides_one_reachable_duck() -> void:
 			if thing.covers(duck.global_position) and thing.reaction.state == S.HOT:
 				kind = FUNKE
 		var at := duck.global_position
-		person(kind).place(at + Vector3(-signf(at.x) * 3.0, 0.3, 0.0))
+		person(kind).place(at + Vector3(-signf(plan(duck).x) * 3.0, 0.3, 0.0))
 		for step in 60 * 5:
-			steer_to(kind, at.x, at.z)
+			steer_at(kind, at.x, at.z)
 			await frames(1)
 			if duck.known:
 				break
@@ -58,8 +59,8 @@ func test_found_duck_stands_on_the_title() -> void:
 
 func test_calling_together_is_a_high_five() -> void:
 	await _level("zuckerdose")
-	person(FUNKE).place(Vector3(-0.6, 0.05, 0))
-	person(EIS).place(Vector3(0.6, 0.05, 0))
+	put(FUNKE, Vector3(-0.6, 0.05, 0))
+	put(EIS, Vector3(0.6, 0.05, 0))
 	await frames(20)
 	room.hear(person(FUNKE))
 	check(person(FUNKE).velocity.y <= 0.1, "einer allein genügt nicht")

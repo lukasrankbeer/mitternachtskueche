@@ -9,13 +9,20 @@ const TRAVEL_SPEED := 2.0
 @export var raised_height := 1.0
 
 var raised := false
+## Höhe des Bodens, in dem sie steckt.
+var _ground := 0.0
+
+
+func _ready() -> void:
+	super()
+	_ground = position.y - LOWERED
 
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	var before := position.y
-	position.y = move_toward(before, raised_height if raised else LOWERED, TRAVEL_SPEED * delta)
+	position.y = move_toward(before, _ground + (raised_height if raised else LOWERED), TRAVEL_SPEED * delta)
 	if position.y > before:
 		_carry()
 

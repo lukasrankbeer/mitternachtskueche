@@ -41,11 +41,58 @@ func reopen(title: String, checkpoint: int) -> void:
 	await start_at(checkpoint)
 
 
+## Bei einem Fehler steht dabei, wo beide gerade sind.
+func check(ok: bool, reason: String) -> void:
+	if not ok and is_instance_valid(room) and room.is_inside_tree() and room.route != null:
+		reason += " [%s]" % ", ".join(room.session.players.map(func(p: Player) -> String: return "%s: Teil %.1f bei %s, im Raum %s" % [p.name, room.route.station_at(p.global_position) / 2.0, room.plan(p).snappedf(0.1), p.global_position.snappedf(0.1)]))
+	super(ok, reason)
+
+
 func person(kind: int) -> Player:
 	return room.session.players[kind]
 
 
+## Wo eine Figur im Bauplan steht. In einem Gang ist das der Schnitt zwischen zwei Teilen.
+func pos(kind: int) -> Vector3:
+	return room.plan(person(kind))
+
+
+func plan(node: Node3D) -> Vector3:
+	return room.plan(node)
+
+
+## Stellt eine Figur an eine Stelle des Bauplans.
+func put(kind: int, at: Vector3) -> void:
+	person(kind).place(room.world(at))
+
+
+## Lenkt zu einer Stelle des Bauplans, wenn nötig durch die Gänge dazwischen.
 func steer_to(kind: int, x: float, z: float) -> bool:
+	var route := room.route
+	if route == null:
+		return steer_at(kind, x, z)
+	var p := person(kind)
+	var station := route.station_at(p.global_position)
+	var end := route.part_of(z) * 2
+	var goal := route.toward(p.global_position, Vector2(x, z))
+	if station == end or station == Route.NOWHERE:
+		return steer_at(kind, goal.x, goal.z)
+	if end > station:
+		for lift: Lift in get_tree().get_nodes_in_group("lifts"):
+			var way := p.global_position - lift.global_position
+			if lift.is_up() or absf(way.x) > lift.size.x / 2.0 + 2.0 or absf(way.z) > lift.size.z / 2.0 + 2.0 or way.y > 1.0:
+				continue
+			# Oben noch jemand? Dann warten, bis die Schale zurück ist.
+			if lift.position.y > lift._low + 0.2 and not lift.carries(p):
+				goal = p.global_position
+			else:
+				goal = lift.global_position + Vector3(kind * 1.8 - 0.9, 0, 0)
+	steer_at(kind, goal.x, goal.z)
+	return false
+
+
+## Lenkt zu einer Stelle im Raum.
+func steer_at(kind: int, x: float, z: float) -> bool:
 	var p := person(kind)
 	var way := Vector2(x - p.position.x, z - p.position.z)
 	var near := way.length() < 0.25
@@ -69,7 +116,7 @@ func _should_wait(p: Player, dir: Vector2) -> bool:
 	var step := Vector3(dir.x, 0, dir.y) * Player.SPEED
 	var ahead := false
 	for hazard: Hazard in get_tree().get_nodes_in_group("hazards"):
-		if absf(hazard.global_position.z - p.global_position.z) > 6.0:
+		if absf(hazard.global_position.z - p.global_position.z) > 6.0 or absf(hazard.global_position.x - p.global_position.x) > 12.0:
 			continue
 		for i in 9:
 			if hazard.hits(p.global_position, p.kind, i * 0.09, 0.2):
@@ -88,6 +135,14 @@ func button(kind: int, which: JoyButton, down: bool) -> void:
 
 ## Lenkt Figuren zu Zielen {Figur: Vector2(x, z)}. Falsch, wenn es zu lange dauert.
 func go(goals: Dictionary, seconds := 12.0) -> bool:
+	if room.route != null:
+		var gangs := 0
+		for kind: int in goals:
+			gangs = maxi(gangs, absi(room.route.part_of(goals[kind].y) - room.route.part_of(pos(kind).z)))
+			if room.route.is_between(person(kind).global_position):
+				gangs = maxi(gangs, 1)
+		seconds += gangs * 16.0
+		_bring_along(goals)
 	for i in int(seconds * 60):
 		var there := true
 		for kind: int in goals:
@@ -98,10 +153,20 @@ func go(goals: Dictionary, seconds := 12.0) -> bool:
 	return false
 
 
+## Durch einen Gang gehen immer beide, wie im Spiel: Sonst hielte der Bildrand die erste Figur auf, und kein Aufzug führe.
+func _bring_along(goals: Dictionary) -> void:
+	if goals.size() != 1:
+		return
+	var kind: int = goals.keys()[0]
+	var part := room.route.part_of(goals[kind].y)
+	if part > room.route.part_of(pos(1 - kind).z) or room.route.is_between(person(1 - kind).global_position):
+		goals[1 - kind] = Vector2(1 - kind * 2, room.route.from_of(part) - 0.9)
+
+
 ## Eis und Platte ohne Land dazwischen: auf dem ersten Stück stehend das nächste sichern.
 func cross_baths(baths: Array) -> void:
 	for bath: Thing in baths:
-		var edge := bath.position.z + bath.size.z / 2.0
+		var edge := plan(bath).z + bath.size.z / 2.0
 		var water := bath.kind == Reaction.Kind.WATER
 		var worker := EIS if water else FUNKE
 		check(await go({worker: Vector2(worker * 2 - 1, edge + 0.8), 1 - worker: Vector2(1 - worker * 2, edge + 1.6)}), "an den Rand von %s" % bath.name)
@@ -133,7 +198,7 @@ func force_ahead(kind: int, seconds: float) -> float:
 		button(kind, JOY_BUTTON_B, i % 40 < 30)
 		await frames(1)
 		if person(kind).is_on_floor() and not person(kind).fallen:
-			farthest = minf(farthest, person(kind).position.z)
+			farthest = minf(farthest, pos(kind).z)
 	return farthest
 
 
@@ -161,16 +226,37 @@ func hop_to(kind: int, x: float, z: float, height: float, seconds := 10.0) -> bo
 		steer_to(kind, x, z)
 		button(kind, JOY_BUTTON_A, i % 50 < 25)
 		await frames(1)
+		if pos(kind).y >= height and person(kind).is_on_floor():
+			button(kind, JOY_BUTTON_A, false)
+			steer_at(kind, person(kind).position.x, person(kind).position.z)
+			return true
+	return false
+
+
+## Dasselbe mit Raumkoordinaten.
+func hop_at(kind: int, x: float, z: float, height: float, seconds := 10.0) -> bool:
+	for i in int(seconds * 60):
+		steer_at(kind, x, z)
+		button(kind, JOY_BUTTON_A, i % 50 < 25)
+		await frames(1)
 		if person(kind).position.y >= height and person(kind).is_on_floor():
 			button(kind, JOY_BUTTON_A, false)
-			steer_to(kind, person(kind).position.x, person(kind).position.z)
+			steer_at(kind, person(kind).position.x, person(kind).position.z)
 			return true
+	return false
+
+
+func go_at(kind: int, at: Vector3, seconds: float) -> bool:
+	for i in int(seconds * 60):
+		if steer_at(kind, at.x, at.z):
+			return true
+		await frames(1)
 	return false
 
 
 ## Eiswürfel nimmt Mais auf.
 func take(corn: Corn) -> bool:
-	if not await go({EIS: Vector2(corn.position.x + 0.8, corn.position.z)}):
+	if not await go({EIS: Vector2(plan(corn).x + 0.8, plan(corn).z)}):
 		return false
 	await tap_button(EIS, JOY_BUTTON_X)
 	return corn.carrier == person(EIS)
@@ -178,7 +264,7 @@ func take(corn: Corn) -> bool:
 
 ## Beide stehen am Mais, Funke lässt ihn ploppen, beide steuern in der Luft nach vorn.
 func pop_and_fly(corn: Corn, landing_z: float, height: float) -> bool:
-	person(FUNKE).facing = (corn.position - person(FUNKE).position).slide(Vector3.UP).normalized()
+	person(FUNKE).facing = (corn.global_position - person(FUNKE).global_position).slide(Vector3.UP).normalized()
 	button(FUNKE, JOY_BUTTON_B, true)
 	for i in 60:
 		await frames(1)
@@ -189,7 +275,7 @@ func pop_and_fly(corn: Corn, landing_z: float, height: float) -> bool:
 		steer_to(FUNKE, -1.0, landing_z)
 		steer_to(EIS, 1.0, landing_z)
 		await frames(1)
-		if [FUNKE, EIS].all(func(k: int) -> bool: return person(k).position.y > height and person(k).is_on_floor()):
+		if [FUNKE, EIS].all(func(k: int) -> bool: return pos(k).y > height and person(k).is_on_floor()):
 			return true
 	return false
 
@@ -210,8 +296,8 @@ func escort(to_z: float, x := 0.0, seconds := 25.0) -> bool:
 	careful = false
 	var there := false
 	for i in int(seconds * 60):
-		var eis := person(EIS).position
-		var funke := person(FUNKE).position
+		var eis := pos(EIS)
+		var funke := pos(FUNKE)
 		var close := funke.z - eis.z < 1.9 and absf(funke.x - eis.x) < 0.7 and funke.z > eis.z
 		var target := Vector2(eis.x, eis.z)
 		if close:
@@ -235,7 +321,7 @@ func check_beyond(z: float, limit: float, what: String) -> void:
 
 ## Löst einen Rätselraum so, wie zwei Menschen es täten, und wartet auf die Tür.
 func solve(riddle: Riddle) -> bool:
-	var z := riddle.global_position.z
+	var z := plan(riddle).z
 	if riddle is FrostWindow:
 		await _solve_window(riddle, z)
 	elif riddle is GlassSong:
@@ -274,9 +360,9 @@ func solve(riddle: Riddle) -> bool:
 ## Zwischen den Rätselsachen hindurch bis vor die offene Tür.
 func _walk_out(z: float, lane: float, left: float, right: float) -> void:
 	for kind: int in [FUNKE, EIS]:
-		if person(kind).position.z > z + 3.0:
-			await go({kind: Vector2(person(kind).position.x, z + lane)}, 3.0)
-	await go({EIS: Vector2(right if person(EIS).position.z > z + 3.0 else person(EIS).position.x, z + lane) if person(EIS).position.z > z + 3.0 else Vector2(right, z + 1.8), FUNKE: Vector2(left, z + lane)}, 4.0)
+		if pos(kind).z > z + 3.0:
+			await go({kind: Vector2(pos(kind).x, z + lane)}, 3.0)
+	await go({EIS: Vector2(right if pos(EIS).z > z + 3.0 else pos(EIS).x, z + lane) if pos(EIS).z > z + 3.0 else Vector2(right, z + 1.8), FUNKE: Vector2(left, z + lane)}, 4.0)
 	await go({EIS: Vector2(right, z + 1.8), FUNKE: Vector2(left, z + 1.8)}, 4.0)
 
 
@@ -286,8 +372,7 @@ func look_ahead(kind: int) -> void:
 
 ## Läuft auf der eigenen Bahn vor ein Ding und wirkt, bis die Bedingung stimmt.
 func work_at(kind: int, x: float, lane: float, stand: float, done: Callable) -> bool:
-	var p := person(kind)
-	if not await go({kind: Vector2(p.position.x, lane)}) or not await go({kind: Vector2(x, lane)}) or not await go({kind: Vector2(x, stand)}):
+	if not await go({kind: Vector2(pos(kind).x, lane)}) or not await go({kind: Vector2(x, lane)}) or not await go({kind: Vector2(x, stand)}):
 		return false
 	look_ahead(kind)
 	button(kind, JOY_BUTTON_B, true)
@@ -395,7 +480,7 @@ func _solve_memory(r: LidMemory, z: float) -> void:
 			await frames(1)
 			if r.is_ready():
 				break
-		var at := pair.map(func(i: int) -> Vector3: return r.lids[i].global_position)
+		var at := pair.map(func(i: int) -> Vector3: return plan(r.lids[i]))
 		check(await go({FUNKE: Vector2(at[0].x, at[0].z + 1.35), EIS: Vector2(at[1].x + 0.1, at[1].z + 1.35)}), "vor Paar %d" % sign)
 		for kind: int in [FUNKE, EIS]:
 			look_ahead(kind)
@@ -417,7 +502,7 @@ func _solve_change(r: SpotChange, z: float) -> void:
 			await frames(1)
 			if r.phase == SpotChange.Phase.ASK:
 				break
-		var spot := r.spots[r.changed[0]].global_position
+		var spot := plan(r.spots[r.changed[0]])
 		check(await both_at(spot.x, z + SpotChange.Z + 1.25, func() -> bool: return r.round_number > round_number), "Runde %d" % (round_number + 1))
 	await go({FUNKE: Vector2(-0.88, z + 5.3), EIS: Vector2(0.88, z + 5.3)})
 	await go({FUNKE: Vector2(-0.88, z + 1.8), EIS: Vector2(0.88, z + 1.8)})
@@ -458,7 +543,7 @@ func _solve_pantry(r: Pantry, z: float) -> void:
 
 
 func _solve_lens(r: LensNook, z: float) -> void:
-	var x := r.global_position.x
+	var x := plan(r).x
 	check(await go({EIS: Vector2(x + 1.7, z + 6.6), FUNKE: Vector2(x, z + 6.3)}), "zur Linse")
 	check(await go({EIS: Vector2(x + 0.3, z + 4.0), FUNKE: Vector2(x, z + 5.6)}), "an die Linse")
 	look_ahead(EIS)
@@ -471,21 +556,21 @@ func _solve_lens(r: LensNook, z: float) -> void:
 		check(r._clear[i] > 0.6, "Bild %d scharf: %.2f" % [i, r._clear[i]])
 	button(EIS, JOY_BUTTON_B, false)
 	var number := r.cookies.find(r.wanted)
-	var plate := r.plates[number].global_position
+	var plate := plan(r.plates[number])
 	check(await both_at(plate.x, plate.z + 0.9, func() -> bool: return r.solved, 0.35), "Keks %d" % number)
 
 
 func _solve_cups(r: CupNook, z: float) -> void:
 	check(await go({FUNKE: Vector2(0, z + 5.8), EIS: Vector2(1.2, z + 5.8)}), "zu den Tassen")
 	for time in CupNook.NEEDED:
-		var cup := r.cups[r.hidden].global_position
+		var cup := plan(r.cups[r.hidden])
 		check(await both_at(cup.x, cup.z + 1.2, func() -> bool: return r.found > time), "Kuckuck %d gefunden" % (time + 1))
 		await frames(130)
 	check(r.solved, "Kuckuck gefangen")
 
 
 func _solve_jar(r: JarNook, z: float) -> void:
-	var at := r.global_position
+	var at := plan(r)
 	check(await go({FUNKE: Vector2(at.x + 1.9, at.z - 2.4), EIS: Vector2(at.x - 1.7, at.z - 1.6)}), "zum Glas")
 	check(await go({FUNKE: Vector2(at.x + 1.9, at.z + 0.6), EIS: Vector2(at.x - 1.75, at.z)}), "Hahn und Leck")
 	look_ahead(FUNKE)
@@ -495,9 +580,9 @@ func _solve_jar(r: JarNook, z: float) -> void:
 		if r.frozen[goal] > 4.0 and r.frozen[1 - goal] < 3.4:
 			goal = 1 - goal
 		var spot := at + (Vector3(-1.75, 0, 0) if goal == 0 else Vector3(-0.2, 0, 1.75))
-		if goal == 1 and person(EIS).position.z < at.z + 1.3 and person(EIS).position.x < at.x - 1.0 or goal == 0 and person(EIS).position.x > at.x - 1.3 and person(EIS).position.z > at.z + 1.0:
+		if goal == 1 and pos(EIS).z < at.z + 1.3 and pos(EIS).x < at.x - 1.0 or goal == 0 and pos(EIS).x > at.x - 1.3 and pos(EIS).z > at.z + 1.0:
 			var corner := at + Vector3(-1.75, 0, 1.75)
-			if Vector2(person(EIS).position.x - corner.x, person(EIS).position.z - corner.z).length() > 0.5:
+			if Vector2(pos(EIS).x - corner.x, pos(EIS).z - corner.z).length() > 0.5:
 				spot = corner
 		steer_to(EIS, spot.x, spot.z)
 		button(EIS, JOY_BUTTON_B, true)
@@ -506,7 +591,7 @@ func _solve_jar(r: JarNook, z: float) -> void:
 			break
 	for kind: int in [FUNKE, EIS]:
 		button(kind, JOY_BUTTON_B, false)
-	steer_to(EIS, person(EIS).position.x, person(EIS).position.z)
+	steer_to(EIS, pos(EIS).x, pos(EIS).z)
 	check(r.solved, "Korken oben: %.2f" % r.level)
 
 
@@ -537,7 +622,7 @@ func _solve_lights(r: LightLids, z: float) -> void:
 		if next[kind].is_empty():
 			await frames(20)
 			continue
-		var at := r.spot(next[0][0], 0 if person(FUNKE).position.x < 0.0 else 3) if kind == FUNKE else r.spot(2, next[1][0])
+		var at := r.spot(next[0][0], 0 if pos(FUNKE).x < 0.0 else 3) if kind == FUNKE else r.spot(2, next[1][0])
 		var before := r.lit.duplicate()
 		check(await go({kind: Vector2(at.x, z + at.z)}), "auf den Deckel")
 		await press_until(kind, func() -> bool: return r.lit != before)
@@ -555,7 +640,7 @@ func _solve_slide(r: IceSlide, z: float) -> void:
 			break
 		var way: Vector2i = r.solution()[0]
 		var kind := EIS if way.x != 0 else FUNKE
-		var block := r.global_position + r.spot(r.at)
+		var block := plan(r) + r.spot(r.at)
 		var stand := block - Vector3(way.x, 0, way.y) * 1.15
 		check(await _walk_around(r, kind, r.at - way, stand), "neben den Block: %s nach %s" % [r.at, way])
 		person(kind).facing = Vector3(way.x, 0, way.y)
@@ -574,7 +659,7 @@ func _solve_slide(r: IceSlide, z: float) -> void:
 
 ## Kürzester Weg über freie Felder, auch am Rand entlang.
 func _walk_around(r: IceSlide, kind: int, goal: Vector2i, stand: Vector3) -> bool:
-	var here := person(kind).position - r.global_position
+	var here := pos(kind) - plan(r)
 	var from := Vector2i(clampi(roundi(here.x / IceSlide.GAP + 2.5), -1, 6), clampi(roundi((here.z - IceSlide.FIRST) / IceSlide.GAP), -1, 4))
 	var before := {from: from}
 	var open: Array[Vector2i] = [from]
@@ -592,21 +677,21 @@ func _walk_around(r: IceSlide, kind: int, goal: Vector2i, stand: Vector3) -> boo
 	while path[0] != from:
 		path.push_front(before[path[0]])
 	for cell in path:
-		var at := r.global_position + r.spot(cell)
-		if not await go({kind: Vector2(clampf(at.x, -6.2, 6.2), maxf(at.z, r.global_position.z + 1.1))}, 4.0):
+		var at := plan(r) + r.spot(cell)
+		if not await go({kind: Vector2(clampf(at.x, -6.2, 6.2), maxf(at.z, plan(r).z + 1.1))}, 4.0):
 			return false
 	return await go({kind: Vector2(clampf(stand.x, -6.2, 6.2), stand.z)}, 4.0)
 
 
 func _solve_steps(r: StepPath, z: float) -> void:
-	var lamp := r.lamp.global_position
+	var lamp := plan(r.lamp)
 	check(await both_at(lamp.x, lamp.z + 1.2, func() -> bool: return r.showing >= 0.0), "Lampe an")
 	await frames(300)
 	check(r.showing < 0.0, "wieder dunkel")
 	for row in StepPath.ROWS:
 		var goals := {}
 		for kind: int in [FUNKE, EIS]:
-			var at := r.global_position + r.spot(kind, row, r.paths[kind][row])
+			var at := plan(r) + r.spot(kind, row, r.paths[kind][row])
 			goals[kind] = Vector2(at.x, at.z)
 			# Vor der ersten Reihe erst seitlich aufstellen.
 			if row == 0:

@@ -4,7 +4,8 @@ extends Node
 
 signal restarted
 
-const FALL_DEPTH := -5.0
+## So tief unter der letzten sicheren Stelle gilt man als abgestürzt, wenn unten kein Boden mehr kommt.
+const FALL_DEPTH := 5.0
 const FALL_TIME := 2.0
 ## Kommt so lange keine Rettung, steht die Figur wieder dort, wo sie zuletzt sicher war.
 const GIVE_UP_TIME := 10.0
@@ -33,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	for p in players:
 		if p.fallen:
 			_fall_age[p] += delta
-		elif p.global_position.y < FALL_DEPTH:
+		elif _is_falling(p):
 			_start_fall(p)
 		else:
 			_watch_danger(p, delta)
@@ -47,6 +48,14 @@ func _physics_process(delta: float) -> void:
 		if (p.fallen and _fall_age[p] >= FALL_TIME) or _helpless_age[p] >= GIVE_UP_TIME:
 			_end_fall(p, _own_spot(p))
 	_watch_recall(delta)
+
+
+func _is_falling(p: Player) -> bool:
+	var safe := _last_safe.get(p, checkpoint).y as float
+	if p.is_on_floor() or p.global_position.y > safe - FALL_DEPTH:
+		return false
+	var down := PhysicsRayQueryParameters3D.create(p.global_position, p.global_position + Vector3.DOWN * 40.0, Block.WORLD_LAYER)
+	return p.get_world_3d().direct_space_state.intersect_ray(down).is_empty()
 
 
 func set_checkpoint(pos: Vector3) -> void:

@@ -17,6 +17,10 @@ Weht alle 3,2 s für 1,7 s über ein Stück Weg, der Rand leuchtet vorher auf. E
 | 10 | Eiswürfelschale | **Gleichschritt**, Tauwasser und heiße Abtauplatte, langer Eiswind, schwerer Gleitblock |
 | 11 | Der Frostbart | Boss |
 
+## Wege im Raum (30.12.2026)
+
+Wie in [[Gebiet 1 - Arbeitsplatte]]: versetzte Fächer auf mehreren Höhen, verbunden mit Eistreppen, Rampen und Waagschalen. Der Frostbart gleitet zwischen drei Kampfplätzen auf verschiedenen Höhen.
+
 ## Neue Rätsel
 - **Leuchtdeckel:** 3 × 4 Deckel. Funke dreht immer eine ganze Reihe um, Eiswürfel eine ganze Spalte. Am Ende muss es aussehen wie auf der Tür, zweimal. Jedes Muster braucht beide.
 - **Gleitblock:** Ein Eisblock mit Schlüssel rutscht, bis ihn etwas aufhält. Eiswürfel schiebt quer, Funke längs. Jedes Feld ist neu gewürfelt und geprüft lösbar, mindestens 4 Schübe (Abschnitt 10: 5). Schiebt jemand von der falschen Seite, hüpfen seine Pfeile. Geht es nicht mehr weiter, friert er am Anfang neu.

@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func tip(p: Player, partner: Player, power: String) -> String:
-	var z := p.position.z
+	var z := plan(p).z
 	if z > -20.0:
 		return "Die Tür ist offen, weiter!" if steps.solved else "Wartet aufeinander, hier braucht es euch beide."
 	var bath := bath_tip(p, partner, power, _baths)
@@ -25,7 +25,7 @@ func tip(p: Player, partner: Player, power: String) -> String:
 		return bath
 	if z > -24.0:
 		return "Geht zusammen weiter."
-	if partner.position.z > -66.0 and z < -66.5:
+	if plan(partner).z > -66.0 and z < -66.5:
 		return "%s fehlt noch. Geht den Wind zusammen an, Eiswürfel voraus." % Tips.NAMES[partner.kind]
 	if z > -79.0:
 		return "Die Tür ist offen, weiter!" if slider.solved else "Wartet aufeinander, hier braucht es euch beide."

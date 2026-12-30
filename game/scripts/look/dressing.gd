@@ -25,6 +25,8 @@ var _room: Level
 var _floors: Array[Block] = []
 var _motes: GPUParticles3D
 var _walls := 0
+## Alle Böden von oben gesehen: x und z.
+var _bounds := Rect2()
 
 
 static func furnish(room: Level) -> Dressing:
@@ -39,24 +41,22 @@ func _ready() -> void:
 	_random.seed = hash(_room.title)
 	crumbs = Crumbs.new()
 	add_child(crumbs)
-	var low := 0.0
-	var high := 0.0
-	var width := 6.0
 	for block: Node in _room.get_node("World/Blocks").get_children():
 		if not block is Block or block.invisible:
 			continue
-		var at: Vector3 = block.position
-		if block.size.x >= 11.0 and absf(at.x) < 0.1 and block.size.z >= 2.0:
+		var what := String(block.name)
+		if what.begins_with("Boden") or what.begins_with("Platz") or _room.route == null and block.size.x >= 11.0 and block.size.z >= 2.0:
 			_floors.append(block)
-			low = minf(low, at.z - block.size.z / 2.0)
-			high = maxf(high, at.z + block.size.z / 2.0)
-			width = block.size.x
+			_bounds = _bounds.expand(Vector2(block.position.x - block.size.x / 2.0, block.position.z - block.size.z / 2.0)).expand(Vector2(block.position.x + block.size.x / 2.0, block.position.z + block.size.z / 2.0))
 			_dirty(block)
-			_lay_out(block)
-		elif block.size.x == 1.0 and at.x < 0.0 and block.size.z >= 2.0:
+			if block.size.x >= 11.0:
+				_lay_out(block)
+		elif what.begins_with("Wand") and block.size.x == 1.0 and block.size.z >= 2.0:
 			_hang_on(block)
-	_kitchen(low, high, width)
-	_moonlight(low, high)
+		elif what.begins_with("Rueck"):
+			_line_up(block)
+	_kitchen()
+	_moonlight()
 	var spot := _room.get_node_or_null("%Tor") as Node3D
 	if spot != null:
 		var goal := PeaGoal.new()
@@ -86,7 +86,7 @@ func _lay_out(block: Block) -> void:
 	var z := block.position.z + block.size.z / 2.0 - 3.2
 	var low := block.position.z - block.size.z / 2.0 + 3.0
 	while z > low:
-		var at := Vector3(_random.randf_range(-1.6, 1.6), block.position.y, z)
+		var at := Vector3(block.position.x + _random.randf_range(-1.6, 1.6), block.position.y, z)
 		var wide := _random.randf_range(4.2, 6.4)
 		var deep := _random.randf_range(3.2, 4.4)
 		var spots: Array[Vector3] = []
@@ -119,7 +119,7 @@ func _mat(at: Vector3, extent: Vector2, turn: float, kind: int) -> void:
 ## Rätselfelder im Kühlschrank bleiben frei, sonst verdeckt der Reif die Zeichen.
 func _in_riddle(at: Vector3) -> bool:
 	return get_tree().get_nodes_in_group("riddles").any(func(r: Riddle) -> bool:
-		return at.z > r.global_position.z and at.z < r.global_position.z + r.length)
+		return at.z > r.global_position.z and at.z < r.global_position.z + r.length and absf(at.x - r.global_position.x) < Riddle.REACH)
 
 
 func _dirty(block: Block) -> void:
@@ -135,7 +135,7 @@ func _dirty(block: Block) -> void:
 		decal.size = Vector3(wide, 0.5, wide)
 		decal.texture_albedo = Stoff.mask(stain[0])
 		decal.modulate = stain[1]
-		if absf(at.x) < LANE:
+		if absf(at.x - block.position.x) < LANE:
 			decal.modulate.a *= 0.65
 		decal.cull_mask = 1
 		decal.position = at
@@ -149,8 +149,36 @@ func _dirty(block: Block) -> void:
 			# Erst würfeln, dann weglassen: Alles andere im Abschnitt bleibt, wo es war.
 			var kind: int = [0, 1, 2, 0, 1, 2, 3, 4][_random.randi() % 8]
 			_strewn += 1
-			if not _in_riddle(at) and (absf(at.x) > LANE or _strewn % 2 == 0):
+			if not _in_riddle(at) and (absf(at.x - block.position.x) > LANE or _strewn % 2 == 0):
 				crumbs.add(at, kind)
+
+
+## Stünde hier etwas zwischen der Kamera und einem Boden weiter hinten? Mauern werden durchsichtig, Töpfe nicht.
+func _hides_way(at: Vector3) -> bool:
+	if _room.route == null:
+		return false
+	for area in _room.route.areas:
+		if at.x < area.position.x - 0.7 or at.x > area.end.x + 0.7 or area.position.z > at.z:
+			continue
+		var ground := area.position.y + 1.6
+		var near := maxf(at.z - area.end.z, 0.0)
+		var far := minf(at.z - area.position.z, 16.0)
+		if far > near and ground + near * 0.84 < at.y + 1.6 and ground + 1.4 + far * 0.84 > at.y:
+			return true
+	return false
+
+
+## Auf den Mauern hinter einem Platz stehen Kräuter, im Kühlschrank Vorräte.
+func _line_up(wall: Block) -> void:
+	var x := wall.position.x - wall.size.x / 2.0 + 1.2
+	while x < wall.position.x + wall.size.x / 2.0 - 0.8:
+		if _hides_way(Vector3(x, wall.position.y, wall.position.z)):
+			pass
+		elif _room.cold:
+			_groceries(Vector3(x, wall.position.y, wall.position.z))
+		else:
+			_herbs(Vector3(x, wall.position.y, wall.position.z))
+		x += _random.randf_range(2.6, 5.0)
 
 
 ## Schmückt die Wand links: Kräutertöpfe oben, Kellen und Tücher davor, Spinnweben.
@@ -256,6 +284,8 @@ func _candle(at: Vector3) -> void:
 
 ## Vorräte oben auf der Kante.
 func _groceries(at: Vector3) -> void:
+	if _hides_way(at):
+		return
 	var item := Prop.new()
 	item.shape = [Prop.Shape.MILK, Prop.Shape.BOTTLE, Prop.Shape.EGGS, Prop.Shape.BOTTLE][_random.randi() % 4]
 	item.color = [Color("5fae6e"), Color("c9803a"), Color("74abcb")][_random.randi() % 3]
@@ -283,6 +313,8 @@ func _icicles(front: float, top: float, from: float, long: float) -> void:
 
 
 func _herbs(at: Vector3) -> void:
+	if _hides_way(at):
+		return
 	var pot := Node3D.new()
 	pot.position = at
 	add_child(pot)
@@ -335,10 +367,9 @@ func _towel(at: Vector3) -> void:
 
 
 ## Schränke unter der Arbeitsplatte, Fliesenboden tief unten, warmes Licht aus dem Nebenzimmer.
-func _kitchen(low: float, high: float, width: float) -> void:
-	var long := high - low
-	var middle := (high + low) / 2.0
-	var ground := Block.make(Vector3(110, 1, long + 70.0), Vector3(20, FLOOR_Y, middle))
+func _kitchen() -> void:
+	var middle := _bounds.get_center()
+	var ground := Block.make(Vector3(_bounds.size.x + 95.0, 1, _bounds.size.y + 70.0), Vector3(middle.x + 13.0, FLOOR_Y, middle.y))
 	ground.color = Color("3f5478") if _room.cold else Color("63392f")
 	ground.pattern = 1
 	add_child(ground)
@@ -351,13 +382,14 @@ func _kitchen(low: float, high: float, width: float) -> void:
 		var deep := block.size.z / parts
 		for i in parts:
 			var middle_z := block.position.z + block.size.z / 2.0 - deep * (i + 0.5)
-			var door := Block.make(Vector3(width - 1.2, under - FLOOR_Y, deep - 0.15), Vector3(0, under, middle_z))
+			var door := Block.make(Vector3(block.size.x - 1.2, under - FLOOR_Y, deep - 0.15), Vector3(block.position.x, under, middle_z))
 			door.color = Color("33466c") if _room.cold else Color("522c24")
 			add_child(door)
 			door.collision_layer = 0
-			Shapes.add(self, Shapes.ball(0.28), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.7, 0.6), Vector3(width / 2.0 - 0.5, under - 2.0, middle_z))
-	for i in int(long / 30.0) + 1:
-		var spot := Vector3(17.0 + _random.randf_range(0, 5), 0, high - 14.0 - i * 30.0)
+			Shapes.add(self, Shapes.ball(0.28), Stoff.paint(Color("d8a95a"), "metall", 1.0, 0.7, 0.6), Vector3(block.position.x + block.size.x / 2.0 - 0.5, under - 2.0, middle_z))
+	for i in int(_bounds.size.y / 30.0) + 1:
+		var z := _bounds.end.y - 14.0 - i * 30.0
+		var spot := Vector3(_right_end(z) + 10.0 + _random.randf_range(0, 5), 0, z)
 		if _room.cold:
 			_shelf_below(spot)
 		else:
@@ -396,19 +428,16 @@ func _chair(at: Vector3) -> void:
 
 
 ## Fensterlicht alle paar Meter, und am Ende wartet die Katze.
-func _moonlight(low: float, high: float) -> void:
-	var z := high - 9.0
-	while z > low + 2.0:
-		var height := _floor_at(z)
-		var light := Mood.window_light(self, Vector3(-15, height + 15.0, z + 5.0), Vector3(0.5, height, z))
+func _moonlight() -> void:
+	for at in _room.route.walk(21.0) if _room.route != null else PackedVector3Array([Vector3.ZERO]):
+		var light := Mood.window_light(self, at + Vector3(-15, 15.0, 5.0), at + Vector3(0.5, 0, 0))
 		if _room.cold:
 			light.light_color = Color("e6f4ff")
 			light.light_energy = 13.0
-		z -= 21.0
 	var end := _room.get_node_or_null("World/Blocks/WandEnde") as Block
 	if end != null and _room.cold:
 		var man := Snowman.new()
-		man.position = Vector3(5.0, end.position.y - 2.5, end.position.z + 1.6)
+		man.position = Vector3(end.position.x + 5.0, end.position.y - 2.5, end.position.z + 1.6)
 		man.rotation.y = -0.35
 		add_child(man)
 		var stop := Block.make(Vector3(1.8, 2.4, 1.6), man.position + Vector3.UP * 2.4)
@@ -416,7 +445,7 @@ func _moonlight(low: float, high: float) -> void:
 		add_child(stop)
 	elif end != null:
 		var cat := Cat.new()
-		cat.position = Vector3(4.9, end.position.y - 2.5, end.position.z + 1.6)
+		cat.position = Vector3(end.position.x + 4.9, end.position.y - 2.5, end.position.z + 1.6)
 		cat.rotation.y = -0.35
 		add_child(cat)
 		var body := Block.make(Vector3(1.9, 2.4, 1.6), cat.position + Vector3.UP * 2.4)
@@ -424,12 +453,13 @@ func _moonlight(low: float, high: float) -> void:
 		add_child(body)
 
 
-func _floor_at(z: float) -> float:
-	var best := 0.0
+## Bis hierhin reicht auf dieser Höhe des Raums ein Boden nach rechts.
+func _right_end(z: float) -> float:
+	var end := _bounds.position.x
 	for block in _floors:
-		if absf(block.position.z - z) <= block.size.z / 2.0:
-			best = maxf(best, block.position.y)
-	return best
+		if absf(block.position.z - z) <= block.size.z / 2.0 + 14.0:
+			end = maxf(end, block.position.x + block.size.x / 2.0)
+	return end
 
 
 static func _quad(size: float) -> QuadMesh:

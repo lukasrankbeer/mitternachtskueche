@@ -32,7 +32,7 @@ func _hideouts(real: bool) -> Array:
 func _walk_in(kind: int, h: Hideout, seconds := 2.5) -> void:
 	var goal := h.global_transform * Vector3(0, 0, 0 if h.form in [Hideout.Form.PIPE, Hideout.Form.CLOTH] else -0.8)
 	for i in int(seconds * 60):
-		steer_to(kind, goal.x, goal.z)
+		steer_at(kind, goal.x, goal.z)
 		button(kind, JOY_BUTTON_A, h.form == Hideout.Form.PIPE and i % 50 < 25 and not h.is_in(person(kind).global_position))
 		await frames(1)
 		if h.inside != null and h.inside.visible:
@@ -52,11 +52,11 @@ func _collect(b: GoldButton, start: Vector3, route: Array) -> void:
 	for step: Vector3 in route:
 		if b.taken:
 			return
-		await hop_to(EIS, step.x, step.y, step.z, 5.0)
+		await hop_at(EIS, step.x, step.y, step.z, 5.0)
 	for i in 60 * 5:
 		if b.taken:
 			return
-		steer_to(EIS, b.global_position.x, b.global_position.z)
+		steer_at(EIS, b.global_position.x, b.global_position.z)
 		button(EIS, JOY_BUTTON_A, i % 50 < 25 and i > 60)
 		await frames(1)
 
@@ -115,7 +115,7 @@ func _rooms_of(titles: Array) -> void:
 			var door: Vector3 = here + h.inside.door
 			person(EIS).place(here + Vector3(4.0, 0.1, 3.4))
 			person(FUNKE).place(door + Vector3(0, 0.1, 1.6))
-			await go({FUNKE: Vector2(door.x, door.z)}, 1.0)
+			await go_at(FUNKE, door, 1.0)
 			await frames(40)
 			check(h.inside.visible, "allein bleibt man drin")
 			person(EIS).place(door + Vector3(0.9, 0.1, 1.4))

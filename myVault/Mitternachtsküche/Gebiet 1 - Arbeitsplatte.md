@@ -25,6 +25,17 @@ Seit dem 29.12.2026 ersetzen [[Spielmechanik#Rätselräume|Rätselräume]] die m
 
 Jeder Abschnitt beginnt mit einem Kontrollpunkt und hat weitere vor jedem neuen Teil. Ab Abschnitt 2 folgt am Ende ein Stück mit Gefahren, siehe [[Spielmechanik#Gefahren]].
 
+## Wege im Raum (30.12.2026)
+
+Kein Abschnitt ist mehr eine gerade Linie. Jeder besteht aus mehreren Arbeitsflächen, die versetzt nebeneinander, übereinander und hintereinander stehen. Dazwischen führen Büchertreppen, Lineal-Rampen und Waagschalen um Ecken, hinauf und hinunter. Das Ziel liegt nie im Bild, wenn man startet.
+
+- **Waagschale:** hebt sich nur, wenn beide darauf stehen. Leer fährt sie wieder hinunter.
+- **Sackgassen:** Manche Abzweigungen enden an einem Goldknopf, einem Pudding oder einem Turm mit Aussicht.
+- **Hinweis an der Ecke:** Ein kurzer Satz deutet an, wohin es geht, verrät aber nicht das Ziel.
+- **Gelöste Tafeln** an Türen werden durchsichtig, wenn jemand gleich dahinter steht.
+- **Hitzewelle (Herdkante) und Bosskämpfe** folgen dem Weg um die Ecken. Sie bleiben absichtlich geführter als der Rest.
+- **Escape Room:** Abschnitt 5, der Vorratsschrank.
+
 ## Boss: Der Toaster
 Er trägt die Bossfarbe (`#C9506B`), ist so groß wie ein Haus und schlecht gelaunt. Vor jedem Angriff kündigt er sich an: Der Hebel ruckt, die Schlitze glühen.
 

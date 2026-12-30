@@ -45,7 +45,7 @@ func sight(p: Player) -> String:
 		0:
 			return "Der Frostbart pustet! Hinten ist ein Hebel."
 		1:
-			if p.position.z > -44.5:
+			if plan(p).z > -44.5:
 				return "Das Wasser ist salzig, es friert nicht zu. Aber was machen seine Schneebälle?"
 			return "Ein Glasregler, wie beim Toaster."
 	return "Zwei Regler! Vielleicht taut er auf."
@@ -53,14 +53,14 @@ func sight(p: Player) -> String:
 
 func tip(p: Player, partner: Player, power: String) -> String:
 	var funke := p.kind == Player.Kind.FUNKE
-	var z := p.position.z
+	var z := plan(p).z
 	if p.stunned > 0.0:
 		return "Autsch! Achte auf die roten Schatten am Boden."
 	match phase:
 		0:
 			if z > -14.0 and wall.reaction.state != S.BROKEN:
 				return "Eine Eiswand! Haltet beide kurz nacheinander eure Kraft darauf (%s)." % power
-			return "Der Hebel! Haltet beide gleichzeitig %s." % p.input.key_name(&"grab") if z < -23.5 and partner.position.z < -23.5 \
+			return "Der Hebel! Haltet beide gleichzeitig %s." % p.input.key_name(&"grab") if z < -23.5 and plan(partner).z < -23.5 \
 				else "Weiter zum Hebel, zusammen!"
 		1:
 			if z > -28.0:
@@ -68,7 +68,7 @@ func tip(p: Player, partner: Player, power: String) -> String:
 			if z > -45.0:
 				return "Eiswürfel lockt die Schneebälle aufs Wasser. Lauf nur über die weißen Schollen, sie tauen bald!" if funke \
 					else "Er zielt auf dich! Lauf ins Salzwasser voraus. Wo sein Schneeball landet, entsteht eine Scholle für Funke."
-			if partner.position.z > -45.0:
+			if plan(partner).z > -45.0:
 				return "Warte auf Eiswürfel." if funke else "Funke fehlt noch. Geh zurück ins Wasser und lock Schneebälle dorthin."
 			return "Der Glasregler! Haltet beide kurz nacheinander eure Kraft darauf (%s)." % power
 	if z > -54.5:
@@ -90,11 +90,11 @@ func _rules(_delta: float) -> void:
 
 ## Er gleitet auf seiner Schiene neben beiden her.
 func _place_boss(now: bool) -> void:
-	var middle := (session.players[0].position.z + session.players[1].position.z) / 2.0
+	var middle := (plan(session.players[0]).z + plan(session.players[1]).z) / 2.0
 	var track: Vector2 = TRACK[phase]
-	boss.goal_z = clampf(middle - 3.5, track.y, track.x)
+	boss.goal = world(Vector3(-9.8, -2.4, clampf(middle - 3.5, track.y, track.x)))
 	if now:
-		boss.stand_at(boss.goal_z)
+		boss.stand_at(boss.goal)
 
 
 ## Erst abwechselnd, auf dem Wasser immer auf Eiswürfel, am Ende auf beide.
@@ -102,11 +102,11 @@ func _targets() -> Array[Vector3]:
 	var spots: Array[Vector3] = []
 	_turn += 1
 	for p in session.players:
-		if not p.can_act:
+		if not p.can_act or route.is_between(p.global_position):
 			continue
 		var wanted := phase == 2 or phase == 1 and p.kind == Player.Kind.EIS or phase == 0 and p.kind == _turn % 2
 		if wanted and not _winds.any(func(w: Gust) -> bool: return w.blowing and w.contains(p.position)):
-			spots.append(Vector3(p.position.x, 0.0, p.position.z))
+			spots.append(Vector3(p.position.x, world(Vector3(0, 0, plan(p).z)).y, p.position.z))
 	return spots
 
 

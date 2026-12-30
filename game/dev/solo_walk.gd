@@ -171,11 +171,11 @@ func fetch() -> void:
 
 ## Löst das Rätsel, in dem man steht, sonst das nächste auf dem Weg.
 func solve_riddle() -> String:
-	var z := here().z
-	var open := get_tree().get_nodes_in_group("riddles").filter(func(r: Riddle) -> bool: return not r.solved and r.global_position.z - 1.0 < z)
+	var z := level.route.plan(here()).z if level.route != null else here().z
+	var open := get_tree().get_nodes_in_group("riddles").filter(func(r: Riddle) -> bool: return not r.solved and level.plan(r).z - 1.0 < z)
 	if open.is_empty():
 		return "Hier kommt kein Rätsel mehr."
-	open.sort_custom(func(a: Riddle, b: Riddle) -> bool: return a.global_position.z > b.global_position.z)
+	open.sort_custom(func(a: Riddle, b: Riddle) -> bool: return level.plan(a).z > level.plan(b).z)
 	open[0].solve()
 	return "Rätsel gelöst."
 

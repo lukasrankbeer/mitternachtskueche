@@ -15,7 +15,7 @@ var active := false
 var aim: Callable
 var floes: Array[Floe] = []
 ## Hier auf der Schiene steht er als Nächstes.
-var goal_z := 0.0
+var goal := Vector3.ZERO
 ## 0: voller Bart, 1: aufgetaut.
 var thaw := 0.0
 var _wait := 0.0
@@ -35,7 +35,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	position.z = lerpf(position.z, goal_z, 1.0 - exp(-2.5 * delta))
+	position = position.lerp(goal, 1.0 - exp(-2.5 * delta))
 	if mood == Mood.SLEEPING or not active:
 		return
 	_wait += delta
@@ -48,9 +48,9 @@ func _physics_process(delta: float) -> void:
 		_throw()
 
 
-func stand_at(z: float) -> void:
-	position.z = z
-	goal_z = z
+func stand_at(place: Vector3) -> void:
+	position = place
+	goal = place
 	mood = Mood.ANGRY
 	_wait = 0.0
 
