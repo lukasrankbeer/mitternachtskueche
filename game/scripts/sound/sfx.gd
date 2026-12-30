@@ -14,6 +14,8 @@ const OWN_VOLUME := -5.0
 static var own_folder := OS.get_executable_path().get_base_dir() + "/musik" if OS.has_feature("template") else "res://sound/musik"
 
 static var _node: Sfx
+## Nur für die Entwicklerseite: func(title, voice) darf das Geräusch vor dem Abspielen verändern. Im fertigen Spiel leer.
+static var lab: Callable
 ## Einmal geladene Geräusche bleiben im Speicher, sonst ruckelt es beim Abspielen.
 var _kept := {}
 ## Mehrere Aufnahmen desselben Geräuschs, zum Beispiel schritt.wav, schritt_2.wav: {Name: Pfade}
@@ -40,7 +42,7 @@ func _exit_tree() -> void:
 		player.stream = null
 
 
-static func play(title: String, volume_db := 0.0) -> void:
+static func play(title: String, volume_db := 0.0, exact := false) -> void:
 	var node := _get_node()
 	if node == null or not node.is_inside_tree():
 		return
@@ -53,7 +55,9 @@ static func play(title: String, volume_db := 0.0) -> void:
 	node._next = (node._next + 1) % VOICES
 	voice.stream = node._kept[path]
 	voice.volume_db = volume_db
-	voice.pitch_scale = randf_range(0.95, 1.06)
+	voice.pitch_scale = 1.0 if exact else randf_range(0.95, 1.06)
+	if lab.is_valid():
+		lab.call(title, voice)
 	voice.play()
 
 
@@ -91,9 +95,7 @@ static func muffle(on: bool) -> void:
 
 ## Genau in der Tonhöhe, für Melodien.
 static func tune(title: String, volume_db := 0.0) -> void:
-	play(title, volume_db)
-	if is_instance_valid(_node):
-		_node._voices[(_node._next + VOICES - 1) % VOICES].pitch_scale = 1.0
+	play(title, volume_db, true)
 
 
 ## own: Name eines eigenen Lieds. Liegt es in sound/musik, läuft es statt des eingebauten.

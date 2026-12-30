@@ -84,6 +84,13 @@ Nach dem Feinschliff gemessen: 98 bis 115 Bilder je Sekunde in fünf Abschnitten
 ## Geräusche
 
 - Am 30.12.2026 aus vier Fassungen ausgesucht: Bisher, Echt, Verspielt, Zauber. Welche wo gilt, steht in `tools_src/klangwahl_ergebnis.py`.
-- `tools_src/klangwahl.py` erzeugt die Fassungen in `game/sound/auswahl/`, danach baut `tools_src/klangwahl_ergebnis.py` die gewählten ein und der Ordner kann weg.
+- `tools_src/klangwahl.py` erzeugt die Fassungen in `entwickler/fassungen/`, danach baut `tools_src/klangwahl_ergebnis.py` die gewählten ein.
 - Landen, Tropfen und das Ticken im Menü haben mehrere Aufnahmen (`landen.wav`, `landen_2.wav`), die sich abwechseln.
-- Die Klangwerkstatt zum Aussuchen beim Spielen ist nicht mehr im Spiel. Sie steht im Commit „Klangwerkstatt: drei neue Fassungen je Geräusch“.
+- Ausprobieren und vergleichen: auf der Entwicklerseite, siehe unten.
+
+## Entwicklerseite
+Doppelklick auf `Entwicklerseite starten.cmd`. Nur für uns: Der Ordner `game/dev/` kommt nicht ins fertige Spiel, ein Test prüft das.
+- **Welten:** jeder Abschnitt, Kontrollpunkt und Geheimraum direkt anwählbar. Man geht allein, die zweite Figur läuft mit. Fliegen, Rätsel überspringen, Gefahren aus.
+- **Klänge:** jede Fassung, Lautstärke, Tonhöhe, Hall und Helligkeit. Eigene Dateien nach `entwickler/eigene/` legen. Fehlen die Fassungen: `python tools_src/klangwahl.py`.
+- **Notizen:** Urteile und Bilder liegen in `entwickler/ergebnis/`, lesbar in `Bewertung.md`. Klangänderungen gelten nur auf der Entwicklerseite, bis sie eingebaut werden.
+- Sie nutzt eine Kopie des Spielstands, der echte bleibt unberührt.

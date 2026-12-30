@@ -19,6 +19,8 @@ const BUTTONS: Array[int] = [8, 5, 5, 6, 5, 0, 0, 5, 5, 5, 0]
 const TOASTER := 6
 
 static var current := 0
+## Wohin „Hauptmenü“ führt. Die Entwicklerseite holt damit zu sich zurück.
+static var home := "res://scenes/title.tscn"
 ## Kontrollpunkt, an dem der nächste Abschnitt beginnt.
 static var start_point := 0
 ## Beim nächsten Start beginnt auch das Sammeln von vorn.
@@ -183,7 +185,7 @@ static func level_done() -> void:
 
 
 static func to_title() -> void:
-	_go("res://scenes/title.tscn")
+	_go(home)
 
 
 static func area_name(level: int) -> String:

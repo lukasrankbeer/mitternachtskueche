@@ -4,14 +4,14 @@ a  Echt       Holz, Glas, Wasser und Feuer nachgebildet: schwingende Körper, Bl
 b  Verspielt  Spielzeug und Zeichentrick: Marimba, Plopps, Federn, kleine Stimmen.
 c  Zauber     Spieluhr, Glöckchen und Luft mit viel Raum.
 
-Schreibt nach game/sound/auswahl/<name>_<a|b|c>.wav, 44,1 kHz in Stereo. Manche Geräusche haben mehrere Aufnahmen (_a2, _a3).
+Schreibt nach entwickler/fassungen/<name>_<a|b|c>.wav, 44,1 kHz in Stereo. Manche Geräusche haben mehrere Aufnahmen (_a2, _a3).
 Jede Fassung wird so laut gemacht wie das bisherige Geräusch, damit man Klang vergleicht und nicht Lautstärke."""
 import array, math, random, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 RATE = 44100
-OUT = Path('game/sound/auswahl')
+OUT = Path('entwickler/fassungen')
 OLD = Path('game/sound')
 TAU = math.tau
 

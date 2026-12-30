@@ -27,7 +27,7 @@ if __name__ == '__main__':
     ziel = Path('game/sound'); n = 0
     for name, v in NAMEN.items():
         for take in ('', '2', '3', '4'):
-            quelle = ziel / 'auswahl' / f'{name}_{v}{take}.wav'
+            quelle = Path('entwickler/fassungen') / f'{name}_{v}{take}.wav'
             if quelle.exists():
                 shutil.copyfile(quelle, ziel / (f'{name}_{take}.wav' if take else f'{name}.wav')); n += 1
             elif not take: raise SystemExit(f'{quelle} fehlt')

@@ -1,0 +1,3 @@
+Eigene Geräusche zum Ausprobieren hier ablegen, als wav, mp3 oder ogg.
+Der Dateiname entscheidet, welches Geräusch ersetzt wird, zum Beispiel stern.wav oder miau.mp3.
+Der Name steht auf der Entwicklerseite klein unter jedem Geräusch. Danach dort "Eigene" wählen.
