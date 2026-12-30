@@ -21,6 +21,11 @@ TASTEN              Person 1      Person 2      Controller
 WEITERGEBEN
   Immer den ganzen Ordner kopieren, nicht nur die exe.
 
+GERÄUSCHE AUSSUCHEN
+  Hauptmenü, Klangwerkstatt. Rechts steht, was gerade zu hören war.
+  Mit der Maus eine andere Fassung wählen, sie gilt sofort im ganzen Spiel.
+  F2 öffnet dieselbe Tafel in jedem Abschnitt.
+
 EIGENE MUSIK
   Lieder im Ordner "musik" austauschen. Der Dateiname entscheidet,
   zum Beispiel glas.mp3. Fehlt eine Datei, spielt das eingebaute Lied.

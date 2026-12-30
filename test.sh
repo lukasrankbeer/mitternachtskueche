@@ -3,6 +3,8 @@
 # ./test.sh [name ...]
 cd "$(dirname "$0")"
 mkdir -p .superpowers/tests
+# Die Fassungen zum Aussuchen liegen nicht im Archiv, sie lassen sich jederzeit neu erzeugen.
+[ -d game/sound/auswahl ] || python tools_src/klangwahl.py
 tools/godot/Godot_v4.8-stable_win64_console.exe --headless --path game --import > .superpowers/import.log 2>&1 || echo "Import fehlgeschlagen"
 [ $# -gt 0 ] || set -- $(ls game/tests/test_*.gd | sed 's#.*/test_##; s#\.gd##' | grep -v '^case$')
 # Die langsamsten zuerst, damit am Ende keiner allein nachläuft.

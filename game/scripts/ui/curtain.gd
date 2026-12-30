@@ -61,6 +61,8 @@ func _ready() -> void:
 	for label: Label in [_small, _big, _saying]:
 		_words.add_child(label)
 	_words.modulate.a = 0.0
+	# Sie liegt immer über allem, auch unsichtbar. Die Maus muss hindurch.
+	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_words)
 	_rate = Ui.label("", 26, Palette.MOON)
 	_rate.set_anchors_preset(Control.PRESET_CENTER_TOP)

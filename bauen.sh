@@ -3,6 +3,8 @@
 cd "$(dirname "$0")" || exit 1
 ziel=fertig/Mitternachtskueche
 mkdir -p "$ziel/musik"
+# Die Fassungen zum Aussuchen liegen nicht im Archiv, sie lassen sich jederzeit neu erzeugen.
+[ -d game/sound/auswahl ] || python tools_src/klangwahl.py
 godot=tools/godot/Godot_v4.8-stable_win64_console.exe
 "$godot" --headless --path game --import > .superpowers/import.log 2>&1
 "$godot" --headless --path game --export-release Windows "$(cygpath -m "$PWD")/$ziel/Mitternachtskueche.exe" > .superpowers/export.log 2>&1 || { tail -20 .superpowers/export.log; exit 1; }

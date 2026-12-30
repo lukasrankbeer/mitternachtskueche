@@ -3,6 +3,8 @@ extends RefCounted
 ## Reihenfolge der Abschnitte und was schon geschafft ist.
 
 const PRACTICE := -1
+## Die Klangwiese, Spielwiese zum Aussuchen der Geräusche.
+const WORKSHOP := -2
 ## Sternenzucker je Abschnitt.
 const STARS := 10
 const LEVELS: Array[String] = [
@@ -23,6 +25,8 @@ static var start_point := 0
 static var _fresh := false
 ## Der Startparameter gilt nur einmal, danach führt das Hauptmenü ins Hauptmenü.
 static var jumped := false
+## Aus der Klangwerkstatt in einen Abschnitt gesprungen. Der echte Spielstand bleibt dabei unberührt.
+static var _visiting := false
 
 
 ## Bringt ältere Spielstände auf den neuen Stand.
@@ -59,25 +63,25 @@ static func saved_point() -> int:
 
 
 static func store_point(number: int) -> void:
-	if current != PRACTICE:
+	if current >= 0:
 		Settings.store("spiel", "punkt", number)
 
 
 static func has_star(level: int, number: int) -> bool:
-	return Settings.value("sterne", LEVELS[level], 0) & (1 << number) != 0 if level != PRACTICE else false
+	return Settings.value("sterne", LEVELS[level], 0) & (1 << number) != 0 if level >= 0 else false
 
 
 static func store_star(level: int, number: int) -> void:
-	if level != PRACTICE:
+	if level >= 0:
 		Settings.store("sterne", LEVELS[level], Settings.value("sterne", LEVELS[level], 0) | (1 << number))
 
 
 static func has_duck(level: int) -> bool:
-	return level != PRACTICE and Settings.value("enten", LEVELS[level], false)
+	return level >= 0 and Settings.value("enten", LEVELS[level], false)
 
 
 static func store_duck(level: int) -> void:
-	if level != PRACTICE:
+	if level >= 0:
 		Settings.store("enten", LEVELS[level], true)
 
 
@@ -95,12 +99,12 @@ static func all_stars() -> int:
 
 ## Beste Zeit in Sekunden für den ganzen Abschnitt am Stück. 0: noch keine.
 static func best_time(level: int) -> float:
-	return Settings.value("zeiten", LEVELS[level], 0.0) if level != PRACTICE else 0.0
+	return Settings.value("zeiten", LEVELS[level], 0.0) if level >= 0 else 0.0
 
 
 ## Wahr, wenn die Zeit besser ist als alle davor.
 static func store_time(level: int, seconds: float) -> bool:
-	if level == PRACTICE or best_time(level) > 0.0 and seconds >= best_time(level):
+	if level < 0 or best_time(level) > 0.0 and seconds >= best_time(level):
 		return false
 	Settings.store("zeiten", LEVELS[level], snappedf(seconds, 0.01))
 	return true
@@ -112,6 +116,7 @@ static func clock(seconds: float) -> String:
 
 static func scene_path() -> String:
 	return "res://scenes/test_room.tscn" if current == PRACTICE \
+		else "res://scenes/levels/klangwiese.tscn" if current == WORKSHOP \
 		else "res://scenes/levels/%s.tscn" % LEVELS[current]
 
 
@@ -140,7 +145,7 @@ static func start() -> void:
 		Settings.store("spiel", "rekord", maxi(all_stars(), Settings.value("spiel", "rekord", 0)))
 		Settings.erase("sterne")
 		Settings.erase("wachstum")
-	if current != PRACTICE:
+	if current >= 0:
 		Settings.store("spiel", "aktuell", current)
 		store_point(start_point)
 	_go(scene_path())
@@ -158,15 +163,31 @@ static func level_done() -> void:
 	start()
 
 
+## Aus der Klangtafel gleich in irgendeinen Abschnitt, auch wenn er noch nicht offen ist.
+static func visit(level: int) -> void:
+	if Curtain.busy:
+		return
+	if not Settings.is_copy():
+		_visiting = true
+		Settings.use_copy("user://ausprobieren.cfg")
+	current = level
+	start_point = 0
+	_go(scene_path())
+
+
 static func to_title() -> void:
+	if _visiting:
+		_visiting = false
+		Settings.leave_copy()
+	SoundBoard.open(false)
 	_go("res://scenes/title.tscn")
 
 
 static func area_name(level: int) -> String:
-	return "Übung" if level == PRACTICE else "Gebiet 1  ·  Die Arbeitsplatte" if level <= TOASTER else "Gebiet 2  ·  Der Kühlschrank"
+	return "Übung" if level == PRACTICE else "Klangwerkstatt" if level == WORKSHOP else "Gebiet 1  ·  Die Arbeitsplatte" if level <= TOASTER else "Gebiet 2  ·  Der Kühlschrank"
 
 
 static func _go(path: String) -> void:
 	var into_level := path == scene_path()
 	Curtain.change(path, area_name(current) if into_level else "",
-		("Übungsraum" if current == PRACTICE else TITLES[current]) if into_level else "")
+		("Übungsraum" if current == PRACTICE else "Klangwiese" if current == WORKSHOP else TITLES[current]) if into_level else "")

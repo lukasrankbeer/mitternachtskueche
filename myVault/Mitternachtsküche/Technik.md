@@ -80,3 +80,11 @@ Nach dem Feinschliff gemessen: 98 bis 115 Bilder je Sekunde in fünf Abschnitten
 - `Ui.burn` macht aus einer Beschriftung Feuer- und Eisschrift, `Ui.frame` aus einer Tafel Kohle und Eis. Schwarz ist dort die Fläche, die der Shader ausmalt.
 - **Kein Umschalten von `emission_enabled` und Ähnlichem im Spiel:** Das baut einen neuen Shader und stockt. Nur Werte ändern. Beim Vorwärmen zeichnet `pace.gd` auch versteckte Teile einmal mit.
 - Gemessen bei 1920 × 1200: 98 bis 108 Bilder je Sekunde in vier Abschnitten.
+
+## Klangwerkstatt (Geräusche aussuchen)
+
+- `tools_src/klangwahl.py` erzeugt zu allen 64 Geräuschen drei Fassungen: **Echt**, **Verspielt**, **Zauber**. Sie liegen in `game/sound/auswahl/` und nicht in Git, weil sie sich in unter einer Minute neu erzeugen lassen.
+- Jede Fassung ist so laut wie das bisherige Geräusch. Schritte, Landen, Springen, Tropfen und das Ticken im Menü haben mehrere Aufnahmen, die sich abwechseln.
+- Klangwiese: `game/scenes/levels/klangwiese.tscn`, erzeugt von `tools_src/abschnitte.py`. Benutztes stellt sich nach fünf Sekunden wieder auf.
+- Klangtafel: `game/scripts/sound/sound_board.gd`, F2 in jedem Abschnitt. Sprünge in Abschnitte laufen mit einer Kopie des Spielstands.
+- Die Wahl steht in `user://klangwahl.cfg`. Ist sie endgültig, kommen die gewählten Dateien nach `game/sound/` und der Rest weg.
