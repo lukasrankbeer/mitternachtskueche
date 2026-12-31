@@ -47,6 +47,9 @@
 [ext_resource type="Script" path="res://scripts/fun/pudding.gd" id="pudding"]
 [ext_resource type="Script" path="res://scripts/fun/tone_plate.gd" id="tone"]
 [ext_resource type="Script" path="res://scripts/look/cat.gd" id="cat"]
+[ext_resource type="Script" path="res://scripts/things/lost_key.gd" id="key"]
+[ext_resource type="Script" path="res://scripts/riddles/key_lock.gd" id="keylock"]
+[ext_resource type="Script" path="res://scripts/fun/key_chest.gd" id="chest"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -371,6 +374,27 @@ rotation_degrees = Vector3(0.0, 6, 0.0)
 [node name="Goldknopf18" type="Node3D" parent="World"]
 position = Vector3(13.4, 6.9, -95.0)
 script = ExtResource("gold")
+
+[node name="Schloss" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(-24.0, 7.0, -118.0)
+script = ExtResource("keylock")
+length = 2.2
+forms = Array[int]([0, 3])
+
+[node name="Schluessel1" type="Node3D" parent="World"]
+position = Vector3(8.9, 4.65, -95.7)
+script = ExtResource("key")
+form = 0
+wrap = 0
+where = "vor den Walnüssen rechts, hinter den Rohren"
+
+[node name="Schluessel4" type="Node3D" parent="World"]
+position = Vector3(10.6, 4.65, -90.4)
+script = ExtResource("key")
+form = 3
+wrap = 2
+where = "vor den Walnüssen rechts, mitten in der Glut"
 
 [node name="Tor" type="Marker3D" parent="World"]
 unique_name_in_owner = true

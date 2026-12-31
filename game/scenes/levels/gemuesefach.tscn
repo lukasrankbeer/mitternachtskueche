@@ -47,6 +47,9 @@
 [ext_resource type="Script" path="res://scripts/fun/pudding.gd" id="pudding"]
 [ext_resource type="Script" path="res://scripts/fun/tone_plate.gd" id="tone"]
 [ext_resource type="Script" path="res://scripts/look/cat.gd" id="cat"]
+[ext_resource type="Script" path="res://scripts/things/lost_key.gd" id="key"]
+[ext_resource type="Script" path="res://scripts/riddles/key_lock.gd" id="keylock"]
+[ext_resource type="Script" path="res://scripts/fun/key_chest.gd" id="chest"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -367,6 +370,20 @@ glow = 0.4
 position = Vector3(38.4, 7.85, -35.7)
 script = ExtResource("gold")
 
+[node name="Schloss" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(-47.7, 3.2, -83.8)
+script = ExtResource("keylock")
+length = 3.5
+forms = Array[int]([1, 0])
+
+[node name="Schluessel2" type="Node3D" parent="World"]
+position = Vector3(35.2, 6.95, -35.9)
+script = ExtResource("key")
+form = 1
+wrap = 0
+where = "weit vorn, rechts hinter dem Eisblock"
+
 [node name="Versteck11" type="Node3D" parent="World"]
 position = Vector3(-14.0, 6.2, -83.6)
 rotation_degrees = Vector3(0, 0.0, 0)
@@ -392,6 +409,13 @@ pattern = 4
 [node name="Goldknopf14" type="Node3D" parent="World"]
 position = Vector3(-10.8, 8.2, -84.4)
 script = ExtResource("gold")
+
+[node name="Schluessel1" type="Node3D" parent="World"]
+position = Vector3(-12.2, 6.25, -85.0)
+script = ExtResource("key")
+form = 0
+wrap = 0
+where = "vor den Tomaten rechts, zwischen Rohr und Dosen"
 
 [node name="Spielzeug15" type="Node3D" parent="World"]
 position = Vector3(-9.4, 2.7, -16.6)

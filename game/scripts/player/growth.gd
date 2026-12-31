@@ -8,6 +8,8 @@ const NEEDED := [0, 120, 320, 560, 850, 1400]
 const STAR := 10
 const RIDDLE := 30
 const DUCK := 20
+const LOCK := 10
+const CHEST := 20
 const BUTTON := 5
 const LEVEL := 40
 

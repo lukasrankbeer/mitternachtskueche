@@ -116,6 +116,13 @@ Falsch geraten kostet nur neue Kekse oder neue Zettel. Hinweise kommen hier nach
 ## Greifen
 Kleine Dinge tragen, große schieben oder ziehen. Manche schwere Dinge bewegen sich nur, wenn beide greifen. Die andere Figur kann man nicht tragen.
 
+## Schlüssel und Schlösser
+- In acht Abschnitten (nicht auf der Flucht und nicht bei den Bossen) versperrt eine verkettete Tür den Weg. Der Schlüssel liegt abseits, manchmal in Eis (Funke taut) oder Glut (Eiswürfel kühlt).
+- Beide können ihn tragen und einander aus der Hand nehmen. Ein Treffer oder Sturz lässt ihn fallen.
+- Er passt nur zum gleichen Zeichen: Stern, Herz, Mond, Raute. Butterdose und Gemüsefach brauchen zwei Schlüssel, also zwei Paar Hände.
+- Rufen lässt ihn klimpern. Am Schloss kommen nach und nach drei Hinweise, der letzte sagt, wo er liegt.
+- Glas, Türfach und Eiswürfelschale haben zusätzlich eine Schatztruhe mit eigenem Schlüssel: freiwillig, bringt Sternenstaub.
+
 ## Regeln für jedes Rätsel
 - Es braucht beide Kräfte oder beide Figuren gleichzeitig.
 - Hilfe geht in beide Richtungen: Erst bringt eine Figur die andere weiter, dann umgekehrt.

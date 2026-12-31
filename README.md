@@ -48,12 +48,11 @@ Die Lieder liegen als Dateien im Ordner `musik` neben der exe (im Projekt: `game
 | `bash bauen.sh` | baut das fertige Spiel, braucht die Windows-Vorlagen von Godot in `tools/vorlagen/windows/` |
 | `python tools_src/abschnitte.py` | schreibt alle Abschnitte neu |
 | `python tools_src/klang.py` | erzeugt Geräusche und eingebaute Lieder |
-| `python tools_src/effekte.py` | baut die Effekte, braucht Effekseer in `tools/effekseer/` |
+| `python tools_src/effekte.py` | schreibt die Rezepte aller Effekte nach `game/scripts/look/efx_recipes.gd` |
 
 Der Ordner `tools/` mit den Programmen gehört nicht zum Projektarchiv.
 Einen Abschnitt direkt starten: `Mitternachtskueche.exe -- abschnitt=8`
 
 ## Fremde Teile
 - [Godot Engine](https://godotengine.org) mit [Jolt Physics](https://github.com/jrouwe/JoltPhysics), beide MIT-Lizenz. `bauen.sh` legt die Texte neben die exe.
-- [Effekseer](https://effekseer.github.io), MIT-Lizenz, Text in `game/addons/effekseer/LICENSE`
 - Die Lieder in `game/sound/musik/` stammen aus einer Musik-KI. **Vor einer Veröffentlichung prüfen, ob der genutzte Tarif das erlaubt.**

@@ -18,13 +18,7 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [editor_plugins]
-enabled=PackedStringArray("res://addons/effekseer/plugin.cfg")
-
-[effekseer]
-
-draw_max_count=1024
-instance_max_count=8000
-square_max_count=24000
+enabled=PackedStringArray()
 
 [physics]
 3d/physics_engine="Jolt Physics"
@@ -45,6 +39,10 @@ texture={
 
 [shader_globals]
 
+effekt_zeit={
+"type": "float",
+"value": 0.0
+}
 kaelte={
 "type": "float",
 "value": 0.0

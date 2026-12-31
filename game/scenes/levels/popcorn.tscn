@@ -47,6 +47,9 @@
 [ext_resource type="Script" path="res://scripts/fun/pudding.gd" id="pudding"]
 [ext_resource type="Script" path="res://scripts/fun/tone_plate.gd" id="tone"]
 [ext_resource type="Script" path="res://scripts/look/cat.gd" id="cat"]
+[ext_resource type="Script" path="res://scripts/things/lost_key.gd" id="key"]
+[ext_resource type="Script" path="res://scripts/riddles/key_lock.gd" id="keylock"]
+[ext_resource type="Script" path="res://scripts/fun/key_chest.gd" id="chest"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -403,6 +406,20 @@ script = ExtResource("gold")
 [node name="Goldknopf23" type="Node3D" parent="World"]
 position = Vector3(40.7, 10.6, -63.4)
 script = ExtResource("gold")
+
+[node name="Schloss" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(-22.0, 14.2, -107.0)
+script = ExtResource("keylock")
+length = 2.2
+forms = Array[int]([2])
+
+[node name="Schluessel3" type="Node3D" parent="World"]
+position = Vector3(36.5, 9.25, -73.3)
+script = ExtResource("key")
+form = 2
+wrap = 0
+where = "vor dem Aufzug rechts, hinter den Klangplatten"
 
 [node name="Lauerkatze" type="Node3D" parent="World"]
 position = Vector3(50.7, -0.4, -72.0)

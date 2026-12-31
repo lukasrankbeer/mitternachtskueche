@@ -18,6 +18,12 @@ TASTEN              Person 1      Person 2      Controller
   Springen kurz tippen: kleiner Sprung. Gedrückt halten: hoher Sprung.
   Alles lässt sich in den Einstellungen ändern.
 
+SCHLÜSSEL
+  In vielen Abschnitten versperrt eine verkettete Tür den Weg. Der Schlüssel
+  liegt irgendwo abseits. "Greifen" hebt ihn auf, noch einmal legt ihn ab.
+  Er passt nur ins Schloss mit demselben Zeichen. Der andere kann ihn einem
+  aus der Hand nehmen. Rufen lässt einen Schlüssel in der Nähe klimpern.
+
 WEITERGEBEN
   Immer den ganzen Ordner kopieren, nicht nur die exe.
 

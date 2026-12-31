@@ -27,8 +27,7 @@ func test_effects_load() -> void:
 					used.append(hit.get_string(1))
 	check(used.size() > 18, "%d gefunden" % used.size())
 	for title in used:
-		var effect: Resource = load("res://effects/%s.efkefc" % title)
-		check(effect != null and effect.is_class("EffekseerEffect"), title)
+		check(EfxRecipes.ALL.has(title), title)
 
 
 func test_figure_shows_state() -> void:

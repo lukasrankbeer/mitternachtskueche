@@ -15,7 +15,7 @@ func test_playing_alone_is_enough() -> void:
 	var riddles := 0
 	for title: String in Game.LEVELS:
 		var scene: Node = load("res://scenes/levels/%s.tscn" % title).instantiate()
-		riddles += scene.get_node("World").get_children().filter(func(n: Node) -> bool: return n is Riddle).size()
+		riddles += scene.get_node("World").get_children().filter(func(n: Node) -> bool: return n is Riddle and not n is KeyLock).size()
 		scene.free()
 	var least := riddles * Growth.RIDDLE + (Game.LEVELS.size() - 1) * Growth.LEVEL
 	check(Growth.level_for(least) >= 4, "Stufe %d mit %d" % [Growth.level_for(least), least])
@@ -130,7 +130,7 @@ func test_growth_lasts() -> void:
 	var dust := 0
 	for i in Game.LEVELS.size():
 		var scene: Node = load("res://scenes/levels/%s.tscn" % Game.LEVELS[i]).instantiate()
-		dust += Growth.LEVEL + Growth.RIDDLE * scene.get_node("World").get_children().filter(func(n: Node) -> bool: return n is Riddle).size()
+		dust += Growth.LEVEL + Growth.RIDDLE * scene.get_node("World").get_children().filter(func(n: Node) -> bool: return n is Riddle and not n is KeyLock).size()
 		scene.free()
 		var half := dust + (i + 1) * (Growth.DUCK + Game.STARS * Growth.STAR) / 2
 		check(i >= 8 or Growth.level_for(half) < Growth.TOP, "Abschnitt %d, halb gesammelt: %d" % [i + 1, half])

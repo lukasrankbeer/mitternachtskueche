@@ -1,10 +1,13 @@
-"""Schreibt die Effekseer-Effekte: python tools_src/effekte.py [name ...]
+"""Schreibt die Effekte: python tools_src/effekte.py
+Das Spiel liest game/scripts/look/efx_recipes.gd und zeichnet alles selbst (siehe efx.gd).
+Mit --effekseer [name ...] entstehen zusätzlich .efkproj und .efkefc in entwickler/effekseer, zum Ansehen und Ausprobieren.
 Jeder Effekt ist eine Liste von Schichten. Die .efkproj lassen sich im Effekseer-Editor öffnen, er wandelt sie auch um.
 Zeiten in Bildern (60 je Sekunde), Wege in Metern je Bild."""
-import subprocess, sys
+import json, subprocess, sys
 from pathlib import Path
 
-OUT = Path('game/effects')
+OUT = Path('entwickler/effekseer')
+REZEPTE = Path('game/scripts/look/efx_recipes.gd')
 TOOL = Path('tools/effekseer/Effekseer1.80.8Win/Tool/bin/Effekseer.exe')
 EWIG = None
 MISCHEN, LEUCHTEN = 1, 2
@@ -18,6 +21,10 @@ def xyz(tag, v): return f'<{tag}>' + ''.join(span(n, x) for n, x in zip('XYZ', v
 def rgba(tag, c):  # nur ganze Zahlen, sonst verwirft Effekseer die Farbe und alles bleibt unsichtbar
     return f'<{tag}>' + ''.join(f'<{n}><Center>{x}</Center><Max>{x}</Max><Min>{x}</Min></{n}>' for n, x in zip('RGBA', c)) + f'</{tag}>'
 def fest(tag, c): return f'<{tag}>' + ''.join(f'<{n}>{x}</{n}>' for n, x in zip('RGBA', c)) + f'</{tag}>'
+
+class Schicht(str):
+    """Der Effekseer-Knoten als Text, dazu dieselben Werte für das Spiel."""
+    werte: dict
 
 def schicht(name, bild, zahl=EWIG, jede=1.0, warte=0, leben=30, ort=(0, 0, 0), weg=(0, 0, 0), zug=(0, 0, 0), gross=(0.5, 0.5), form=None,
             farbe=(255, 255, 255, 255), ende=None, art=LEUCHTEN, dreh=None, wirbel=0, blende=(2, 8), lage=0, folge=False, ring=None, gebunden=False, kinder=()):
@@ -49,7 +56,13 @@ def schicht(name, bild, zahl=EWIG, jede=1.0, warte=0, leben=30, ort=(0, 0, 0), w
         x += fest('OuterColor_Fixed', farbe) + fest('CenterColor_Fixed', farbe) + fest('InnerColor_Fixed', farbe) + '</Ring></DrawingValues>'
     else:
         x += f'<DrawingValues><Type>2</Type><Sprite><Billboard>{lage or (3 if dreh is not None or wirbel else 0)}</Billboard><ColorAll>2</ColorAll><ColorAll_Easing>{rgba("Start", farbe)}{rgba("End", ende)}</ColorAll_Easing></Sprite></DrawingValues>'
-    return x + '<Children>' + ''.join(kinder) + '</Children></Node>'
+    knoten = Schicht(x + '<Children>' + ''.join(kinder) + '</Children></Node>')
+    paar = lambda v: [min(v), max(v)] if isinstance(v, tuple) else [v, v]
+    drei = lambda v: [paar(q) for q in v]
+    knoten.werte = dict(bild=bild, zahl=0 if zahl is EWIG else zahl, jede=jede, warte=warte, leben=paar(leben), ort=drei(ort), weg=drei(weg), zug=[sum(paar(q)) / 2 for q in zug],
+        von=paar(gross[0]), bis=paar(gross[1]), form=list(form or (1, 1)), farbe=list(farbe), ende=list(ende if not ring else farbe), leuchtet=art == LEUCHTEN, dreh=paar(dreh or 0), wirbel=paar(wirbel),
+        blende=list(blende), lage={FLACH: 1, FLUG: 2}.get(lage, 0), folge=max(1, round(sum(paar(leben)) / 2 / 64)) if folge else 0, ring=list(ring or ()))
+    return knoten
 
 def r(a, b=None): return (-a, a) if b is None else (a, b)
 WARM, GLUT, ROT = (255, 214, 120, 255), (255, 120, 30, 255), (255, 50, 10, 0)
@@ -174,7 +187,19 @@ def bauen(name):
     lauf = subprocess.run([str(TOOL.resolve()), '-cui', '-in', str(quelle.resolve()), '-o', str(ziel.resolve())], capture_output=True, timeout=60)
     return name, ziel.exists() and ziel.stat().st_mtime_ns != vorher, lauf.returncode
 
+def rezepte():
+    zeilen = ['class_name EfxRecipes', 'extends RefCounted', '## Von tools_src/effekte.py geschrieben, nicht von Hand ändern. Zeiten in Bildern (60 je Sekunde), Wege in Metern je Bild.', '', 'const ALL := {']
+    for name, schichten in EFFEKTE.items():
+        zeilen.append(f'\t"{name}": [')
+        zeilen += ['\t\t' + json.dumps(s.werte) + ',' for s in schichten]
+        zeilen.append('\t],')
+    REZEPTE.write_text('\n'.join(zeilen + ['}', '']), encoding='utf8', newline='\n')
+    print(len(EFFEKTE), 'Effekte geschrieben')
+
 if __name__ == '__main__':
-    # Nacheinander: Alle Effekseer-Prozesse schreiben beim Beenden dieselbe config.option.xml.
-    fertig = [bauen(name) for name in sys.argv[1:] or EFFEKTE]
-    print(len(fertig), 'Effekte,', 'nicht geschrieben:', [f for f in fertig if not f[1]])
+    rezepte()
+    if '--effekseer' in sys.argv:
+        OUT.mkdir(parents=True, exist_ok=True)
+        # Nacheinander: Alle Effekseer-Prozesse schreiben beim Beenden dieselbe config.option.xml.
+        fertig = [bauen(name) for name in [a for a in sys.argv[1:] if a != '--effekseer'] or EFFEKTE]
+        print(len(fertig), 'mit Effekseer,', 'nicht geschrieben:', [f for f in fertig if not f[1]])

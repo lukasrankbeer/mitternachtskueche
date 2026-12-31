@@ -133,7 +133,7 @@ func show_about() -> void:
 	_back = show_main
 	_page.add_text("Über das Spiel", 60)
 	_page.add_text("Mitternachtsküche ist ein Abenteuer für zwei\nan einem Bildschirm. Keiner schafft es allein.", 32)
-	_page.add_text("Gebaut mit der Godot Engine (MIT-Lizenz),\nEffekte mit Effekseer (MIT-Lizenz), Physik mit Jolt (MIT-Lizenz).\nAlle Lizenztexte liegen im Ordner des Spiels.", 26)
+	_page.add_text("Gebaut mit der Godot Engine (MIT-Lizenz),\nPhysik mit Jolt (MIT-Lizenz).\nAlle Lizenztexte liegen im Ordner des Spiels.", 26)
 	_page.add_text("Danke an die Katze.", 26)
 	_page.add_button("Zurück", show_main)
 	_page.focus_first()

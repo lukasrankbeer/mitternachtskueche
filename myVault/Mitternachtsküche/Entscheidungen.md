@@ -24,7 +24,8 @@ tags: [spiel, entscheidungen]
 | Bildrate | durchgehend 60 (29.12.2026) | |
 | Ausbau | zweites Gebiet, fertige exe, Bestzeiten, wechselnde Lösungen, README (29.12.2026) | |
 | Hinweise | erst nach einer Weile (29.12.2026) | Lösung steht sofort da |
-| Bauweise | Godot, Effekseer, Material Maker | Terrain3D, Wicked Engine |
+| Schlüssel | finden, tragen, passendes Schloss, in acht Abschnitten (31.12.2026) | nur Rätseltüren |
+| Bauweise | Godot, eigene Effekte (Effekseer verlor Speicher), Material Maker | Terrain3D, Wicked Engine |
 
 ## Vorschläge, die du kippen kannst
 - Das 3D-Bild wird gröber, bevor die Bildrate sinkt

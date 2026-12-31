@@ -10,7 +10,7 @@ DEEP='0.20, 0.12, 0.11'; WALL='0.30, 0.12, 0.085'; SUGAR='0.85, 0.82, 0.74'
 def n3(*v): return 'Vector3('+', '.join(str(round(x,3)) for x in v)+')'
 class L:
     def __init__(s,name,title,song='nacht',width=14,wall=True,ambient='0.80, 0.55, 0.48',moon='0.72, 0.88, 1.0'):
-        s.name=name;s.title=title;s.song=song;s.w=width;s.wall=wall;s.n=[];s.b=[];s.k=0;s.cps=[];s.goal=None;s.floors=[];s.ambient=ambient;s.moon=moon;s.ground=KOHLE;s.tone=FLOOR;s.stars=[];s.extras=[];s.xn=0;s.hold=0;s.hz=[];s.cold=False;s.wallc=WALL;s.sides=[];s.riddles=[];s.knobs=0;s.rooms=0;s.side_n=0;s.strips=[];s.cuts=[];s.start=0.0;s.fixed=set()
+        s.name=name;s.title=title;s.song=song;s.w=width;s.wall=wall;s.n=[];s.b=[];s.k=0;s.cps=[];s.goal=None;s.floors=[];s.ambient=ambient;s.moon=moon;s.ground=KOHLE;s.tone=FLOOR;s.stars=[];s.extras=[];s.xn=0;s.hold=0;s.hz=[];s.cold=False;s.wallc=WALL;s.sides=[];s.riddles=[];s.knobs=0;s.rooms=0;s.side_n=0;s.strips=[];s.cuts=[];s.start=0.0;s.fixed=set();s.locks=[];s.keys={};s.chests=[]
     def node(s,name,typ,parent,uniq=False,inst=None,**p):
         t=f'[node name="{name}" '+(f'parent="{parent}" instance=ExtResource("{inst}")]' if inst else f'type="{typ}" parent="{parent}"]')+'\n'
         if uniq:t+='unique_name_in_owner = true\n'
@@ -60,6 +60,17 @@ class L:
     def riddle(s,script,name,z,length,**p):  # Rätselraum: Tür bei z, der Raum liegt davor
         y=next(f[2] for f in s.floors if f[0]>=z>f[1]); s.riddles.append((z,z+length)); return s.node(name,'Node3D','World',True,position=n3(0,y,z),script=f'ExtResource("{script}")',length=float(length),**p)
     def cp(s,y,z): s.cps.append((y,z))
+    # --- Schlüssel und Schlösser ---
+    def lock(s,z,length,*forms):
+        """Verkettete Tür bei z. Sie braucht je einen Schlüssel mit diesen Zeichen."""
+        y=next(f[2] for f in s.floors if f[0]>=z>f[1]); s.locks.append((z,z+length,forms))
+        return s.node('Schloss','Node3D','World',True,position=n3(0,y,z),script='ExtResource("keylock")',length=float(length),forms='Array[int](['+', '.join(map(str,forms))+'])')
+    def key(s,form,x,z,where,wrap=0,up=0.0):
+        """Schlüssel auf der letzten Seitenfläche. where: steht im letzten Hinweis am Schloss."""
+        assert form not in s.keys,(s.name,'zweimal dasselbe Zeichen'); s.keys[form]=z
+        return s.node(f'Schluessel{form+1}','Node3D','World',position=n3(x,s.at[1]+up+.05,z),script='ExtResource("key")',form=form,wrap=wrap,where=f'"{where}"')
+    def chest(s,form,x,z,turn=0.0):
+        s.chests.append(form); return s.node('Truhe','Node3D','World',position=n3(x,s.at[1],z),rotation_degrees=n3(0,turn,0),script='ExtResource("chest")',form=form)
     # --- Seitenflächen rechts neben dem Weg, nur zum Umsehen ---
     def side(s,a,b,color,pattern,depth=10,lift=0.0):
         """Fläche von z=a bis z=b rechts neben dem Weg. Sie liegt ganz auf einem Boden und nie neben Rätsel oder Gefahr, sonst wäre sie eine Abkürzung."""
@@ -131,6 +142,12 @@ class L:
         off,rects,ways=wege.lay(s); wege.check(s,rects)
         if '--karte' in sys.argv: print(s.name,off); print(wege.plan_picture(s,rects,ways))
         def place(x,y,z): o=off[sum(1 for c in s.cuts if z<c['z'])]; return x+o[0],y+o[1],z+o[2]
+        for z,b,forms in s.locks:
+            for c in s.cuts: assert not z-.3<c['z']<b,(s.name,'Schnitt im Schloss',z)
+            for ra,rb in s.riddles: assert b<=ra or z>=rb,(s.name,'Schloss im Rätsel',z)
+            for sa,sb,*_ in s.sides: assert not sb<z-.3<z<sa,(s.name,'Seitenfläche führt am Schloss vorbei',z)
+            for f in forms: assert s.keys[f]>z+1,(s.name,'Schlüssel hinter dem Schloss',f)
+        assert sorted(s.keys)==sorted([f for q in s.locks for f in q[2]]+s.chests),(s.name,'Schlüssel und Schlösser passen nicht zusammen')
         for c in s.cuts:  # Belohnung in der Sackgasse
             if 'nische' in c: s.nook(*c['nische'],c.get('was','knopf'))
         s.node('Stars','Node3D','World',True)
@@ -142,7 +159,7 @@ class L:
         s.tidy(rects); wege.build(s,rects); wege.route(s,off,rects,ways)
         ext=src[:src.index('[sub_resource')]
         ext=ext.replace('res://scripts/world/test_room.gd',f'res://scripts/levels/{getattr(s,"script",s.name)}.gd')
-        extra=[('weg','world/route'),('lift','world/lift'),('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet'),('duck','fun/duck'),('window','riddles/frost_window'),('song','riddles/glass_song'),('sponges','riddles/sponge_scale'),('kettle','riddles/kettle'),('dials','riddles/twin_dials'),('watch','riddles/cat_watch'),('lids','riddles/lid_memory'),('change','riddles/spot_change'),('pantry','riddles/pantry'),('gust','hazards/gust'),('lights','riddles/light_lids'),('slide','riddles/ice_slide'),('path','riddles/step_path'),('floe','things/floe'),('frostbart','levels/frostbart'),('heart','levels/heart_dials'),('hideout','fun/hideout'),('gold','fun/gold_button'),('landscape','fun/landscape'),('pudding','fun/pudding'),('tone','fun/tone_plate'),('cat','look/cat')]
+        extra=[('weg','world/route'),('lift','world/lift'),('corn','things/corn'),('heavy','world/heavy'),('handle','world/handle'),('front','levels/heat_front'),('toaster','levels/toaster'),('slot','levels/toast_slot'),('prop','look/prop'),('star','things/star'),('drip','hazards/drip'),('roller','hazards/roller'),('jet','hazards/gas_jet'),('duck','fun/duck'),('window','riddles/frost_window'),('song','riddles/glass_song'),('sponges','riddles/sponge_scale'),('kettle','riddles/kettle'),('dials','riddles/twin_dials'),('watch','riddles/cat_watch'),('lids','riddles/lid_memory'),('change','riddles/spot_change'),('pantry','riddles/pantry'),('gust','hazards/gust'),('lights','riddles/light_lids'),('slide','riddles/ice_slide'),('path','riddles/step_path'),('floe','things/floe'),('frostbart','levels/frostbart'),('heart','levels/heart_dials'),('hideout','fun/hideout'),('gold','fun/gold_button'),('landscape','fun/landscape'),('pudding','fun/pudding'),('tone','fun/tone_plate'),('cat','look/cat'),('key','things/lost_key'),('keylock','riddles/key_lock'),('chest','fun/key_chest')]
         ext=ext.rstrip()+'\n'+''.join(f'[ext_resource type="Script" path="res://scripts/{p}.gd" id="{i}"]\n' for i,p in extra if Path(f'game/scripts/{p}.gd').exists())+'\n'
         subs=src[src.index('[sub_resource'):src.index('[node name="TestRoom"')].replace('Color(0.554, 0.714, 0.806, 1)',f'Color({s.ambient}, 1)').replace('size = Vector3(13.6, 0.04, 3)',f'size = Vector3({s.w-.4}, 0.04, 3)')
         head=f'[node name="Level" type="Node3D"]\nprocess_mode = 3\nscript = ExtResource("room")\ntitle = "{s.title}"\nsong = "{s.song}"\n{"cold = true"+chr(10) if s.cold else ""}\n[node name="World" type="Node3D" parent="."]\nprocess_mode = 1\n\n[node name="Blocks" type="Node3D" parent="World"]\n\n'
@@ -160,6 +177,8 @@ def deco(l,name,shape,x,y,z,scale=1.0,turn=0.0,color=None):
     l.node(name,'Node3D','World',**p)
 TASSE,ROHR,KARTON,DOSE,KAESE,BROT,EISBLOCK,TUCH=range(8)  # Formen der hohlen Gegenstände
 BECHER,LEITUNG,PACKUNG,MAUSENEST,SPIELDOSE,SCHNEEKUGEL,KABINETT,KAESEHOEHLE,BACKSTUBE,AQUARIUM,UHRWERK,DOSENMOND,KINO,EISDISCO,GARTEN,ATELIER=range(16)
+STERN,HERZ,MOND,RAUTE=range(4)  # Zeichen der Schlüssel
+IMEIS,INGLUT=1,2  # was einen Schlüssel festhält
 MARSHMALLOW,PILZ,SCHWAMM,HEFETEIG=range(1,5)  # was außer Pudding noch federt  # was darin steckt
 MEHL='0.74, 0.70, 0.62'; SCHNEE='0.80, 0.90, 0.96'; STAHL='0.70, 0.78, 0.82'; GRUEN='0.20, 0.42, 0.33'; ROT='0.62, 0.20, 0.14'; PAPPE='0.72, 0.42, 0.20'
 CUP,BOWL,GLASS,WINDOW,SPOON,JAR,PAN,PLUG,SHELF,CUBES,MILK,BOTTLE,EGGS,CARROT,RACK=range(15)
@@ -185,6 +204,7 @@ def zuckerdose():
     l.hills(MEHL,'zucker',[(15.0,-.6,3.0,1.1),(12.2,1.0,1.8,.5),(16.2,-4.6,2.4,.9)])
     l.hide(TASSE,11.6,-3.4,BECHER,turn=-14,glow=.8,room_z=-4.0); l.hide(ROHR,8.7,-5.0,color=GRUEN)
     l.put('Buch',8.8,.3,2.4,.45,1.8,'0.52, 0.13, 0.08',PAPIER,turn=12); l.knob(15.2,-.6,1.05); l.toy('pudding',8.9,-2.4,look=MARSHMALLOW,color='Color(0.95, 0.90, 0.86, 1)')
+    l.lock(-9.4,2.8,STERN); l.key(STERN,14.4,-5.7,'rechts vom Weg hinter der großen Tasse')
     l.side(-47.6,-53.0,'0.42, 0.30, 0.26',STEIN,lift=.4)
     l.put('Zuckerwuerfel',8.0,-48.4,1.2,.5,1.0,SUGAR,ZUCKER,turn=10); l.put('Buch',12.2,-51.9,2.6,.6,1.8,'0.16, 0.34, 0.46',PAPIER,turn=-8)
     l.hide(ROHR,10.0,-50.2,color=GRUEN); l.hide(ROHR,12.9,-49.3,color=GRUEN); l.hide(ROHR,15.6,-50.6,LEITUNG,color=GRUEN,glow=0.0,room_z=-47.2); l.knob(12.2,-51.9,.6)
@@ -217,7 +237,9 @@ def glas():
     l.put('Buch',10.6,-26.6,3.2,.7,2.4,'0.52, 0.13, 0.08',PAPIER,turn=8); l.put('Buch',10.9,-26.8,2.6,.7,2.0,'0.70, 0.52, 0.24',PAPIER,up=.7,turn=-6); l.put('Buch',10.7,-26.7,2.0,.7,1.5,'0.16, 0.34, 0.46',PAPIER,up=1.4,turn=14)
     l.hide(KARTON,14.4,-28.9,PACKUNG,turn=-10,color=PAPPE,glow=.25,room_z=-28.7); l.hide(TASSE,8.8,-28.6,color=ROT,turn=24)
     l.toy('pudding',13.0,-26.0); l.knob(10.7,-26.7,2.1)
+    l.chest(MOND,8.7,-24.7,20); l.key(MOND,16.3,-32.4,'rechts vom Weg')
     l.side(-60.4,-64.6,'0.30, 0.44, 0.52',FLIESE,depth=8); l.hide(DOSE,12.2,-62.3,DOSENMOND,color=STAHL,turn=-72,glow=.2,room_z=-61.6); l.put('Dose',9.2,-63.4,1.4,1.0,1.4,'0.36, 0.5, 0.62',METALL); l.knob(9.2,-63.4,1.0)
+    l.lock(-77.7,2.4,HERZ); l.key(HERZ,8.4,-61.4,'vor den Tropfen rechts vom Weg, in einem Eisklotz',IMEIS)
     l.write()
 def butterdose():
     l=L('butterdose','3  Butterdose',ambient='0.86, 0.60, 0.50')
@@ -245,6 +267,7 @@ def butterdose():
     l.knob(16.2,-15.4,1.15)
     l.side(-60.4,-67.4,'0.50, 0.36, 0.28',HOLZ,lift=-.4)
     l.hide(ROHR,9.4,-65.6,color=GRUEN); l.hide(ROHR,12.4,-64.6,color=GRUEN); l.toy('pudding',15.2,-62.6,color='Color(0.95, 0.72, 0.2, 1)'); l.put('Schachtel',15.4,-66.0,2.4,2.3,1.8,'0.62, 0.36, 0.24',PAPIER,turn=6); l.knob(15.4,-66.0,2.3)
+    l.lock(-81.0,2.2,STERN,RAUTE); l.key(STERN,10.9,-66.7,'vor den Walnüssen rechts, hinter den Rohren'); l.key(RAUTE,12.6,-61.4,'vor den Walnüssen rechts, mitten in der Glut',INGLUT)
     l.node('Tor','Marker3D','World',True,position=n3(-5,0,-21.6))
     l.write()
 def popcorn():
@@ -272,6 +295,7 @@ def popcorn():
     l.hide(DOSE,13.6,-65.0,SPIELDOSE,color='0.62, 0.20, 0.16',lock=1,turn=-6,room_z=-64.8); l.hide(KARTON,9.6,-61.8,KINO,color=PAPPE,turn=14,glow=.2,room_z=-62.4)
     for i in range(5): l.toy('tone',8.4+i*1.3,-67.2,tone=i+1)
     l.put('Buch',17.2,-64.2,2.2,.9,2.6,'0.16, 0.34, 0.46',PAPIER); l.put('Buch',17.4,-64.4,1.8,.9,2.0,'0.70, 0.52, 0.24',PAPIER,up=.9); l.knob(17.4,-64.4,1.8); l.knob(17.0,-59.4,1.4)
+    l.lock(-87.0,2.2,MOND); l.key(MOND,12.8,-69.3,'vor dem Aufzug rechts, hinter den Klangplatten')
     l.node('Lauerkatze','Node3D','World',position=n3(27.0,-1.4,-68.0),rotation_degrees=n3(0,-30,0),scale=n3(4.2,4.2,4.2),script='ExtResource("cat")')
     l.write()
 def vorratsschrank():
@@ -294,6 +318,7 @@ def vorratsschrank():
     l.thingy(BOTTLE,17.6,-11.2,1.5,(1.8,5,1.8),color='0.37, 0.68, 0.43'); l.thingy(JAR,17.4,-4.2,1.0,(2.0,3,2.0),color='0.78, 0.3, 0.2')
     for i in range(5): l.toy('tone',8.2,-4.4-i*1.3,turn=90,tone=5-i)
     l.knob(14.0,-14.4,1.45); l.knob(18.3,1.0)
+    l.lock(-15.9,2.6,HERZ); l.key(HERZ,17.9,-13.6,'rechts hinten, hinter der grünen Flasche')
     l.write()
 def herdkante():
     l=L('herdkante','6  Herdkante',song='flucht',ambient='0.92, 0.44, 0.33',moon='0.95, 0.72, 0.75'); l.hold=7
@@ -366,10 +391,13 @@ def tuerfach():
     l.star(5,-1,.5).star(-5.6,-1.4,1).star(-5.6,-8).star(5.6,-13).star(5.4,-21,2).star(-5.4,-28.5).star(-5.4,-36.4,.4).star(5.6,-36.4,1).star(-5.8,-56.2).star(5.8,-60)
     l.duck(-6.2,-21,40)
     l.side(1.6,-3.4,'0.36, 0.52, 0.62',METALL,depth=8); l.hills(SCHNEE,'zucker',[(12.6,-1.2,2.4,1.1),(9.2,-3.0,1.4,.4)]); l.knob(12.6,-1.2,1.05)
+    l.key(STERN,8.6,.9,'rechts vom Start')
     l.side(-17.9,-23.4,'0.36, 0.52, 0.62',FLIESE,lift=.3)
     l.hills(SCHNEE,'zucker',[(9.0,-22.4,2.2,.7),(16.0,-18.9,2.0,.9)])
     l.hide(KARTON,13.4,-19.4,BECHER,color='0.30, 0.46, 0.74',turn=-10,glow=.2,room_z=-20.4); l.hide(ROHR,9.6,-19.2,color='0.26, 0.42, 0.56')
+    l.lock(-38.35,2.2,RAUTE); l.key(RAUTE,16.2,-22.3,'vor der Milch rechts, hinter dem Karton',IMEIS)
     l.side(-33.6,-38.6,'0.36, 0.52, 0.62',METALL,lift=-.4); l.hide(EISBLOCK,13.0,-35.4,EISDISCO,color='0.56, 0.78, 0.90',turn=-16,glow=.5,room_z=-33.0); l.toy('pudding',9.4,-36.2,color='Color(0.35, 0.68, 0.86, 1)'); l.put('Schachtel',15.8,-37.6,1.8,2.2,1.4,'0.62, 0.36, 0.24',PAPIER); l.put('Schachtel',10.8,-37.9,1.6,1.1,1.2,'0.62, 0.36, 0.24',PAPIER); l.knob(15.8,-37.6,2.2)
+    l.chest(STERN,16.0,-34.8,-10)
     l.write()
 def gemuesefach():
     l=L('gemuesefach','9  Das Gemüsefach',**COLD).fridge()
@@ -393,7 +421,9 @@ def gemuesefach():
     l.side(-20.6,-28.6,'0.26, 0.46, 0.44',FLIESE,lift=-.3)
     l.hills(SCHNEE,'zucker',[(9.2,-27.4,2.2,.8),(15.8,-21.6,2.2,.8),(16.6,-27.8,2.0,1.0)])
     l.hide(EISBLOCK,12.8,-24.2,SCHNEEKUGEL,color='0.56, 0.78, 0.90',lock=2,turn=-8,room_z=-24.2); l.hide(TASSE,9.4,-22.6,GARTEN,color='0.37, 0.68, 0.43',turn=28,room_z=-24.4); l.knob(16.4,-27.7,.95)
+    l.lock(-75.8,3.5,HERZ,STERN); l.key(HERZ,13.2,-27.9,'weit vorn, rechts hinter dem Eisblock')
     l.side(-57.4,-61.6,'0.26, 0.46, 0.44',FLIESE,depth=8); l.hide(ROHR,10.0,-59.6,color='0.26, 0.42, 0.56'); l.put('Dose',13.2,-60.4,1.6,1.0,1.6,'0.36, 0.5, 0.62',METALL); l.put('Dose',13.2,-60.4,1.2,1.0,1.2,'0.62, 0.36, 0.24',METALL,up=1.0); l.knob(13.2,-60.4,2.0)
+    l.key(STERN,11.8,-61.0,'vor den Tomaten rechts, zwischen Rohr und Dosen')
     l.write()
 def eisschale():
     l=L('eisschale','10  Die Eiswürfelschale',**COLD).fridge(); l.hold=8
@@ -411,9 +441,11 @@ def eisschale():
     l.star(5.4,-2.6,2).star(-5,-2,.5).star(6,-6.2).star(5.6,-24,1).star(-5.4,-24,.4).star(4.6,-34.5).star(-5,-43.5).star(-5.6,-56).star(5.6,-62).star(-5.8,-83)
     l.duck(6.2,-27.4,-40)
     l.side(1.6,-5.6,'0.38, 0.54, 0.66',METALL,lift=.3); l.hills(SCHNEE,'zucker',[(15.4,-.4,2.6,1.2),(9.0,-4.6,2.0,.6)]); l.hide(KARTON,12.4,-2.0,ATELIER,color='0.30, 0.46, 0.74',turn=16,glow=.3,room_z=-2.0); l.toy('pudding',8.9,-.6,look=MARSHMALLOW,color='Color(0.94, 0.72, 0.80, 1)'); l.knob(15.4,-.4,1.15)
+    l.key(RAUTE,16.2,-4.9,'gleich am Anfang rechts')
     l.side(-20.6,-29.4,'0.38, 0.54, 0.66',FLIESE,lift=-.3)
     l.hills(SCHNEE,'zucker',[(16.2,-28.4,2.4,1.1),(9.0,-28.2,1.8,.5)])
     l.hide(ROHR,9.6,-22.6,color='0.26, 0.42, 0.56'); l.hide(ROHR,12.4,-24.0,AQUARIUM,color='0.26, 0.42, 0.56',glow=0.0,room_z=-25.4); l.hide(ROHR,15.4,-22.8,color='0.26, 0.42, 0.56'); l.hide(ROHR,9.6,-25.6,color='0.26, 0.42, 0.56'); l.hide(ROHR,15.4,-25.9,KABINETT,color='0.26, 0.42, 0.56',glow=0.0,room_z=-25.0); l.knob(12.6,-28.2)
+    l.lock(-66.7,1.2,MOND); l.key(MOND,12.5,-26.3,'vor dem Tauwasser rechts, zwischen den Rohren'); l.chest(RAUTE,12.4,-21.6)
     l.write()
 def eisfach():
     l=L('eisfach','Der Frostbart',width=12,wall=False,**dict(COLD,song='boss')); l.cold=True

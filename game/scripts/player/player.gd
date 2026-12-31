@@ -54,7 +54,8 @@ var lift_to := NAN
 var move_filter: Callable
 
 ## Trägt gerade diesen Mais.
-var carrying: Corn
+## Maiskorn oder Schlüssel.
+var carrying: Node3D
 ## Hält etwas Schweres fest und läuft deshalb nicht selbst. Wird jedes Bild neu gesetzt.
 var anchored := false
 ## So lange noch benommen, zum Beispiel vom Toast getroffen.
@@ -166,6 +167,10 @@ func _grab_or_drop() -> void:
 	if carrying != null:
 		drop()
 		return
+	for key: LostKey in get_tree().get_nodes_in_group("keys"):
+		if key.can_be_taken_by(self):
+			key.pick_up(self)
+			return
 	for thing: Node in get_tree().get_nodes_in_group("things"):
 		if thing is Corn and thing.can_be_taken_by(self):
 			thing.pick_up(self)

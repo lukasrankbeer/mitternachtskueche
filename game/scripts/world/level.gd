@@ -42,7 +42,6 @@ var _growth_bar: GrowthBar
 var _board: ResultBoard
 ## Wann wer zuletzt gerufen hat, für das Einschlagen.
 var _called: Array[float] = [-9.0, -9.0]
-var _effects: Array[Resource] = []
 
 @onready var session: Session = %Session
 @onready var camera: SharedCamera = %Camera
@@ -69,7 +68,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joypad)
 	pause_menu.chosen.connect(_on_menu_chosen)
 	Sfx.music(song, scene_file_path.get_file().get_basename())
-	_effects = Efx.all()
+	Efx.warm_up()
 	_make_pretty()
 	_lay_out_stars()
 	_set_up_duck()
@@ -369,7 +368,11 @@ func _set_up_growth() -> void:
 	_growth_bar.refresh()
 	for riddle: Riddle in get_tree().get_nodes_in_group("riddles"):
 		if is_ancestor_of(riddle):
-			riddle.solved_now.connect(func() -> void: earn(riddle.name, Growth.RIDDLE))
+			riddle.solved_now.connect(func() -> void: earn(riddle.name, Growth.LOCK if riddle is KeyLock else Growth.RIDDLE))
+	for chest: KeyChest in find_children("*", "KeyChest", true, false):
+		chest.opened.connect(func() -> void:
+			earn("truhe", Growth.CHEST)
+			_star_count.shout("Schatz gefunden!"))
 
 
 ## Sternenstaub für eine Leistung in diesem Abschnitt.

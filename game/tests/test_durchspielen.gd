@@ -18,6 +18,7 @@ func test_whole_game_in_one_go() -> void:
 		bots.in_game = true
 		add_child(bots)
 		await bots.test_playable_from_start_to_goal()
+		print("  %s geschafft nach %d s Spielzeit" % [title, Engine.get_physics_frames() / 60])
 		check(bots.room != null and bots.failures.is_empty(), "%s: %s" % [title, bots.failures])
 		if not bots.failures.is_empty() or bots.room == null:
 			return

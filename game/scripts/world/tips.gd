@@ -26,6 +26,8 @@ static func for_player(room: Level, p: Player) -> String:
 	var warning := Hazard.tip_for(p)
 	if warning == "":
 		warning = Riddle.tip_for(p, partner)
+	if warning == "":
+		warning = LostKey.tip_for(p)
 	return warning if warning != "" else room.shown_tip(p, partner, power)
 
 

@@ -47,6 +47,9 @@
 [ext_resource type="Script" path="res://scripts/fun/pudding.gd" id="pudding"]
 [ext_resource type="Script" path="res://scripts/fun/tone_plate.gd" id="tone"]
 [ext_resource type="Script" path="res://scripts/look/cat.gd" id="cat"]
+[ext_resource type="Script" path="res://scripts/things/lost_key.gd" id="key"]
+[ext_resource type="Script" path="res://scripts/riddles/key_lock.gd" id="keylock"]
+[ext_resource type="Script" path="res://scripts/fun/key_chest.gd" id="chest"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -271,6 +274,13 @@ bumps = Array[Vector4]([Vector4(1.6, -0.3, 2.4, 1.1), Vector4(-1.8, -2.1, 1.4, 0
 position = Vector3(12.6, 4.05, -1.2)
 script = ExtResource("gold")
 
+[node name="Schluessel1" type="Node3D" parent="World"]
+position = Vector3(8.6, 3.05, 0.9)
+script = ExtResource("key")
+form = 0
+wrap = 0
+where = "rechts vom Start"
+
 [node name="Gelaende9" type="StaticBody3D" parent="World"]
 position = Vector3(-10.0, 0.3, -28.65)
 script = ExtResource("landscape")
@@ -297,6 +307,20 @@ script = ExtResource("hideout")
 form = 1
 color = Color(0.26, 0.42, 0.56, 1)
 lock = 0
+
+[node name="Schloss" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(-22.0, 0.0, -46.35)
+script = ExtResource("keylock")
+length = 2.2
+forms = Array[int]([3])
+
+[node name="Schluessel4" type="Node3D" parent="World"]
+position = Vector3(-5.8, 0.35, -30.3)
+script = ExtResource("key")
+form = 3
+wrap = 1
+where = "vor der Milch rechts, hinter dem Karton"
 
 [node name="Versteck12" type="Node3D" parent="World"]
 position = Vector3(-9.0, -0.4, -43.4)
@@ -332,6 +356,12 @@ pattern = 7
 [node name="Goldknopf16" type="Node3D" parent="World"]
 position = Vector3(-6.2, 1.8, -45.6)
 script = ExtResource("gold")
+
+[node name="Truhe" type="Node3D" parent="World"]
+position = Vector3(-6.0, -0.4, -42.8)
+rotation_degrees = Vector3(0, -10, 0)
+script = ExtResource("chest")
+form = 0
 
 [node name="Nische17" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(11.6, 4.6, -22.0)

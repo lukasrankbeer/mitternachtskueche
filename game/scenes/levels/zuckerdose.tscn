@@ -47,6 +47,9 @@
 [ext_resource type="Script" path="res://scripts/fun/pudding.gd" id="pudding"]
 [ext_resource type="Script" path="res://scripts/fun/tone_plate.gd" id="tone"]
 [ext_resource type="Script" path="res://scripts/look/cat.gd" id="cat"]
+[ext_resource type="Script" path="res://scripts/things/lost_key.gd" id="key"]
+[ext_resource type="Script" path="res://scripts/riddles/key_lock.gd" id="keylock"]
+[ext_resource type="Script" path="res://scripts/fun/key_chest.gd" id="chest"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -295,6 +298,20 @@ rotation_degrees = Vector3(0, 0.0, 0)
 script = ExtResource("pudding")
 look = 1
 color = Color(0.95, 0.90, 0.86, 1)
+
+[node name="Schloss" type="Node3D" parent="World"]
+unique_name_in_owner = true
+position = Vector3(0.0, 1.0, -9.4)
+script = ExtResource("keylock")
+length = 2.8
+forms = Array[int]([0])
+
+[node name="Schluessel1" type="Node3D" parent="World"]
+position = Vector3(14.4, 0.05, -5.7)
+script = ExtResource("key")
+form = 0
+wrap = 0
+where = "rechts vom Weg hinter der großen Tasse"
 
 [node name="Zuckerwuerfel12" type="StaticBody3D" parent="World/Blocks"]
 position = Vector3(31.7, 4.1, -49.4)

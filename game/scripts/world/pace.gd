@@ -98,7 +98,7 @@ func _warm_up_effects() -> void:
 	var room := get_parent() as Level
 	var stops := room.route.walk(SCOUT_STEP) if room.route != null else PackedVector3Array([Vector3.ZERO, Vector3(0, 0, -20)])
 	var back := from - room.camera.focus
-	var effects := Array(ResourceLoader.list_directory("res://effects/")).filter(func(file: String) -> bool: return file.ends_with(".efkefc"))
+	var effects := Efx.titles()
 	# Diese Sachen bleiben danach unsichtbar liegen. Wären sie weg, vergäße Godot auch, wie man sie zeichnet.
 	var kept := Node3D.new()
 	scout.add_child(kept)
@@ -119,8 +119,8 @@ func _warm_up_effects() -> void:
 	for i in stops.size():
 		await get_tree().process_frame
 		scout.global_position = stops[i] + back
-		for file: String in _share(effects, i, stops.size()):
-			Efx.burst(get_parent(), file.trim_suffix(".efkefc"), stops[i] + back - camera.global_basis.z * 12.0, 0.004)
+		for title: String in _share(effects, i, stops.size()):
+			Efx.burst(get_parent(), title, stops[i] + back - camera.global_basis.z * 12.0, 0.004)
 		for part: Variant in _share(hidden, i, stops.size()):
 			if is_instance_valid(part):
 				RenderingServer.instance_set_visible(part.get_instance(), true)

@@ -12,6 +12,8 @@ var room: Level
 var in_game := false
 ## Weicht Gefahren aus.
 var careful := true
+## Holt gerade einen Schlüssel.
+var _fetching := false
 
 
 func open_level(title: String) -> void:
@@ -135,6 +137,8 @@ func button(kind: int, which: JoyButton, down: bool) -> void:
 
 ## Lenkt Figuren zu Zielen {Figur: Vector2(x, z)}. Falsch, wenn es zu lange dauert.
 func go(goals: Dictionary, seconds := 12.0) -> bool:
+	if not _fetching:
+		await _bring_keys(goals)
 	if room.route != null:
 		var gangs := 0
 		for kind: int in goals:
@@ -151,6 +155,100 @@ func go(goals: Dictionary, seconds := 12.0) -> bool:
 			return true
 		await frames(1)
 	return false
+
+
+## Wie zwei Menschen: Schlüssel mitnehmen, bevor es zu weit weggeht, und am Schloss warten, bis es offen ist.
+func _bring_keys(goals: Dictionary, open := true) -> void:
+	var title := room.scene_file_path.get_file().get_basename()
+	var far: float = goals.values().map(func(at: Vector2) -> float: return at.y).min()
+	for riddle: Riddle in get_tree().get_nodes_in_group("riddles"):
+		if not riddle is KeyLock or riddle.solved or not room.is_ancestor_of(riddle):
+			continue
+		var z := plan(riddle).z
+		if z > minf(pos(FUNKE).z, pos(EIS).z):
+			continue
+		_fetching = true
+		for key: LostKey in riddle.missing():
+			if key.carrier == null and (far < plan(key).z - EARLY.get(title, 2.0) or room.route.part_of(far) > room.route.part_of(plan(key).z)):
+				check(await fetch(key), "%s geholt" % key.name)
+		if open and far < z:
+			check(await go({FUNKE: Vector2(-1, z + 1.2), EIS: Vector2(1, z + 1.2)}, 25), "ans Schloss")
+			for i in 240:
+				await frames(1)
+				if riddle.door.is_open and i > 90:
+					break
+			check(riddle.solved, "Schloss offen")
+		_fetching = false
+
+
+## So weit darf es am Schlüssel vorbeigehen, bevor ihn jemand holt. Hinter dem im Türfach taut gleich das Eis.
+const EARLY := {"tuerfach": 0.5}
+## Um große Sachen herum: Zwischenziele zu einem Schlüssel, der nicht frei liegt.
+const DETOURS := {
+	"zuckerdose": {0: [Vector2(8.0, -1.6), Vector2(14.4, -1.8)]},
+	"butterdose": {0: [Vector2(10.9, -63.2)]},
+	"popcorn": {2: [Vector2(7.0, -66.0), Vector2(7.3, -68.6)]},
+	"vorratsschrank": {1: [Vector2(7.8, -14.9), Vector2(14.0, -14.9)]},
+	"tuerfach": {3: [Vector2(10.4, -18.4), Vector2(15.6, -18.4)]},
+	"gemuesefach": {1: [Vector2(8.0, -26.4)], 0: [Vector2(11.6, -58.4)]},
+	"eisschale": {2: [Vector2(7.6, -27.4)]},
+}
+
+
+## Eine Figur holt den Schlüssel, die andere kommt mit und hilft, wenn er festsitzt.
+func fetch(key: LostKey) -> bool:
+	var taker := FUNKE if person(FUNKE).carrying == null else EIS
+	var at := plan(key)
+	var way: Array = DETOURS.get(room.scene_file_path.get_file().get_basename(), {}).get(key.form, []) if at.x > 7.0 else []
+	if not await go({taker: Vector2(5.5, way[0].y if not way.is_empty() else at.z), 1 - taker: Vector2(3.5, at.z + 1.5)}, 15):
+		return false
+	for step: Vector2 in way:
+		if not await _climb_to(taker, step, 8.0):
+			return false
+	if key.is_wrapped():
+		var helper := FUNKE if key.wrap == LostKey.Wrap.ICE else EIS
+		if helper != taker:
+			for step: Vector2 in way:
+				await _climb_to(helper, step, 8.0)
+		await _climb_to(helper, Vector2(at.x - 1.6, at.z), 8.0)
+		person(helper).facing = Vector3.RIGHT
+		button(helper, JOY_BUTTON_A, true)
+		for i in 90:
+			await frames(1)
+			if not key.is_wrapped():
+				break
+		button(helper, JOY_BUTTON_A, false)
+		if key.is_wrapped():
+			return false
+	await _climb_to(taker, Vector2(at.x - 0.8, at.z), 8.0)
+	steer_at(taker, person(taker).position.x, person(taker).position.z)
+	await tap_button(taker, JOY_BUTTON_X)
+	if key.carrier != person(taker):
+		return false
+	way = way.duplicate()
+	way.reverse()
+	for step: Vector2 in way:
+		await _climb_to(taker, step, 8.0)
+	return await go({taker: Vector2(5.0, way[-1].y if not way.is_empty() else at.z)}, 10)
+
+
+## Läuft hin und springt, wenn etwas im Weg liegt.
+func _climb_to(kind: int, at: Vector2, seconds: float) -> bool:
+	for i in int(seconds * 60):
+		if steer_to(kind, at.x, at.y):
+			button(kind, JOY_BUTTON_B, false)
+			return true
+		button(kind, JOY_BUTTON_B, i > 120 and i % 50 < 25)
+		await frames(1)
+	button(kind, JOY_BUTTON_B, false)
+	return false
+
+
+## Alle Schlösser auf, damit andere Hindernisse für sich geprüft werden.
+func open_locks() -> void:
+	for riddle: Riddle in get_tree().get_nodes_in_group("riddles"):
+		if riddle is KeyLock:
+			riddle.solve()
 
 
 ## Durch einen Gang gehen immer beide, wie im Spiel: Sonst hielte der Bildrand die erste Figur auf, und kein Aufzug führe.
@@ -288,11 +386,13 @@ func is_finished() -> bool:
 ## Eine Figur versucht alles allein, die andere bleibt am Anfang stehen.
 func farthest_alone(title: String, checkpoint: int, kind: int, seconds: float) -> float:
 	await reopen(title, checkpoint)
+	open_locks()
 	return await force_ahead(kind, seconds)
 
 
 ## Eiswürfel geht voraus, Funke bleibt dicht dahinter im Windschatten.
 func escort(to_z: float, x := 0.0, seconds := 25.0) -> bool:
+	await _bring_keys({FUNKE: Vector2(0, to_z)}, false)
 	careful = false
 	var there := false
 	for i in int(seconds * 60):
@@ -596,7 +696,7 @@ func _solve_jar(r: JarNook, z: float) -> void:
 
 
 func _solve_cat(r: CatWatch, z: float) -> void:
-	check(await go({FUNKE: Vector2(1.5, z + r.length + 1.0), EIS: Vector2(3.5, z + r.length + 1.0)}), "vor die Linie")
+	check(await go({FUNKE: Vector2(1.5, z + r.length + 0.6), EIS: Vector2(3.5, z + r.length + 0.6)}), "vor die Linie")
 	await tap_button(EIS, CALL)
 	check(await go({FUNKE: Vector2(1.5, z - 1.5)}, 3.4), "Funke schleicht vorbei")
 	await tap_button(FUNKE, CALL)

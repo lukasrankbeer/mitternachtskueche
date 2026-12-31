@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd -- [name ...]
 
-const MAX_FRAMES := 60 * 900
+const MAX_FRAMES := 60 * 1500
 
 
 ## Laufzeitfehler brechen eine Methode still ab. Ohne diesen Zähler gälte der Test als bestanden.

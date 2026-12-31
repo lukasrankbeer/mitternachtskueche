@@ -74,7 +74,9 @@ func settle() -> void:
 		_last_safe[p] = p.global_position
 		_together[p] = p.global_position
 		_safe_age[p] = 0.0
-		p.drop()
+		# Ein Schlüssel darf mit in den Geheimraum.
+		if p.carrying is Corn:
+			p.drop()
 
 
 func restart() -> void:

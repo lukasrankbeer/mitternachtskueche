@@ -93,6 +93,9 @@ func _answers(power: Power) -> Dictionary:
 
 func _enter(next: State) -> void:
 	_age = 0.0
+	# Wer weiter auf Eis haucht, hält es nur frisch. Sonst gäbe es mehrmals je Sekunde den ganzen Effekt.
+	if next == state:
+		return
 	_melted_once = _melted_once or next == State.MELTED
 	state = next
 	changed.emit(state)
